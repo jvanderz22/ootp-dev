@@ -1,0 +1,193 @@
+# Plan: the batting order
+
+Built 2026-11-22 (your request): research on lineup construction, applied
+to the Roster page's two lineups. Code in `roster/lineup.py`; the lineups
+come from `roster/plan.py` `_lineup`.
+
+## What the research says
+
+- **The effect is small.** The best order is worth about 5–15 runs a season
+  over a typical one, about a win at most. A FanGraphs experiment put the
+  best-to-worst order for the same nine at about 26 runs a season (Studeman,
+  THT, ["Constructing
+  Lineups"](https://tht.fangraphs.com/constructing-lineups/); FanGraphs, ["How
+  Significant Is Batting
+  Order?"](https://blogs.fangraphs.com/how-significant-is-batting-order/)).
+- **Plate appearances:** each slot down the order bats about 0.1 PA a game
+  less, or ~20 a season.
+- **The Book (Tango, Lichtman, Dolphin), chapter 5:**
+  - Your three best hitters bat 1st, 2nd and 4th.
+  - The leadoff man is the best on-base hitter, and power matters less
+    there.
+  - #3 bats most often with two out and nobody on, so every event but the
+    home run is worth less there than in any other top-five slot. The 4th
+    and 5th best hitters bat 3rd and 5th, with the better of them 5th.
+  - Slots 6–9 go in descending order.
+  - The run values by event and slot are its Tables 51–52. They're only in
+    the printed book, so they aren't used here.
+- **On-base over speed at leadoff.** The modern leadoff man walks and hits
+  for power; speed matters less. Teams now bat their best hitters 1st and
+  2nd far more often than they did.
+- **Stacking lefties (Baseball Prospectus).** Carleton (2014, ["Should teams
+  worry about lineup balance?"](https://sabr.org/?p=50293)): a matchup lefty
+  makes lefty hitters slightly worse, not useless. A BP lineup simulation put
+  three lefties in a row at about a quarter of a win.
+- **The three-batter minimum hasn't changed much.** Platoon-advantage PAs
+  held steady after it, and specialists are used a little differently
+  (Goldstein 2020; Arthur 2021). A lefty who fails against his lefty has to
+  face the righty after him (FanGraphs, ["The Three Batter Minimum Rule's
+  Biggest
+  Dilemma"](https://blogs.fangraphs.com/the-three-batter-minimum-rules-biggest-dilemma)).
+- **Platoon-heavy vs balanced lineups** perform about the same league-wide;
+  a platoon tilt pays more against weaker pitching (Teply 2026, ["Do Platoons
+  Actually
+  Work?"](https://mtheblindperspective.substack.com/p/rethinking-modern-baseball-lineup)).
+- Most of BP's lineup work is paywalled. You have a subscription; the
+  articles to pass along are listed under "Reading list" below.
+
+## What we do: a Markov model of the game
+
+Rather than a fixed rule per slot, `roster/lineup.py` scores any order by
+playing it:
+- **The game:** each batter's per-PA events take a half-inning through the
+  24 base-out states. Nine innings make a game, and each inning starts with
+  whoever follows the last out. This is the standard tool in the lineup
+  literature (Bukiet, Harold and Palacios). Runs a game come out exactly,
+  not simulated.
+- **Events:** walk (with HBP), single, double, triple, HR, K, other out,
+  against each pitcher hand, from the hitter talent model (his splits, else
+  the expected ones for his batting hand).
+- **The opponent's bullpen** (added 2026-11-22, your idea):
+  - The starter goes 5.6 innings: the value model's workload fit for a
+    60-Stamina starter.
+  - After that, each inning's reliever is the hand that holds that inning's
+    hitters to the fewest runs, 70% of the time. Otherwise he's whoever's
+    up, at the league's 28.4% lefty relievers (yfmlb, 83 of 292).
+  - A reliever works the inning, about what the three-batter minimum asks.
+    So bunched hitters who can't hit the same hand give a matchup reliever
+    an inning to attack.
+  - It also rewards the counter you raised: a righty slotted where an
+    opponent would bring in a lefty gets the platoon edge, because the
+    reliever faces everyone due up that inning.
+- **Baserunning:** the lead runner takes the extra base on a hit, tags from
+  third, or is doubled off at rates scaled from a 20 to an 80. The runner's
+  rating is read as that of the hitter batting just ahead. The double play
+  uses the batter's Speed; the extra base uses RUN. Steals, errors and wild
+  pitches aren't modeled.
+- **Exact innings:** each inning is an absorbing chain that cycles through
+  the order, so its runs and the next leadoff solve exactly on one lap
+  (24-state solves, no truncation).
+- **Search:** start from the usual pattern (`hitters.order`) and from best
+  to worst by wRC+. Swap two hitters, or move one to another slot, while
+  anything scores more. About 1s a lineup, with the math library held to
+  one thread (it's thousands of tiny solves).
+
+Checks:
+- **Scoring:** nine league-average hitters score 4.44 runs a game.
+- **Plate appearances:** 4.74 PA a game for #1 down to 3.86 for #9, 0.11
+  a slot, or 143 more for #1 than #9 over a season.
+- **The Book's #3 vs #5:** a walk, single or double is worth less batting
+  3rd than in any other top-five slot. HR and doubles are worth the most
+  4th and 5th.
+- **All 32 yfmlb orgs:** the best order gains a median of 4.5 runs a season
+  over best-to-worst by wRC+ (max 10.8), and 3.6 over the usual pattern.
+  The best hitter bats 1st–4th in 58 of 64 lineups.
+- **Exhaustive:** San Diego vs RHP, all 362,880 orders. The search finds
+  the best one exactly (5.878 runs a game). The best order is 34.8 runs a
+  season over the worst, near the ~26 the FanGraphs experiment found.
+
+Matchup relievers, all 64 yfmlb lineups:
+- **What they cost** (against a pen that doesn't play matchups): a median of
+  6.6 runs a season, from 0.9 to 39.6.
+- **It's the mix, not the order:**
+
+  | Lefties in the lineup | 0 | 1 | 2 | 3 | 4 | 5 |
+  |---|---|---|---|---|---|---|
+  | Runs a season the pen takes | 9.1 | 4.9 | 4.4 | 7.6 | 10.8 | 23.7 |
+
+  Ordering with the pen in mind changes 26 of 64 orders but gains a median
+  of 0 runs, at most 6.4. That agrees with BP's quarter of a win.
+- **Most exposed:** San Diego vs RHP (39.6, five lefties, four in a row in
+  2–5), the White Sox (25.4), the Diablos Rojos (19.6) and the Twins (17.6).
+
+## Our own simulation (`roster/simulate.py`)
+
+A Monte Carlo game, to check the Markov model and to go where it can't:
+- **Runners by name:** each runner's own baserunning decides the extra base.
+- **The opponent's bullpen, batter by batter:** the three-batter minimum,
+  then a switch when the next three are worse against the other hand.
+- **Our pinch hitters:** against a reliever, an unused bench bat hits when
+  he's 0.02 runs a PA better against that hand (about 16 points of wRC+)
+  and can play the position. He stays in. At most two a game. The backup
+  catcher stays put.
+
+`python -m roster --league yfmlb --org 53 --simulate 20000` prints each
+lineup in both models.
+
+It agrees with the Markov model:
+
+| | Simulated | Markov |
+|---|---|---|
+| Nine average hitters | 4.409 ± 0.021 R/G | 4.436 |
+| San Diego vs RHP, best order | 5.487 ± 0.024 | 5.495 |
+| Matchup relievers' cost, SD vs RHP | 37.0 ± 6 R/yr | 39.6 |
+
+Its order gain over wRC+ order runs a little higher (+10 ± 4 against +5).
+
+Pinch hitting (20,000 games, runs a season):
+
+| | vs RHP | vs LHP |
+|---|---|---|
+| San Diego | +10.7 | +10.0 |
+| White Sox | +15.2 | +7.4 |
+| Baltimore | +14.1 | +10.2 |
+
+- **At two a game,** a bench of opposite-handed bats takes back a good part
+  of what matchup relievers cost. That's an upper end: the fielding change
+  isn't scored.
+- **At one a game,** used at the first chance, it's worth about nothing.
+  The value is in picking the spot, which needs the score and inning
+  leverage the simulator doesn't track yet.
+
+Platoon: each lineup is ordered on its own hand's events, so a platoon bat,
+or a hitter whose on-base or power swings with the hand, lands in a
+different slot against RHP than against LHP. In San Diego's lineups,
+Avelar bats 4th both ways, but Davis goes from 5th vs RHP to 9th vs LHP.
+
+## On the Roster page
+
+- Lineups are in the best order.
+- **OBP** column on desktop, the profile behind each slot.
+- **"+N runs"** in each lineup's header: the order's gain over best to
+  worst by wRC+, when it's at least half a run.
+- **"Pen −N"** beside it when matchup relievers take 15 runs a season or more
+  (the league's five most exposed lineups).
+
+## Later
+
+- **Steals:** a runner who steals second helps the hitters behind him. It's
+  small, but it's the one speed effect not in the model.
+- **Pinch hitting by leverage:** track the score and the inning's leverage
+  in the simulator, so the pinch hitter is saved for the spot that matters.
+- **Bench construction:** the roster solve values the bench only for rest
+  days. Crediting a bench bat's pinch-hit value against the lineup's weak
+  hand would make it carry a righty bat behind a lefty-heavy lineup. Use
+  the simulator's value, or a Markov approximation of it.
+- **Our pen, their lineup:** the same model in reverse tells us when to use
+  our lefty relievers.
+
+## Reading list (Baseball Prospectus, paywalled)
+
+You have a subscription; pasting these lets me check the model against
+them:
+- Carleton, ["Let's Talk About Lineups"](https://baseballprospectus.com/news/article/87482/lets-talk-about-lineups) (2024)
+- Carleton, ["What Are Lineups Made Of?"](https://baseballprospectus.com/news/article/89733/baseball-therapy-what-are-lineups-made-of) (2024)
+- Mains, ["A Second Opinion on Lineup Construction"](https://www.baseballprospectus.com/news/article/95488/a-second-opinion-on-lineup-construction/) (2024)
+- Carleton, ["Re-Re-Thinking the Two-Spot"](https://www.baseballprospectus.com/news/article/58015/re-re-thinking-the-two-spot/) (2020)
+- Carleton, ["Lost in the Shuffle"](https://baseballprospectus.com/news/article/83225/lost-in-the-shuffle) (2023)
+- Goldstein, ["The Three-Batter Minimum Rule Has Minimal Impact"](https://www.baseballprospectus.com/news/article/62025/deep-but-playable-three-batter-minimum-rule-minimal-impact-loogy) (2020)
+- Arthur, ["The Three-Batter Minimum Rule Hasn't Changed Much"](https://www.baseballprospectus.com/news/article/69921/moonshot-the-three-batter-minimum-rule-hasnt-changed-much/) (2021)
+- Mains, ["Growing Pitching Staffs Destroyed Platooning"](https://www.baseballprospectus.com/news/article/38158/flu-like-symptoms-growing-pitching-staffs-destroyed-platooning/)
+- ["Checking the Numbers: LOOGYing Around"](https://www.baseballprospectus.com/news/article/8840/checking-the-numbers-loogying-around/)
+- **The schedule:** order against the week's actual starters (roster plan
+  phase 7).

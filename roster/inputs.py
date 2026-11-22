@@ -24,6 +24,8 @@ import csv
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
+
 from league_snapshot import GamePlayer, coerce_gf
 from ranking import fielding_talent, value
 from ranking.profiles import FULL_TIME
@@ -81,6 +83,11 @@ class Hitter:
     covers: frozenset           # positions he can back up
     on_base: dict = field(default_factory=dict)   # {hand: Eye + Contact}, the leadoff read
     status: Status = field(default_factory=Status)
+    # the batting order's reads (roster/lineup.py): {hand: per-PA events}
+    # from the hitter talent model, and his Speed and baserunning (RUN)
+    events: dict = field(default_factory=dict)
+    speed: int = 50
+    running_rating: int = 50
 
     def war(self, position, hand) -> float:
         """A full season at `position` against `hand`."""
@@ -202,7 +209,26 @@ def _hitter(stage, state):
         on_base[h] = (split.eye_ovr or 0) + (split.contact_ovr or 0)
     return Hitter(str(player.id), player.name, player.level, player.age, RatingsView.bats(player),
                   state.fitted["fielding"].best_position, wrc, batting, fielding, running, allowance,
-                  frozenset(covers), on_base)
+                  frozenset(covers), on_base, events=_events(stage.hitting_model, player),
+                  speed=player.speed or 50, running_rating=player.running_ability or 50)
+
+
+def _events(model, player) -> dict:
+    """{hand: per-PA events} against each pitcher hand: his splits, else the
+    expected ones for his batting hand, else his combined ratings both ways."""
+    view = RatingsView(FULL_TIME.ratings)
+    sides = view.hitting_splits(player)
+    if sides is None:
+        combined = view.hitting(player)
+        if combined is None:
+            return {}
+        bats = view.bats(player)
+        if bats:
+            expected = model.expected_sides({k: np.array([v], dtype=float) for k, v in combined.items()}, [bats])
+            sides = {s: {k: float(v[0]) for k, v in expected[s].items()} for s in ("vL", "vR")}
+        else:
+            sides = {"vL": combined, "vR": combined}
+    return {h: {k: float(np.asarray(v).reshape(-1)[0]) for k, v in model.events(sides[h]).items()} for h in HANDS}
 
 
 def _pitcher(stage, state):

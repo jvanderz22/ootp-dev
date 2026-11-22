@@ -124,7 +124,9 @@ def _read(pool, got) -> Lineups:
 
 
 def order(lineup, hand) -> list:
-    """The usual pattern: the best two hitters bat 2nd and 4th, the best on-base
+    """The solve's quick order, and the batting order search's starting point
+    (the Roster page's order comes from roster/lineup.py). The usual
+    pattern: the best two hitters bat 2nd and 4th, the best on-base
     read of the top three leads off, then down the order by wRC+ against
     `hand` (the on-base read is Eye + Contact against it)."""
     ranked = sorted(lineup, key=lambda t: -t[1].wrc[hand])

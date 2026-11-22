@@ -360,3 +360,127 @@ def test_an_open_spot_takes_a_call_up_with_nobody_sent_down(pen):
     backup = _on(hitter("backup C", ["C"], 1.0), active=False, on_40=False)
     got = moves(active(bats + [backup], arms, pen))
     assert [(m.player.name, m.out) for m in got if m.side == "hitters"] == [("backup C", None)]
+
+
+
+# -- the batting order -------------------------------------------------------------
+
+def _bat(name, wrc=100, speed=50, **events):
+    from roster.lineup import average_events
+
+    x = hitter(name, ["DH"], 0.0)
+    e = dict(average_events())
+    for k, v in events.items():
+        e["out"] -= v - e[k]
+        e[k] = v
+    x.events = {"vR": e, "vL": e}
+    x.wrc = {"vR": wrc, "vL": wrc}
+    x.speed = x.running_rating = speed
+    return x
+
+
+def test_a_league_average_lineup_scores_like_the_league():
+    from roster.lineup import Game, average_events
+
+    runs = Game([(average_events(), 50, 50)] * 9).runs(list(range(9)))
+    assert 4.0 < runs < 4.8
+
+
+def test_a_walk_is_worth_less_batting_third_than_fifth():
+    """The Book: the #3 hitter bats most often with two out and nobody on."""
+    from roster.lineup import Game, average_events
+
+    avg = average_events()
+    more = dict(avg, bb=avg["bb"] + 0.02, out=avg["out"] - 0.02)
+    def at(slot):
+        hitters = [(avg, 50, 50)] * 9
+        hitters[slot] = (more, 50, 50)
+        return Game(hitters).runs(list(range(9)))
+    assert at(2) < at(4)
+
+
+def test_the_on_base_man_leads_off_and_the_slugger_hits_in_the_middle():
+    from roster.lineup import best
+
+    table = _bat("table setter", wrc=115, bb=0.16, hr=0.015)
+    slugger = _bat("slugger", wrc=130, bb=0.07, hr=0.075)
+    rest = [_bat(f"avg {i}") for i in range(7)]
+    lineup = [("DH", x) for x in [slugger, table, *rest]]
+    got = best(lineup, "vR")
+    names = [x.name for _, x in got["order"]]
+    assert names[0] == "table setter" and names.index("slugger") in (1, 2, 3, 4)
+    assert got["runs"] >= max(got["usual"], got["by_wrc"]) - 1e-9
+
+
+def test_a_short_lineup_still_orders():
+    from roster.lineup import best
+
+    assert len(best([("DH", _bat("solo"))], "vR")["order"]) == 1
+    got = best([("DH", _bat("a")), ("1B", _bat("b", wrc=120, hr=0.05))], "vR")
+    assert len(got["order"]) == 2 and got["runs"] > 0
+    assert best([], "vR")["order"] == []
+
+
+
+def _platoon(name, weak_vs, wrc=110):
+    """A bat who hits well, except against `weak_vs` ("vL" | "vR")."""
+    from roster.lineup import average_events
+
+    good = dict(average_events())
+    bad = dict(good, single=good["single"] - 0.04, hr=good["hr"] - 0.02, out=good["out"] + 0.06)
+    for k in ("single", "hr"):
+        good[k] += {"single": 0.02, "hr": 0.01}[k]
+    good["out"] -= 0.03
+    x = _bat(name, wrc=wrc)
+    x.events = {"vR": good, "vL": good, weak_vs: bad}
+    return x
+
+
+def test_matchup_relievers_cost_a_lineup_that_cant_hit_lefties():
+    from roster.lineup import best
+
+    lefty_bats = [("DH", _platoon(f"L{i}", "vL")) for i in range(9)]
+    balanced = [("DH", _platoon(f"L{i}", "vL")) for i in range(5)] + \
+               [("DH", _platoon(f"R{i}", "vR")) for i in range(4)]
+    stacked, mixed = best(lefty_bats, "vR"), best(balanced, "vR")
+    # nine bats who can't hit lefties lose more late than a mixed nine
+    assert stacked["exposure"] > mixed["exposure"] > 0
+
+
+def test_the_simulator_agrees_with_the_markov_model():
+    from roster.lineup import Game, average_events
+    from roster.simulate import Sim
+
+    avg = average_events()
+    markov = Game([(avg, 50, 50)] * 9).runs(list(range(9)))
+    sim, se = Sim([(avg, 50, 50)] * 9).runs(4000, seed=3)
+    assert abs(sim - markov) < 4 * se
+
+
+
+def test_a_better_bench_bat_pinch_hits_for_a_bad_matchup():
+    from roster.lineup import HANDS
+    from roster.simulate import Sim, bench_value
+
+    # nine bats who can't hit lefties, and a righty on the bench who can
+    lineup = [_platoon(f"L{i}", "vL") for i in range(9)]
+    righty = _platoon("R bench", "vR")
+    tup = lambda x: ({h: x.events[h] for h in HANDS}, 50, 50)
+    added, se, per_game = bench_value([tup(x) for x in lineup], [tup(righty)], "vR", 3000, seed=5)
+    assert per_game > 0.5 and added > 0
+    # a bat who can't play anyone's position never comes in
+    sim = Sim([tup(x) for x in lineup], "vR", bench=[tup(righty)], eligible=[[]])
+    import random
+    for _ in range(200):
+        sim.game(random.Random(1))
+    assert sim.pinch_hits == 0
+
+
+def test_the_backup_catcher_stays_on_the_bench():
+    from roster.simulate import pinch_bench
+
+    c2 = hitter("C2", ["C"], 0.0)
+    util = hitter("util", ["2B"], 0.0, covers=["SS"])
+    order = [("C", hitter("C", ["C"], 1.0)), ("2B", hitter("2B", ["2B"], 1.0)), ("DH", hitter("DH", [], 1.0))]
+    bench, eligible = pinch_bench(order, [c2, util])
+    assert [x.name for x in bench] == ["util"] and eligible == [[1, 2]]

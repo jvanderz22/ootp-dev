@@ -3,6 +3,7 @@
     python -m roster --league yfmlb --org 31 [--data-dir fly_data]
     python -m roster --league yfmlb --all       every org: WAR and by position
     python -m roster --league yfmlb --org 31 --view active   the active roster, and its moves
+    python -m roster --league yfmlb --org 31 --simulate 20000  check each lineup's order in simulated games
 
 `--org` takes an org id or part of its name. The pool is the whole org,
 minors included: the ideal 26 if everyone is healthy.
@@ -13,7 +14,9 @@ from pathlib import Path
 
 from context import default_base_dir
 from roster import league as league_program
+from roster import lineup as lineup_program
 from roster import moves as moves_program
+from roster import simulate
 from roster import pitchers as pitcher_program
 from roster import plan as roster_plan
 from roster.inputs import POSITIONS, league_orgs, resolve_org
@@ -72,6 +75,37 @@ def moves_report(data) -> str:
     return "\n".join(lines)
 
 
+def simulate_report(plan, games) -> str:
+    """Each lineup's best order against best to worst by wRC+, in the Markov
+    model and in `games` simulated games (common random numbers)."""
+    lines = ["", f"Batting order, checked in {games:,} simulated games (runs a season)"]
+    for hand in ("vR", "vL"):
+        lineup = plan.lineups.lineups[hand]
+        players = [x for _, x in lineup]
+        if len(players) < 2:
+            continue
+        got = lineup_program.best(lineup, hand)
+        hitters = [({h: x.events.get(h) or lineup_program.average_events() for h in lineup_program.HANDS},
+                    x.speed, x.running_rating) for x in players]
+        best = [players.index(x) for _, x in got["order"]]
+        by_wrc = sorted(range(len(players)), key=lambda i: -players[i].wrc[hand])
+        diff, se = simulate.compare(hitters, best, by_wrc, hand, games)
+        sim = simulate.Sim([hitters[i] for i in best], hand)
+        mean, mse = sim.runs(games)
+        tup = lambda x: ({h: x.events.get(h) or lineup_program.average_events() for h in lineup_program.HANDS},
+                         x.speed, x.running_rating)
+        bench, eligible = simulate.pinch_bench(got["order"], [x for x in plan.lineups.roster if x not in players])
+        ph, phse, per_game = simulate.bench_value([hitters[i] for i in best], [tup(x) for x in bench], hand, games,
+                                                  eligible=eligible)
+        lines.append(f"  vs {hand[1]}HP: {got['runs']:.3f} R/G Markov, {mean:.3f} +/- {mse:.3f} simulated; "
+                     f"over wRC+ order {(got['runs'] - got['by_wrc']) * 162:+.1f} Markov, "
+                     f"{diff * 162:+.1f} +/- {se * 162:.1f} simulated; matchup relievers cost "
+                     f"{got['exposure'] * 162:.1f}; pinch hitting adds {ph * 162:+.1f} +/- {phse * 162:.1f} "
+                     f"({per_game:.1f} a game)")
+        lines.append("    " + " ".join(f"{n}.{x.name.split()[-1]}" for n, (_, x) in enumerate(got["order"], 1)))
+    return "\n".join(lines)
+
+
 def league_report(teams) -> str:
     name = lambda t: t["org_name"][:22]
     lines = [f"{'#':>2}  {'Org':<22} {'WAR':>5} {'Hit':>5} {'SP':>5} {'RP':>5}"]
@@ -93,6 +127,7 @@ def main(argv=None):
     p.add_argument("--data-dir", help="a DATA_DIR copy, e.g. fly_data (default: the app's)")
     p.add_argument("--min-lefties", type=int, default=pitcher_program.MIN_LEFTIES)
     p.add_argument("--view", choices=roster_plan.VIEWS, default="best")
+    p.add_argument("--simulate", type=int, metavar="GAMES", help="check each lineup's order in simulated games")
     args = p.parse_args(argv)
     base = Path(args.data_dir) if args.data_dir else default_base_dir()
     snapshot = base / "league_snapshots" / args.league
@@ -108,6 +143,8 @@ def main(argv=None):
     print(report(name, roster_plan.payload(plan)))
     if args.view == "active":
         print(moves_report(moves_program.payload(plan, moves_program.moves(plan))))
+    if args.simulate:
+        print(simulate_report(plan, args.simulate))
 
 
 if __name__ == "__main__":

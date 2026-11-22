@@ -562,6 +562,8 @@ type RosterBat {
   player: RosterPlayer!
   "wRC+ against that hand"
   wrc: Float!
+  "on-base percentage against that hand, from his ratings"
+  obp: Float
   "WAR over a full season at that position against that hand"
   war: Float!
 }
@@ -569,7 +571,14 @@ type RosterBat {
 type RosterLineup {
   "vR | vL: the opposing starter's hand"
   hand: String!
+  "in its best order (roster/lineup.py)"
   spots: [RosterBat!]!
+  "runs a game in this order"
+  runs: Float!
+  "runs a season this order gains over batting them best to worst by wRC+"
+  gain: Float!
+  "runs a season the opponent's matchup relievers take from it, against a bullpen that doesn't play matchups"
+  exposure: Float!
 }
 
 "A bench player's rest days at one position."

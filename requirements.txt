@@ -1,6 +1,7 @@
 # Ranking engine (unchanged from the CLI tool)
 numpy
 scikit-learn
+threadpoolctl  # roster/lineup.py (comes with scikit-learn; imported directly)
 pandas
 beautifulsoup4
 xgboost

@@ -814,10 +814,14 @@ export const ROSTER = gql`
       pitchers
       lineups {
         hand
+        runs
+        gain
+        exposure
         spots {
           order
           position
           wrc
+          obp
           war
           player { ...RosterPlayerFields }
         }

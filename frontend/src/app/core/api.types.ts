@@ -510,6 +510,8 @@ export interface RosterBat {
   order: number;
   position: string;
   wrc: number;
+  /** on-base percentage against the hand, from his ratings */
+  obp: number | null;
   war: number;
   player: RosterPlayer;
 }
@@ -517,7 +519,14 @@ export interface RosterBat {
 export interface RosterLineup {
   /** vR | vL: the opposing starter's hand */
   hand: 'vR' | 'vL';
+  /** in its best order */
   spots: RosterBat[];
+  /** runs a game in this order */
+  runs: number;
+  /** runs a season the order gains over best to worst by wRC+ */
+  gain: number;
+  /** runs a season the opponent's matchup relievers take from it */
+  exposure: number;
 }
 
 export interface RosterBench {

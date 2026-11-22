@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from roster import hitters as hitter_program
+from roster import lineup as lineup_program
 from roster import pitchers as pitcher_program
 from roster.inputs import HANDS, POSITIONS, has_status, org_rows, read
 
@@ -239,6 +240,20 @@ def _next(pick, url) -> dict:
     return {"player": _player(pick[0], url), "war": round(pick[1], 2)} if pick else None
 
 
+def _lineup(lineup, hand, url) -> dict:
+    """One lineup in its best order (roster/lineup.py): its runs a game, what
+    the order gains a season over batting them best to worst by wRC+, and
+    what the opponent's matchup relievers take from it."""
+    got = lineup_program.best(lineup, hand)
+    return {"hand": hand, "runs": round(got["runs"], 3),
+            "gain": round((got["runs"] - got["by_wrc"]) * lineup_program.GAMES, 1),
+            "exposure": round(got["exposure"] * lineup_program.GAMES, 1),
+            "spots": [{"order": n, "position": pos, "player": _player(x, url), "wrc": round(x.wrc[hand], 1),
+                       "obp": round(lineup_program.on_base(x.events[hand]), 3) if x.events.get(hand) else None,
+                       "war": round(x.war(pos, hand), 2)}
+                      for n, (pos, x) in enumerate(got["order"], 1)]}
+
+
 def payload(plan, url=None) -> dict:
     """The Roster page's data; `url(player_id)` links a player to StatsPlus."""
     lineups, staff, pen = plan.lineups, plan.staff, plan.pen
@@ -249,10 +264,7 @@ def payload(plan, url=None) -> dict:
         "pitcher_war": round(staff.war, 2),
         "starter_war": round(staff.starter_war, 2),
         "reliever_war": round(staff.reliever_war, 2),
-        "lineups": [{"hand": h, "spots": [
-            {"order": n, "position": pos, "player": _player(x, url), "wrc": round(x.wrc[h], 1),
-             "war": round(x.war(pos, h), 2)}
-            for n, (pos, x) in enumerate(lineups.lineups[h], 1)]} for h in HANDS],
+        "lineups": [_lineup(lineups.lineups[h], h, url) for h in HANDS],
         "bench": [{"role": bench_role(x, lineups), "player": _player(x, url),
                    "wrc_vr": round(x.wrc["vR"], 1), "wrc_vl": round(x.wrc["vL"], 1),
                    "days": round(backup_days(x, lineups)), "utility": utility(x), "covers": covers(x),

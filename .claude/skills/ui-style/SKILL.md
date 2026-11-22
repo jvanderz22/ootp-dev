@@ -45,6 +45,8 @@ them: show the number, name it in a word or two, and stop.
 - **Standard abbreviations:** WAR, wRC+, ERA, LI, LHB/RHB, vR/vL, SP/RP,
   CL/SU/MR, C2, IF Util / OF Util. Splits always read **vR then vL**, for
   hitters and pitchers alike.
+- **Rate stats the baseball way:** OBP .364, not 0.364; ERA 3.66; WAR to
+  one decimal; wRC+ whole.
 
 ## Structure
 
