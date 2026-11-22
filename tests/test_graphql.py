@@ -680,6 +680,45 @@ def test_league_refresh_status_idle_then_error(client, monkeypatch):
     assert "statsplus is down" in done["error"]
 
 
+def test_league_refreshes_share_one_queue(client, monkeypatch):
+    """A second league's refresh waits for the first instead of splitting the
+    CPU with it: it reads as running, 'Queued…', with no start time yet."""
+    import threading
+
+    from web import service
+
+    lids = [
+        gql(client, f'mutation {{ createLeague(name: "Q{i}", leagueUrl: "yfmlb", '
+                    'sessionid: "s", csrftoken: "c") { id } }')["createLeague"]["id"]
+        for i in (1, 2)
+    ]
+    release = threading.Event()
+    order = []
+
+    def slow(league_id):
+        order.append(league_id)
+        if league_id == lids[0]:
+            assert release.wait(5)
+
+    monkeypatch.setattr(service, "_refresh_league_snapshot_sync", slow)
+    start = 'mutation($l: ID!) { refreshLeagueSnapshot(leagueId: $l) { state progress } }'
+    status_q = "query($l: ID!) { leagueRefreshStatus(leagueId: $l) { state progress startedAt } }"
+
+    gql(client, start, l=lids[0])
+    queued = gql(client, start, l=lids[1])["refreshLeagueSnapshot"]
+    assert queued == {"state": "running", "progress": "Queued…"}
+    # a second ask for the queued one doesn't queue it twice
+    gql(client, start, l=lids[1])
+    st = gql(client, status_q, l=lids[1])["leagueRefreshStatus"]
+    assert st["state"] == "running" and st["startedAt"] is None
+    assert order == [lids[0]]
+
+    release.set()
+    assert _await_refresh(client, lids[0])["state"] == "done"
+    assert _await_refresh(client, lids[1])["state"] == "done"
+    assert order == lids
+
+
 def test_check_league_snapshot_freshness(client, monkeypatch):
     import league_snapshot
     from web import service

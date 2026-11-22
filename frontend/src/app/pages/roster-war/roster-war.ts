@@ -6,6 +6,7 @@ import { ApiService } from '../../core/api';
 import { LeagueRosters, RosterPositionWar, RosterRanks, RosterTeam } from '../../core/api.types';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { LeagueStore } from '../../core/league-store';
+import { POLL_GRACE_MS, POLL_MS, sleep } from '../../core/poll';
 import { routeParam } from '../../core/route-param';
 import { Viewport } from '../../core/viewport';
 import { TabItem, TabsComponent } from '../tabs';
@@ -133,12 +134,12 @@ export class RosterWarPage implements OnDestroy {
     let settled = false;
     // a solve in flight: poll its running line
     const poll = async () => {
-      await new Promise((r) => setTimeout(r, 1000));
+      await sleep(POLL_GRACE_MS);
       while (!settled && !this.destroyed) {
         const line = await this.api.leagueScoringProgress(id, 'rosters').catch(() => null);
         if (settled) break;
         if (line) this.progress.set(line);
-        await new Promise((r) => setTimeout(r, 1500));
+        await sleep(POLL_MS);
       }
     };
     void poll();

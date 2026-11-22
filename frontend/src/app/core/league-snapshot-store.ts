@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 import { ApiService } from './api';
 import { LeagueRefreshStatus, LeagueSnapshot } from './api.types';
+import { POLL_MS, sleep } from './poll';
 
 /**
  * Snapshot lifecycle for a `league/:id` route: the stored snapshot, an in-flight
@@ -101,7 +102,7 @@ export class LeagueSnapshotStore {
   }
 
   /** Follow a background refresh to completion: show the progress state, poll
-   *  `leagueRefreshStatus` every few seconds, settle `snapshot` / `error` when
+   *  `leagueRefreshStatus` every `POLL_MS`, settle `snapshot` / `error` when
    *  it finishes. Safe from a fresh navigation (re-attach) or right after
    *  kicking one off. Returns the terminal status. */
   private async trackRefresh(
@@ -117,7 +118,7 @@ export class LeagueSnapshotStore {
     try {
       let failures = 0;
       while (status.state === 'running' && !this.destroyed) {
-        await new Promise((r) => setTimeout(r, 2500));
+        await sleep(POLL_MS);
         if (this.destroyed) return status;
         try {
           // Each poll is also what keeps the Fly machine awake during the job.

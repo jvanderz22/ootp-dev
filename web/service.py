@@ -4,6 +4,7 @@ import asyncio
 import csv
 import json
 import os
+import queue
 import re
 import shutil
 import tempfile
@@ -1670,14 +1671,25 @@ def _evict_league_payload_cache(league_id: str) -> None:
             del _league_payload_cache[key]
 
 
-# A league refresh (StatsPlus pull + rebuild) takes a minute or two, so it runs
-# on a background daemon thread and the page polls `leagueRefreshStatus`. The
-# job's state lives in `refresh_jobs`, so navigating away and back re-attaches to
-# the same run instead of losing the progress indicator.
-_refresh_threads: "dict[str, threading.Thread]" = {}
+# A league refresh (StatsPlus pull + rebuild + both models + the roster solve)
+# takes minutes, so it runs in the background and the page polls
+# `leagueRefreshStatus`. The job's state lives in `refresh_jobs`, so navigating
+# away and back re-attaches to the same run instead of losing the progress
+# indicator.
+#
+# Refreshes share one queue across every league, worked by a single thread:
+# prod has one shared vCPU, so two at once only split it and each finishes
+# later than it would have waiting its turn (and the wake-up season check can
+# start one per league at once). A job waiting its turn reads as "running" with
+# a "Queued…" line and no `started_at` - its clock starts when the worker takes it.
+_refresh_queue: "queue.Queue[str]" = queue.Queue()
+_refresh_live: "set[str]" = set()  # queued or running in this process
+_refresh_worker: "threading.Thread | None" = None
 _refresh_lock = threading.Lock()
 
 _JOB_COLUMNS = ("state", "started_at", "finished_at", "error", "progress")
+_QUEUED = "Queued…"
+_CONTACTING = "Contacting StatsPlus…"
 
 
 def _now_iso() -> str:
@@ -1685,7 +1697,7 @@ def _now_iso() -> str:
 
 
 # Backstop for a worker that is alive but stuck: a job still "running" this long
-# after it started is reported as failed so the page can offer a retry.
+# after the worker took it is reported as failed so the page can offer a retry.
 _REFRESH_MAX_AGE = timedelta(minutes=20)
 
 
@@ -1710,17 +1722,17 @@ def _save_job(league_id: str, **fields) -> None:
 
 
 def _job_is_stale(league_id: str, job: dict) -> bool:
-    """A "running" job whose worker is gone - this process has no live refresh
-    thread for it (the machine was stopped / restarted mid-run) - or that has
-    run implausibly long."""
+    """A "running" job this process isn't working or holding in its queue (the
+    machine was stopped / restarted mid-run), or that has run implausibly long."""
     if not job or job.get("state") != "running":
         return False
-    thread = _refresh_threads.get(league_id)
-    if thread is None or not thread.is_alive():
+    if league_id not in _refresh_live:
+        return True
+    if _refresh_worker is None or not _refresh_worker.is_alive():
         return True
     started = job.get("started_at")
     if not started:
-        return True
+        return False  # still waiting its turn
     try:
         when = datetime.fromisoformat(started)
     except ValueError:
@@ -1766,7 +1778,11 @@ def league_refresh_status(league_id: str) -> dict:
     return _refresh_status(league_id)
 
 
-def _run_league_refresh_thread(league_id: str) -> None:
+def _run_league_refresh(league_id: str) -> None:
+    db.execute(
+        "UPDATE refresh_jobs SET started_at = ? WHERE league_id = ?", (_now_iso(), league_id)
+    )
+    _set_refresh_progress(league_id, _CONTACTING)
     try:
         _refresh_league_snapshot_sync(league_id)
         state, error = "done", None
@@ -1774,34 +1790,65 @@ def _run_league_refresh_thread(league_id: str) -> None:
     except Exception as exc:  # surface any failure to the poller
         state, error = "error", str(exc)
         print(f"[league refresh {league_id}] error: {exc}", flush=True)
-    try:
-        _save_job(league_id, state=state, error=error, finished_at=_now_iso())
-    finally:
-        with _refresh_lock:
-            _refresh_threads.pop(league_id, None)
+    # settle the row and leave the live set together, so a refresh started in
+    # between can't be dropped from it (or read as interrupted)
+    with _refresh_lock:
+        try:
+            _save_job(league_id, state=state, error=error, finished_at=_now_iso())
+        finally:
+            _refresh_live.discard(league_id)
+
+
+def _refresh_worker_loop() -> None:
+    while True:
+        league_id = _refresh_queue.get()
+        try:
+            _run_league_refresh(league_id)
+        except Exception as exc:  # never let one job take the worker down
+            print(f"[league refresh {league_id}] worker: {exc}", flush=True)
+            with _refresh_lock:
+                _refresh_live.discard(league_id)
+        finally:
+            _refresh_queue.task_done()
+
+
+def _ensure_refresh_worker() -> None:
+    """Start the queue's worker if it isn't running. Call under `_refresh_lock`."""
+    global _refresh_worker
+    if _refresh_worker is None or not _refresh_worker.is_alive():
+        _refresh_worker = threading.Thread(
+            target=_refresh_worker_loop, name="league-refresh", daemon=True
+        )
+        _refresh_worker.start()
 
 
 def start_league_refresh(league_id: str) -> dict:
     lg, _ = _league_ctx(league_id)
     with _refresh_lock:
         job = _load_job(league_id)
-        if job.get("state") == "running" and not _job_is_stale(league_id, job):
-            in_flight = True
-        else:
-            in_flight = False
-            _save_job(
-                league_id, state="running", started_at=_now_iso(), finished_at=None,
-                error=None, progress="Contacting StatsPlus…",
-            )
+        in_flight = league_id in _refresh_live or (
+            job.get("state") == "running" and not _job_is_stale(league_id, job)
+        )
+        if not in_flight:
             if lg.get("league_url"):
-                thread = threading.Thread(
-                    target=_run_league_refresh_thread, args=(league_id,), daemon=True
+                waiting = bool(_refresh_live)  # another league holds the worker
+                _save_job(
+                    league_id, state="running", finished_at=None, error=None,
+                    started_at=None if waiting else _now_iso(),
+                    progress=_QUEUED if waiting else _CONTACTING,
                 )
-                _refresh_threads[league_id] = thread
-                thread.start()
+                _refresh_live.add(league_id)
+                _ensure_refresh_worker()
+                _refresh_queue.put(league_id)
+                if waiting:
+                    print(f"[league refresh {league_id}] {_QUEUED}", flush=True)
+            else:
+                _save_job(
+                    league_id, state="running", started_at=_now_iso(), finished_at=None,
+                    error=None, progress=_CONTACTING,
+                )
     if in_flight:
         return _refresh_status(league_id)  # already in flight - just report it
-    print(f"[league refresh {league_id}] Contacting StatsPlus…", flush=True)
 
     if not lg.get("league_url"):
         _save_job(

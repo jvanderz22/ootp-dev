@@ -12,6 +12,7 @@ import { DecimalPipe } from '@angular/common';
 
 import { ApiService } from '../../core/api';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
+import { POLL_GRACE_MS, POLL_MS, sleep } from '../../core/poll';
 import { TradeListStore } from '../../core/trade-list-store';
 import {
   LeagueGroupBy,
@@ -247,12 +248,12 @@ export class LeagueViewPage {
     let settled = false;
     const method = this.method();
     const poll = async () => {
-      await new Promise((r) => setTimeout(r, 1000));
+      await sleep(POLL_GRACE_MS);
       while (!settled && !this.destroyed) {
         const line = await this.api.leagueScoringProgress(id, method).catch(() => null);
         if (settled) break;
         if (line) this.scoring.set(line);
-        await new Promise((r) => setTimeout(r, 1500));
+        await sleep(POLL_MS);
       }
     };
     void poll();
