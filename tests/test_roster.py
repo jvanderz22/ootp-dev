@@ -1,0 +1,209 @@
+"""The roster optimizer (plans/roster-optimizer-plan.md): per-player inputs off
+the value stage, the hitter program (two lineups, rest days, backups) and the
+pitcher program (rotation, bullpen, the left-handed pockets, the lefty nudge)."""
+import pytest
+
+from league_snapshot import join_rows
+from models.game_players import GamePlayer
+from ranking import fielding_talent
+from ranking.profiles import FULL_TIME
+from ranking.stages.talent import Talent
+from ranking.stages.value import Value
+from ranking.state import PlayerState
+from roster import hitters as H
+from roster import pitchers as P
+from roster.inputs import POSITIONS, Hitter, Pitcher, read
+from scoring.runtime_components import runtime_components_scope
+from tests.test_league_snapshot import make_snapshot_csvs
+
+FIELD = [p for p in POSITIONS if p != "DH"]
+
+
+def hitter(name, at, vr=1.0, vl=None, covers=(), on_base=100, glove=0.0):
+    """A hitter worth `vr` / `vl` WAR at each position in `at` (and DH), who
+    backs up `covers`."""
+    vl = vr if vl is None else vl
+    fielding = {p: glove for p in (*at, "DH")}
+    fielding.update({p: 0.0 for p in covers})
+    return Hitter(name, name, "MLB", 27, "R", at[0] if at else "DH",
+                  {"vR": 100 + 10 * vr, "vL": 100 + 10 * vl}, {"vR": vr, "vL": vl}, fielding,
+                  0.0, 0.0, frozenset((*at, *covers)) - {"DH"}, {"vR": on_base, "vL": on_base})
+
+
+def team(**overrides):
+    """A regular at every position, a DH, and a utility man and backup
+    catcher worth nothing."""
+    players = {p: hitter(f"{p} regular", [p], 2.0) for p in FIELD}
+    players["DH"] = hitter("DH regular", [], 2.0)
+    players["UT1"] = hitter("UT1", ["2B"], 0.0, covers=[p for p in FIELD if p != "C"])
+    players["UT2"] = hitter("UT2", ["SS"], 0.0, covers=[p for p in FIELD if p != "C"])
+    players["C2"] = hitter("C2", ["C"], 0.0)
+    players.update(overrides)
+    return [x for x in players.values() if x is not None]
+
+
+# -- hitters --------------------------------------------------------------------
+
+def test_a_platoon_bat_starts_only_against_the_hand_he_hits():
+    masher = hitter("masher", ["1B"], vr=3.0, vl=-1.0)
+    partner = hitter("partner", ["1B"], vr=-1.0, vl=3.0)
+    got = H.solve(team(masher=masher, partner=partner))
+    starts = {hand: {x.name for _, x in got.lineups[hand]} for hand in H.HAND_WEIGHT}
+    assert "masher" in starts["vR"] and "masher" not in starts["vL"]
+    assert "partner" in starts["vL"] and "partner" not in starts["vR"]
+    assert len(got.roster) == H.HITTERS
+
+
+def test_every_lineup_has_one_starter_a_position_and_a_player_once():
+    got = H.solve(team())
+    for hand in H.HAND_WEIGHT:
+        positions = [p for p, _ in got.lineups[hand]]
+        names = [x.name for _, x in got.lineups[hand]]
+        assert sorted(positions) == sorted(POSITIONS)
+        assert len(set(names)) == len(names)
+    assert not got.holes
+
+
+def test_the_bench_carries_a_second_catcher_over_a_better_bat():
+    bat = hitter("bench bat", ["1B"], 1.5)
+    got = H.solve(team(bat=bat, UT3=hitter("UT3", ["3B"], 0.0, covers=FIELD[1:])))
+    names = {x.name for x in got.roster}
+    assert "C2" in names
+    assert [x.name for x, _ in got.backups["C"]] == ["C2"]
+    assert sum(share for _, share in got.backups["C"]) == pytest.approx(1.0)
+
+
+def test_backups_never_start_against_right_handers_and_keep_to_their_cap():
+    got = H.solve(team())
+    regulars = {x.id for _, x in got.lineups["vR"]}
+    load = {}
+    for p, shares in got.backups.items():
+        for x, share in shares:
+            assert x.id not in regulars
+            assert p in x.covers
+            load[x.id] = load.get(x.id, 0.0) + share * H.rest(p)
+    assert all(days <= H.BACKUP_CAP + 1e-6 for days in load.values())
+
+
+def test_a_position_nobody_else_covers_is_a_hole_not_a_failure():
+    no_ss = [p for p in FIELD if p not in ("C", "SS")]
+    got = H.solve(team(UT1=hitter("UT1", ["2B"], 0.0, covers=no_ss),
+                       UT2=hitter("UT2", ["3B"], 0.0, covers=no_ss)))
+    assert ("backup", "SS") in got.holes
+    assert H.rest("SS") * H.HOLE_WAR > 0
+
+
+def test_rest_days_go_to_the_better_backup():
+    good = hitter("good glove", ["SS"], 0.8, covers=["2B", "3B"])
+    got = H.solve(team(good=good))
+    assert "good glove" in {x.name for x, _ in got.backups["SS"]}
+
+
+def test_batting_order_puts_the_best_two_2nd_and_4th_and_the_best_eye_first():
+    lineup = [(p, hitter(f"h{i}", [p], vr=5 - i * 0.5, on_base=150 if i == 2 else 100))
+              for i, p in enumerate(POSITIONS)]
+    order = [x.name for _, x in H.order(lineup, "vR")]
+    # top three by wRC+ are h0, h1, h2; h2 has the best Eye + Contact
+    assert order[:5] == ["h2", "h0", "h3", "h1", "h4"]
+    assert order[5:] == ["h5", "h6", "h7", "h8"]
+
+
+# -- pitchers -------------------------------------------------------------------
+
+def pitcher(name, throws="R", starter_war=0.0, lhb=3.5, rhb=3.5, stamina=None):
+    return Pitcher(name, name, "MLB", 28, throws, stamina or (60 if starter_war else 25),
+                   starter_war, {"LHB": lhb, "RHB": rhb})
+
+
+def staff(*extra):
+    """Six starters and nine even-split right-handed relievers."""
+    starters = [pitcher(f"SP{i}", starter_war=3.0 - 0.3 * i) for i in range(6)]
+    relievers = [pitcher(f"RP{i}", rhb=3.3 + 0.05 * i, lhb=3.3 + 0.05 * i) for i in range(9)]
+    return starters + relievers + list(extra)
+
+
+@pytest.fixture(scope="module")
+def pen():
+    return P.Pen()
+
+
+def test_the_rotation_is_the_best_five_starters(pen):
+    got = P.solve(staff(), pen, penalty=0.0)
+    assert [p.name for p in got.rotation] == [f"SP{i}" for i in range(5)]
+    assert len(got.bullpen) == P.BULLPEN
+    assert not {p.id for p in got.rotation} & {p.id for _, p, _ in got.bullpen}
+
+
+def test_each_leverage_group_faces_its_share_of_left_handers(pen):
+    lefty = pitcher("LOOGY", "L", lhb=2.5, rhb=4.5)
+    got = P.solve(staff(lefty), pen, penalty=0.0)
+    for g in P.LHB_SHARE:
+        shares = [q for k, _, q in got.bullpen if g[0] <= k <= g[1]]
+        assert sum(shares) == pytest.approx(P.LHB_SHARE[g] * len(shares))
+    k, _, q = next(t for t in got.bullpen if t[1].name == "LOOGY")
+    # he takes the most left-handers his spot allows
+    assert q == pytest.approx(P.LHB_SHARE[P.group(k)] + P.TILT[k - 1])
+
+
+def test_a_close_lefty_gets_the_nudge_and_its_cost_is_shown(pen):
+    close = pitcher("close lefty", "L", lhb=3.72, rhb=3.72)
+    got = P.solve(staff(close), pen)
+    assert "close lefty" in {p.name for _, p, _ in got.bullpen}
+    assert 0 < got.lefty_cost < P.NO_LEFTY_PENALTY
+    assert got.nudged[0].name == "close lefty"
+
+
+def test_a_bad_lefty_doesnt_make_the_pen(pen):
+    bad = pitcher("bad lefty", "L", lhb=5.0, rhb=5.0)
+    got = P.solve(staff(bad), pen)
+    assert "bad lefty" not in {p.name for _, p, _ in got.bullpen}
+    assert got.lefty_cost == 0.0 and got.nudged is None
+
+
+def test_min_lefties_forces_one(pen):
+    bad = pitcher("bad lefty", "L", lhb=5.0, rhb=5.0)
+    got = P.solve(staff(bad), pen, min_lefties=1)
+    assert "bad lefty" in {p.name for _, p, _ in got.bullpen}
+
+
+def test_the_best_reliever_gets_the_most_leverage(pen):
+    ace = pitcher("ace", lhb=2.0, rhb=2.0)
+    got = P.solve(staff(ace), pen, penalty=0.0)
+    assert got.bullpen[0][1].name == "ace"
+
+
+# -- inputs ---------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def fixture_rows():
+    return list(join_rows(*make_snapshot_csvs()))
+
+
+def test_inputs_split_the_league_by_listed_side(fixture_rows):
+    hitters, pitchers = read(fixture_rows)
+    assert [h.id for h in hitters] == ["200"]
+    assert [p.id for p in pitchers] == ["100"]
+    h, p = hitters[0], pitchers[0]
+    assert "DH" in h.fielding and h.position in h.fielding
+    assert h.covers <= set(h.fielding) - {"DH"}
+    assert set(h.wrc) == {"vR", "vL"}
+    assert p.starter_war > 0 and set(p.era) == {"LHB", "RHB"}
+
+
+def test_a_hitters_inputs_add_up_to_the_value_stages_full_time_war(fixture_rows):
+    """Batting by side blended at his platoon mix, plus fielding at his best
+    position, baserunning and the allowance, are the card's lines."""
+    hitters, _ = read(fixture_rows)
+    h = hitters[0]
+    stage = Value(FULL_TIME)
+    with runtime_components_scope():
+        state = PlayerState(GamePlayer(dict(next(r for r in fixture_rows if r["ID"] == "200"))))
+        Talent(FULL_TIME).run([state], FULL_TIME)
+        stage.run([state], FULL_TIME)
+    lines = {line.label: line.delta for line in state.ledger.lines}
+    mix = stage.hitting_model.platoon_mix[h.bats]
+    war = mix * h.war(h.position, "vL") + (1 - mix) * h.war(h.position, "vR")
+    card = (lines["batting"] + lines["fielding"] + lines["baserunning"]) / 10
+    assert war == pytest.approx(card, abs=0.02)
+    assert h.position == state.batting.best_position
+    assert fielding_talent.DH in h.fielding
