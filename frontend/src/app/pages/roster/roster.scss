@@ -225,8 +225,6 @@ td.net { color: var(--ok); font-weight: 600; }
 /* what the batting order gains a season */
 .tags { display: inline-flex; gap: 10px; }
 .gain { color: var(--ok); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: help; }
-/* runs the opponent's matchup relievers take, when it's a lot */
-.exposed { color: var(--tone-weak); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: help; }
 
 /* --- mid widths: the lineups side by side, the bench under them ------------ */
 @media (max-width: 1200px) {

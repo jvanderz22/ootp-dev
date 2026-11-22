@@ -26,8 +26,8 @@ const COLUMNS: Column[] = [
   { key: 'reliever', label: 'RP', title: 'Bullpen', value: (t) => t.relieverWar },
 ];
 
-/** The lineup positions, in the order the server sends them. */
-const POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
+/** The lineup positions, then pinch hitting, in the order the server sends them. */
+const POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'PH'];
 
 /** A phone shows one of these at a time: the parts, or one position. */
 const VIEW_TABS: TabItem[] = [

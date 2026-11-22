@@ -540,6 +540,8 @@ export interface RosterBench {
   wrcVr: number;
   wrcVl: number;
   days: number;
+  /** pinch hitting against relievers, WAR a season */
+  pinchWar: number;
   player: RosterPlayer;
 }
 

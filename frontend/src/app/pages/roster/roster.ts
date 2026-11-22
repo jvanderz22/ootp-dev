@@ -13,8 +13,6 @@ import { Viewport } from '../../core/viewport';
 import { PlayerDetailCardComponent } from '../class-view/player-detail-card';
 import { TabItem, TabsComponent } from '../tabs';
 
-const EXPOSED = 15;
-
 const HAND_TABS: TabItem[] = [
   { label: 'vs RHP', value: 'vR' },
   { label: 'vs LHP', value: 'vL' },
@@ -76,9 +74,6 @@ export class RosterPage {
   protected readonly error = signal<string | null>(null);
 
   protected readonly handTabs = HAND_TABS;
-  /** A lineup's matchup exposure worth flagging, runs a season (yfmlb's 64
-   *  lineups, 2042-11: median 6.6, the five most exposed past this) */
-  protected readonly exposed = EXPOSED;
   protected readonly hand = signal<'vR' | 'vL'>('vR');
   /** Both lineups side by side, or the picked one on a phone. */
   protected readonly lineups = computed(() => {

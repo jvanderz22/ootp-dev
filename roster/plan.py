@@ -148,12 +148,21 @@ def backup_days(x, lineups) -> float:
                for y, share in shares if y is x)
 
 
+PH = "PH"
+
+
+def pinch(x, lineups) -> float:
+    """His pinch-hitting WAR a season."""
+    return sum(w for rows in lineups.pinch.values() for y, _, w in rows if y is x)
+
+
 def positions(lineups) -> list:
     """[(position, WAR, [(player, share of its games, WAR, hand)])]: the
-    hitting total by position - the nine add up to `Lineups.war` - with each
-    player weighted by the games he plays there: a starter's (1 - rest) of the
-    games against the hand he starts against, a backup's share of the rest
-    days. `hand` is "vR" / "vL" for a platoon starter, else None."""
+    hitting total by position, then pinch hitting ("PH", each pinch hitter's
+    share the games he pinch hits) - the ten add up to `Lineups.war` - with
+    each player weighted by the games he plays there: a starter's (1 - rest)
+    of the games against the hand he starts against, a backup's share of the
+    rest days. `hand` is "vR" / "vL" for a platoon starter, else None."""
     out = []
     for pos in POSITIONS:
         rest = hitter_program.rest(pos)
@@ -174,6 +183,14 @@ def positions(lineups) -> list:
         out.append((pos, sum(e[2] for e in rows),
                     [(x, share, war, next(iter(hands)) if len(hands) == 1 else None)
                      for x, share, war, hands in rows]))
+    hit = {}
+    for rows in lineups.pinch.values():
+        for x, games, w in rows:
+            e = hit.setdefault(x.id, [x, 0.0, 0.0])
+            e[1] += games
+            e[2] += w
+    rows = sorted(hit.values(), key=lambda e: -e[2])
+    out.append((PH, sum(e[2] for e in rows), [(x, games, w, None) for x, games, w in rows]))
     return out
 
 
@@ -267,7 +284,8 @@ def payload(plan, url=None) -> dict:
         "lineups": [_lineup(lineups.lineups[h], h, url) for h in HANDS],
         "bench": [{"role": bench_role(x, lineups), "player": _player(x, url),
                    "wrc_vr": round(x.wrc["vR"], 1), "wrc_vl": round(x.wrc["vL"], 1),
-                   "days": round(backup_days(x, lineups)), "utility": utility(x), "covers": covers(x),
+                   "days": round(backup_days(x, lineups)), "pinch_war": round(pinch(x, lineups), 2),
+                   "utility": utility(x), "covers": covers(x),
                    "backups": [{"position": p, "days": round(d)} for p, d in backups(x, lineups) if round(d)]}
                   for x in lineups.roster if x.id not in regulars],
         "rotation": [{"role": f"SP{n}", "player": _player(p, url), "stamina": p.stamina,

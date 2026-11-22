@@ -88,6 +88,7 @@ class Hitter:
     events: dict = field(default_factory=dict)
     speed: int = 50
     running_rating: int = 50
+    pa: float = 600.0           # the full season `batting` is over
 
     def war(self, position, hand) -> float:
         """A full season at `position` against `hand`."""
@@ -210,7 +211,7 @@ def _hitter(stage, state):
     return Hitter(str(player.id), player.name, player.level, player.age, RatingsView.bats(player),
                   state.fitted["fielding"].best_position, wrc, batting, fielding, running, allowance,
                   frozenset(covers), on_base, events=_events(stage.hitting_model, player),
-                  speed=player.speed or 50, running_rating=player.running_ability or 50)
+                  speed=player.speed or 50, running_rating=player.running_ability or 50, pa=float(pa))
 
 
 def _events(model, player) -> dict:

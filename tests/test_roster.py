@@ -261,6 +261,42 @@ def test_utility_names_infield_outfield_or_both_by_what_he_covers():
     assert covers(hitter("ut", ["SS"], covers=["CF", "C"])) == ["C", "SS", "CF"]
 
 
+def lefty_lineup(**overrides):
+    """team(), every regular a lefty who can't hit lefties."""
+    regulars = {p: hitter(f"{p} regular", [p], 2.0, vl=-1.0) for p in FIELD}
+    regulars["DH"] = hitter("DH regular", [], 2.0, vl=-1.0)
+    return team(**regulars, **overrides)
+
+
+def test_a_lefty_heavy_lineup_carries_a_righty_bat_to_pinch_hit():
+    # the righty starts against lefties and, in the other games, hits for a
+    # lefty against a left-handed reliever; the lefty bat sits behind the
+    # regulars both ways
+    righty = hitter("righty bat", ["1B"], vr=-1.0, vl=2.0)
+    lefty = hitter("lefty bat", ["1B"], vr=1.5, vl=-1.0)
+    got = H.solve(lefty_lineup(righty=righty, lefty=lefty))
+    names = {x.name for x in got.roster}
+    assert "righty bat" in names and "lefty bat" not in names
+    from roster.plan import pinch, positions
+    assert pinch(righty, got) > 0.2
+    assert got.war == pytest.approx(sum(w for _, w, _ in positions(got)))
+
+
+def test_the_opponent_brings_lefties_against_a_lefty_heavy_lineup():
+    lineup = [(p, hitter(p, [p], 2.0, vl=-1.0)) for p in POSITIONS]
+    balanced = [(p, hitter(p, [p], 2.0)) for p in POSITIONS]
+    assert H.relievers(lineup)["vL"] == pytest.approx(H.MATCHUP + (1 - H.MATCHUP) * H.LEFTY_RELIEVERS)
+    assert H.relievers(balanced)["vL"] == pytest.approx((1 - H.MATCHUP) * H.LEFTY_RELIEVERS)
+
+
+def test_pinch_hits_keep_to_the_cap_and_spare_the_backup_catcher():
+    bats = {f"PH{k}": hitter(f"PH{k}", ["1B"], vr=-1.0, vl=3.0) for k in range(3)}
+    got = H.solve(lefty_lineup(UT1=None, UT2=None, **bats))
+    games = sum(g for rows in got.pinch.values() for _, g, _ in rows)
+    assert 1.0 < games <= H.MAX_PINCH + 1e-6
+    assert all(x.name != "C2" for rows in got.pinch.values() for x, _, _ in rows)
+
+
 # -- league-wide ----------------------------------------------------------------
 
 def test_positions_add_up_to_the_hitting_total_and_each_position_is_fully_played():
@@ -269,15 +305,20 @@ def test_positions_add_up_to_the_hitting_total_and_each_position_is_fully_played
     platoon = hitter("platoon 1B", ["1B"], 0.5, vl=3.0)
     lineups = H.solve(team(platoon=platoon))
     rows = positions(lineups)
-    assert [pos for pos, _, _ in rows] == list(POSITIONS)
+    assert [pos for pos, _, _ in rows] == [*POSITIONS, "PH"]
     assert sum(war for _, war, _ in rows) == pytest.approx(lineups.war)
     for pos, war, players in rows:
-        assert sum(share for _, share, _, _ in players) == pytest.approx(1.0)
+        if pos != "PH":
+            assert sum(share for _, share, _, _ in players) == pytest.approx(1.0)
         assert sum(w for _, _, w, _ in players) == pytest.approx(war)
-    # the platoon bat DHs against lefties
-    dh = dict((pos, players) for pos, _, players in rows)["DH"]
-    assert {x.name: (round(share, 2), hand) for x, share, _, hand in dh} == {
-        "DH regular": (H.HAND_WEIGHT["vR"], "vR"), "platoon 1B": (H.HAND_WEIGHT["vL"], "vL")}
+    # the platoon bat starts against lefties (at 1B, so the regular there
+    # can hit for him against a right-handed reliever)
+    at = next(players for pos, _, players in rows if pos in ("1B", "DH")
+              and any(x.name == "platoon 1B" for x, *_ in players))
+    share, hand = next((share, hand) for x, share, _, hand in at if x.name == "platoon 1B")
+    assert hand == "vL" and share >= H.HAND_WEIGHT["vL"] * (1 - H.rest("1B")) - 1e-6
+    ph = dict((pos, players) for pos, _, players in rows)["PH"]
+    assert [x.name for x, *_ in ph] == ["1B regular"]
 
 
 def test_the_staff_splits_into_rotation_and_bullpen(pen):

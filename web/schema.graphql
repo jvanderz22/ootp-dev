@@ -473,7 +473,7 @@ type RosterTeam {
   holes: [String!]!
   "holes, and a lefty taken over a better righty"
   notes: [String!]!
-  "C 1B 2B 3B SS LF CF RF DH; they add up to hitterWar"
+  "C 1B 2B 3B SS LF CF RF DH, then PH (pinch hitting); they add up to hitterWar"
   positions: [RosterPositionWar!]!
 }
 
@@ -496,7 +496,7 @@ type RosterPositionWar {
 
 type RosterPositionPlayer {
   player: RosterPlayer!
-  "his share of the position's games"
+  "his share of the position's games (PH: of the games, the share he pinch hits in)"
   share: Float!
   war: Float!
   "vR | vL for a platoon starter"
@@ -601,6 +601,8 @@ type RosterBench {
   wrcVl: Float!
   "the rest days he covers in a season"
   days: Int!
+  "pinch hitting against relievers: WAR a season"
+  pinchWar: Float!
 }
 
 type RosterArm {

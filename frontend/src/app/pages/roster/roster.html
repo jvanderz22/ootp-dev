@@ -41,9 +41,6 @@
 
 <ng-template #gainTag let-l>
   <span class="tags">
-    @if (l.exposure >= exposed) {
-      <span class="exposed" title="Runs a season matchup relievers take">Pen −{{ l.exposure | number: '1.0-0' }}</span>
-    }
     @if (l.gain >= 0.5) {
       <span class="gain" title="Order's gain over best to worst by wRC+">+{{ l.gain | number: '1.0-0' }} runs</span>
     }
@@ -157,6 +154,7 @@
             <tr>
               <th class="role wide">Role</th><th>Player</th><th class="hand">B</th>
               <th class="num">wRC+ <span class="muted">vR/vL</span></th>
+              <th class="num">PH</th>
             </tr>
           </thead>
           <tbody>
@@ -175,6 +173,7 @@
                 </td>
                 <td class="hand muted">{{ b.player.bats }}</td>
                 <td class="num">{{ b.wrcVr | number: '1.0-0' }}/{{ b.wrcVl | number: '1.0-0' }}</td>
+                <td class="num" [class.muted]="b.pinchWar < 0.05">{{ b.pinchWar | number: '1.1-1' }}</td>
               </tr>
             }
           </tbody>

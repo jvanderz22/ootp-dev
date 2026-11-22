@@ -27,9 +27,8 @@ from roster import lineup as L
 # a pinch hitter's edge over the hitter due up, in runs a PA, before he's
 # used (0.02 is about 16 points of wRC+)
 PH_MARGIN = 0.02
-# pinch hits a game at most: a manager keeps the rest of his bench for later
-# and for the field (DH-era teams use well under one a game)
-MAX_PH = 2
+# pinch hits a game at most (roster/hitters.py MAX_PINCH)
+MAX_PH = 3
 
 # run values per PA used by the managers to judge a matchup (the hitter
 # talent model's linear weights, rounded)

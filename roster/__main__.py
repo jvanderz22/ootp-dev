@@ -19,7 +19,7 @@ from roster import moves as moves_program
 from roster import simulate
 from roster import pitchers as pitcher_program
 from roster import plan as roster_plan
-from roster.inputs import POSITIONS, league_orgs, resolve_org
+from roster.inputs import league_orgs, resolve_org
 
 
 def report(name, data) -> str:
@@ -36,7 +36,7 @@ def report(name, data) -> str:
     for b in data["bench"]:
         p = b["player"]
         lines.append(f"  {b['role']:<18} {p['name']:<24} {p['level']:<4} {p['bats'] or '?'}  "
-                     f"{b['wrc_vr']:4.0f}/{b['wrc_vl']:.0f} wRC+ vR/vL  {b['days']:3.0f} days  "
+                     f"{b['wrc_vr']:4.0f}/{b['wrc_vl']:.0f} wRC+ vR/vL  {b['days']:3.0f} days  PH {b['pinch_war']:3.1f} WAR  "
                      f"covers {' '.join(b['covers']) or '-'}")
     lines += ["", "Rotation"]
     for r in data["rotation"]:
@@ -112,7 +112,7 @@ def league_report(teams) -> str:
     for t in teams:
         lines.append(f"{t['ranks']['war']:>2}  {name(t):<22} {t['war']:5.1f} {t['hitter_war']:5.1f} "
                      f"{t['starter_war']:5.1f} {t['reliever_war']:5.1f}" + (f"  {', '.join(t['holes'])}" if t["holes"] else ""))
-    lines += ["", f"{'By position':<24}" + "".join(f"{p:>5}" for p in POSITIONS)]
+    lines += ["", f"{'By position':<24}" + "".join(f"{x['position']:>5}" for x in (teams[0]["positions"] if teams else ()))]
     for t in teams:
         lines.append(f"{name(t):<24}" + "".join(f"{x['war']:5.1f}" for x in t["positions"]))
     return "\n".join(lines)

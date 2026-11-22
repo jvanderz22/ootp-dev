@@ -118,7 +118,8 @@ A Monte Carlo game, to check the Markov model and to go where it can't:
   then a switch when the next three are worse against the other hand.
 - **Our pinch hitters:** against a reliever, an unused bench bat hits when
   he's 0.02 runs a PA better against that hand (about 16 points of wRC+)
-  and can play the position. He stays in. At most two a game. The backup
+  and can play the position. He stays in. At most three a game (two when
+  the runs below were taken). The backup
   catcher stays put.
 
 `python -m roster --league yfmlb --org 53 --simulate 20000` prints each
@@ -154,14 +155,66 @@ or a hitter whose on-base or power swings with the hand, lands in a
 different slot against RHP than against LHP. In San Diego's lineups,
 Avelar bats 4th both ways, but Davis goes from 5th vs RHP to 9th vs LHP.
 
+## Pinch hitting in the roster solve (built 2026-11-22)
+
+The bench used to be valued only for rest days. Now the hitter program
+(`roster/hitters.py`) credits pinch hitting too:
+- **The flows:** a bench bat can hit at a position he plays (or DH) for the
+  starter there, against a reliever of either hand. He gains the difference
+  in batting WAR a PA, less a margin of 0.02 runs a PA, over 1.3 PAs.
+- **He stays in.** His glove replaces the starter's for the last third of
+  the game, so a bad glove doesn't pinch hit at a position he can't field.
+- **Limits:** once a game for each bench bat, and only in games he doesn't
+  start. Three pinch hits a game in all. The backup catcher stays put.
+- **The relievers he faces depend on the lineup.** For each three in a row,
+  the opponent brings the worse hand 70% of the time, otherwise lefties at
+  the league's 28.4%. The solve runs on the league's mix, then again on the
+  mix against the lineups it picked.
+- **It's linear,** so it fits the MILP: each lineup spot's starter is one
+  binary, and the flows pair the pinch hitter with whoever starts there.
+
+Calibration against the simulator, eight yfmlb orgs at two a game:
+- Before the glove was scored, the solve credited about 70% of the
+  simulator's runs, and ranked the orgs about the same.
+- The gap is mostly the margin. The solve charges it; the simulator, an
+  upper end, doesn't.
+
+All 32 yfmlb orgs, glove scored:
+
+| Pinch hits a game | WAR a club, median (range) | Rosters that change |
+|---|---|---|
+| 1 | 0.4 (0.0–1.0) | 7 |
+| 2 | 0.5 (0.0–1.4) | 9 |
+| 3 (what's used) | 0.5 (0.0–1.4) | 10 |
+
+- **The cap is three a game** (your call: two or three is how a bench is
+  best used). It rarely binds. Each bench bat hits once a game, and the
+  margin and the glove decide the rest.
+- **San Diego** also carries Jose Arellano (R, 91/120 wRC+ vR/vL) over Randy
+  Intravaia, to hit for its lefties against left-handed relievers.
+- **San Diego platoons its catchers:**
+  - Danny Swanson (L, 101/62 wRC+ vR/vL) catches against righties.
+  - Chad Jackson catches against lefties, and in the other games hits for
+    Swanson against a left-handed reliever, then catches.
+  - Bill Montelongo, the glove-first backup in A ball, drops off.
+  - The hitting is +0.7 WAR, 0.55 of it Jackson's pinch hitting.
+- A platoon side changes too: a platoon bat can start at 1B against lefties,
+  so the regular there hits for him against a right-handed reliever.
+
+On the pages:
+- The Roster page's bench has a **PH** column (WAR).
+- The League leaderboard has a **PH** column after DH. Its tooltip gives
+  each pinch hitter's share of games. With it, the ten columns add up to Hit.
+
 ## On the Roster page
 
 - Lineups are in the best order.
 - **OBP** column on desktop, the profile behind each slot.
 - **"+N runs"** in each lineup's header: the order's gain over best to
   worst by wRC+, when it's at least half a run.
-- **"Pen −N"** beside it when matchup relievers take 15 runs a season or more
-  (the league's five most exposed lineups).
+- Matchup exposure isn't shown (removed 2026-11-22 at your call: "Pen −N"
+  read as a penalty and didn't help). It's still in the API (`exposure`)
+  and the CLI.
 
 ## Later
 
@@ -169,10 +222,6 @@ Avelar bats 4th both ways, but Davis goes from 5th vs RHP to 9th vs LHP.
   small, but it's the one speed effect not in the model.
 - **Pinch hitting by leverage:** track the score and the inning's leverage
   in the simulator, so the pinch hitter is saved for the spot that matters.
-- **Bench construction:** the roster solve values the bench only for rest
-  days. Crediting a bench bat's pinch-hit value against the lineup's weak
-  hand would make it carry a righty bat behind a lefty-heavy lineup. Use
-  the simulator's value, or a Markov approximation of it.
 - **Our pen, their lineup:** the same model in reverse tells us when to use
   our lefty relievers.
 

@@ -834,6 +834,7 @@ export const ROSTER = gql`
         wrcVr
         wrcVl
         days
+        pinchWar
         player { ...RosterPlayerFields }
       }
       rotation {
