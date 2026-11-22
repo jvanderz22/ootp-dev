@@ -12,13 +12,14 @@
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+.views { display: block; margin-bottom: 8px; }
 .head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px 16px;
-  max-width: 1100px;
+  max-width: 1400px;
   margin-bottom: 8px;
   font-size: 13px;
 }
@@ -31,9 +32,14 @@
 .sp { background: var(--part-sp); }
 .rp { background: var(--part-rp); }
 
+.scroll { max-width: 1400px; }
+/* between a phone and a wide screen the table scrolls, not the page (only
+   there: a scroller would clip the tooltips) */
+@media (min-width: 641px) and (max-width: 999px) {
+  .scroll { overflow-x: auto; }
+}
 .lb {
   width: 100%;
-  max-width: 1100px;
   border-collapse: collapse;
   font-size: 14px;
 }
@@ -92,7 +98,40 @@
 .sort.on { color: var(--text); font-weight: 600; }
 .sort .pi { font-size: 10px; }
 
+/* the positions: a cell per position, tinted by its rank in the column */
+.pc-h { width: 1%; text-align: center !important; }
+.pc { width: 1%; padding: 3px 2px !important; text-align: center; }
+.pc-h.first, .pc.first { padding-left: 14px !important; }
+.pc-wrap { position: relative; display: inline-flex; }
+.pv {
+  display: inline-block;
+  min-width: 40px;
+  padding: 3px 5px;
+  border: none;
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: help;
+}
+.pv:hover:not(:disabled) { outline: 1px solid var(--border); }
+.tip.right { left: auto; right: 0; text-align: left; }
+.who {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .bar-col { width: 100%; min-width: 120px; }
+@media (max-width: 1299px) {
+  .bar-col, .legend { display: none; }
+}
 .bar {
   display: flex;
   height: 10px;
@@ -137,6 +176,7 @@
   .lb th { padding: 4px 5px; }
   .lb td { padding: 10px 5px; }
   .org { width: auto; max-width: 0; }
+  .pv { min-width: 44px; font-size: 14px; }
   .org-cell { max-width: 100%; }
   .org a { overflow: hidden; text-overflow: ellipsis; }
 }

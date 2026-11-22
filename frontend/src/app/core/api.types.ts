@@ -589,6 +589,24 @@ export interface RosterRanks {
   reliever: number;
 }
 
+/** One player's share of an org's games at a position. */
+export interface RosterPositionPlayer {
+  player: Pick<RosterPlayer, 'id' | 'name' | 'level'>;
+  share: number;
+  war: number;
+  /** vR | vL for a platoon starter */
+  hand: string | null;
+}
+
+/** An org's WAR at one lineup position, from who plays it. */
+export interface RosterPositionWar {
+  position: string;
+  war: number;
+  rank: number;
+  /** most games first */
+  players: RosterPositionPlayer[];
+}
+
 /** One org's best 26, summed (the Roster WAR page). */
 export interface RosterTeam {
   orgId: string;
@@ -602,6 +620,8 @@ export interface RosterTeam {
   ranks: RosterRanks;
   /** lineup or backup spots nobody can fill */
   holes: string[];
+  /** C 1B 2B 3B SS LF CF RF DH; they add up to hitterWar */
+  positions: RosterPositionWar[];
 }
 
 export interface LeagueRosters {

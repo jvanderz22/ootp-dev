@@ -883,6 +883,12 @@ export const LEAGUE_ROSTERS = gql`
         relieverWar
         holes
         ranks { war hitter starter reliever }
+        positions {
+          position
+          war
+          rank
+          players { share war hand player { id name level } }
+        }
       }
     }
   }

@@ -6,8 +6,9 @@ Roster page solves one org. This page solves all of them and compares them:
 - each org's WAR at every lineup position, weighted by who actually plays
   there.
 
-Status: steps 1-3 built 2026-11-22 (the leaderboard); 4 (Positions) and 5
-(ranks on the Roster page) open.
+Status: steps 1-4 built 2026-11-22: the leaderboard, with the positions on
+it rather than a tab of their own (your call). Step 5 (ranks on the Roster
+page) is open.
 - `roster/league.py`, `positions()` and the staff split; CLI `python -m
   roster --league yfmlb --all`. The GraphQL `leagueRosters` already carries
   each org's positions, for step 4.
@@ -85,11 +86,12 @@ tab:
 
 **Org · League · Players · Targets · Draft**
 
-League's sub-tabs: **Roster WAR · Positions · Farm Systems**. Roster WAR
-ranks orgs on their 26, Farm Systems on their farm (the old Prospects →
-Systems page). Routes: `/league/:id/league` (opens Roster WAR),
-`/league/roster-war`, `/league/positions`, `/league/systems`. The old
-`prospects`, `system` and `roster-war` links redirect.
+League's sub-tabs: **Roster WAR · Farm Systems**. Roster WAR ranks orgs on
+their 26, with the position breakdown on the same leaderboard; Farm Systems
+ranks them on their farm (the old Prospects → Systems page). Routes:
+`/league/:id/league` (opens Roster WAR), `/league/roster-war` (`?pos=SS`
+for a phone's position), `/league/systems`. The old `prospects`, `system`
+and `roster-war` links redirect.
 
 ### League → Roster WAR
 
@@ -109,10 +111,12 @@ Systems page). Routes: `/league/:id/league` (opens Roster WAR),
 - **Phone:** # · Org (nickname only, "Dodgers") · WAR · Hit · SP · RP. No
   bar, no split ranks. That fits at 390px.
 
-### League → Positions
+### Positions, on the leaderboard (built 2026-11-22)
 
-**Desktop: a heat grid.**
-- Org rows by nine position columns: C 1B 2B 3B SS LF CF RF DH, then Hit.
+**Desktop: nine columns after RP.**
+- C 1B 2B 3B SS LF CF RF DH, after the parts. The stacked bar follows them
+  on a screen 1300px or wider; narrower, it and its legend drop out, and
+  from 641 to 999px the table scrolls sideways inside its box.
 - Each cell is the org's WAR there. Its tint is its rank within that
   column, so DH and C aren't always cold. Use the `--ok` → `--tone-weak`
   tones the app already uses.
@@ -128,8 +132,8 @@ Systems page). Routes: `/league/:id/league` (opens Roster WAR),
 - Your org's row is highlighted.
 
 **Phone: one position at a time.**
-- Position chips (C … DH) as sub-level `app-tabs` value items. They scroll
-  sideways.
+- Tabs **WAR · C · 1B … DH** (sub-level `app-tabs` value items; all ten fit
+  at 390px). WAR is the parts table.
 - Under the chips, a ranked list: # · Org · WAR. The players and shares
   sit under the org name ("Henderson 94% · Ortiz 6%"), so no tooltip is
   needed.
@@ -187,7 +191,7 @@ that cache is there.
 | 1 | `positions(lineups)`, the starter/reliever split, `roster/league.py`, the CLI `--all`, tests; time it on Fly. Built 2026-11-22 |
 | 2 | Service cache and progress, rosters.json, warm after refresh, GraphQL `leagueRosters`. Built 2026-11-22 |
 | 3 | League → Roster WAR: the leaderboard, desktop and phone. Built 2026-11-22 |
-| 4 | League → Positions: heat grid on desktop, position chips on phones, the tap tooltip |
+| 4 | Positions on the leaderboard: tinted columns on desktop, position tabs on phones, the tap tooltip. Built 2026-11-22 |
 | 5 | League ranks in the Roster page header |
 
 ## Later

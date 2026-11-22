@@ -1,13 +1,14 @@
 import { Component, computed, effect, inject, OnDestroy, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 
 import { ApiService } from '../../core/api';
-import { LeagueRosters, RosterRanks, RosterTeam } from '../../core/api.types';
+import { LeagueRosters, RosterPositionWar, RosterRanks, RosterTeam } from '../../core/api.types';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { LeagueStore } from '../../core/league-store';
 import { routeParam } from '../../core/route-param';
 import { Viewport } from '../../core/viewport';
+import { TabItem, TabsComponent } from '../tabs';
 
 type Part = keyof RosterRanks;
 
@@ -25,6 +26,15 @@ const COLUMNS: Column[] = [
   { key: 'reliever', label: 'RP', title: 'Bullpen', value: (t) => t.relieverWar },
 ];
 
+/** The lineup positions, in the order the server sends them. */
+const POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
+
+/** A phone shows one of these at a time: the parts, or one position. */
+const VIEW_TABS: TabItem[] = [
+  { label: 'WAR', value: 'war' },
+  ...POSITIONS.map((p) => ({ label: p, value: p })),
+];
+
 const PARTS: { part: 'hit' | 'sp' | 'rp'; value: (t: RosterTeam) => number }[] = [
   { part: 'hit', value: (t) => t.hitterWar },
   { part: 'sp', value: (t) => t.starterWar },
@@ -32,21 +42,25 @@ const PARTS: { part: 'hit' | 'sp' | 'rp'; value: (t: RosterTeam) => number }[] =
 ];
 
 const above = (x: number) => Math.max(0, x);
+const surname = (name: string) => name.split(' ').slice(1).join(' ') || name;
 
 /**
- * Roster WAR → Leaderboard: every org's best 26 on current ratings, ranked
+ * League → Roster WAR: every org's best 26 on current ratings, ranked
  * (plans/league-rosters-plan.md). Roster WAR and its split into hitters,
- * rotation and bullpen, each with its league rank; a stacked bar on one scale
- * for every org. A row opens that org's Roster page.
+ * rotation and bullpen, each with its league rank; then the hitting by
+ * lineup position, each cell tinted by its rank in that column, with who
+ * plays it (and how much) on hover or tap. A stacked bar on one scale for
+ * every org on a wide screen. A row opens that org's Roster page.
  *
  * The first visit after a snapshot solves the league (~10s, usually done by
  * the refresh); its progress line shows meanwhile.
  *
- * Phones: nicknames, the four numbers, no bar and no split ranks.
+ * Phones: tabs for the parts or one position at a time; nicknames, no bar
+ * and no split ranks; a position's players sit under the org.
  */
 @Component({
   selector: 'app-roster-war',
-  imports: [DecimalPipe, RouterLink],
+  imports: [DecimalPipe, NgTemplateOutlet, RouterLink, TabsComponent],
   host: { '(document:click)': 'closeTip()' },
   templateUrl: './roster-war.html',
   styleUrl: './roster-war.scss',
@@ -61,23 +75,32 @@ export class RosterWarPage implements OnDestroy {
 
   protected readonly leagueId = routeParam(this.route, 'id');
   protected readonly columns = COLUMNS;
+  protected readonly positions = POSITIONS;
+  protected readonly viewTabs = VIEW_TABS;
 
   protected readonly data = signal<LeagueRosters | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly progress = signal<string | null>(null);
 
-  protected readonly sort = signal<{ key: Part; asc: boolean }>({ key: 'war', asc: false });
+  /** The sort: a part ("war", "hitter", ...) or a position ("SS"). */
+  protected readonly sort = signal<{ key: string; asc: boolean }>({ key: 'war', asc: false });
+  /** Phones: the parts ("war") or one position, kept in `?pos=`. */
+  protected readonly view = signal<string>(this.route.snapshot.queryParamMap.get('pos') ?? 'war');
+  /** The position a phone is showing, or null for the parts. */
+  protected readonly phonePosition = computed(() =>
+    this.narrow() && POSITIONS.includes(this.view()) ? this.view() : null,
+  );
 
   protected readonly myOrgId = computed(
     () => this.leagues.leagues().find((lg) => lg.id === this.leagueId())?.myOrgId ?? null,
   );
 
   protected readonly teams = computed(() => {
-    const { key, asc } = this.sort();
-    const value = COLUMNS.find((c) => c.key === key)!.value;
+    const pos = this.phonePosition();
+    const { key, asc } = pos ? { key: pos, asc: false } : this.sort();
     return [...(this.data()?.teams ?? [])].sort(
-      (a, b) => (asc ? 1 : -1) * (value(a) - value(b)) || a.ranks.war - b.ranks.war,
+      (a, b) => (asc ? 1 : -1) * (this.value(a, key) - this.value(b, key)) || a.ranks.war - b.ranks.war,
     );
   });
 
@@ -131,19 +154,62 @@ export class RosterWarPage implements OnDestroy {
     }
   }
 
-  protected setSort(key: Part): void {
+  protected at(t: RosterTeam, pos: string): RosterPositionWar {
+    return t.positions[POSITIONS.indexOf(pos)];
+  }
+
+  private value(t: RosterTeam, key: string): number {
+    const c = COLUMNS.find((c) => c.key === key);
+    return c ? c.value(t) : this.at(t, key).war;
+  }
+
+  protected setSort(key: string): void {
     const s = this.sort();
     this.sort.set(s.key === key ? { key, asc: !s.asc } : { key, asc: false });
   }
 
-  protected ariaSort(key: Part): string | null {
+  protected setView(v: string): void {
+    this.view.set(v);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { pos: v === 'war' ? null : v },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  protected ariaSort(key: string): string | null {
     const s = this.sort();
     return s.key === key ? (s.asc ? 'ascending' : 'descending') : null;
   }
 
-  /** The # column: the org's rank in the part it's sorted by. */
+  /** The # column: the org's rank in what it's sorted by. */
   protected rank(t: RosterTeam): number {
-    return t.ranks[this.sort().key];
+    const key = this.phonePosition() ?? this.sort().key;
+    return POSITIONS.includes(key) ? this.at(t, key).rank : t.ranks[key as Part];
+  }
+
+  /** A position cell's tint: green toward the top of its column, orange
+   *  toward the bottom, clear in the middle. */
+  protected tint(cell: RosterPositionWar): string {
+    const n = this.data()?.teams.length ?? 1;
+    const f = n > 1 ? (cell.rank - 1) / (n - 1) : 0.5;
+    const [tone, depth] = f < 0.5 ? ['--ok', (0.5 - f) * 2 * 34] : ['--tone-weak', (f - 0.5) * 2 * 30];
+    return `color-mix(in srgb, var(${tone}) ${depth.toFixed(0)}%, transparent)`;
+  }
+
+  /** Who plays the position: surname, share of its games, WAR. */
+  protected players(cell: RosterPositionWar, min = 0.005): string[] {
+    return cell.players
+      .filter((p) => p.share >= min)
+      .map((p) => `${surname(p.player.name)} ${Math.round(p.share * 100)}%${p.hand ? ' ' + p.hand : ''}`);
+  }
+
+  protected cellTip(cell: RosterPositionWar): string {
+    const rows = cell.players
+      .filter((p) => p.share >= 0.005)
+      .map((p) => `${this.players({ ...cell, players: [p] })[0]}  ${p.war.toFixed(1)}`);
+    return [`${cell.position} #${cell.rank}`, ...(rows.length ? rows : ['None'])].join('\n');
   }
 
   protected segments(t: RosterTeam) {
@@ -160,7 +226,8 @@ export class RosterWarPage implements OnDestroy {
     void this.router.navigate(this.orgLink(t));
   }
 
-  /** The org whose holes tooltip is open (tap; phones have no hover). */
+  /** The open tooltip (tap; phones have no hover): an org's holes (its id),
+   *  or one of its position cells ("id:SS"). */
   protected readonly tipFor = signal<string | null>(null);
 
   protected toggleTip(id: string, ev: Event): void {

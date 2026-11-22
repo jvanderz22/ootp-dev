@@ -6,7 +6,29 @@
   <p class="muted">No snapshot yet — refresh from StatsPlus.</p>
 }
 
+<ng-template #orgCell let-t>
+  <span class="org-cell">
+    <a [routerLink]="orgLink(t)" [title]="t.orgName">{{ narrow() ? t.orgShort : t.orgName }}</a>
+    @if (t.holes.length) {
+      <span class="hole-wrap">
+        <button type="button" class="hole" [title]="narrow() ? '' : t.holes.join('\n')"
+          [attr.aria-label]="t.holes.join(', ')" [attr.aria-expanded]="tipFor() === t.orgId"
+          (click)="toggleTip(t.orgId, $event)">
+          <i class="pi pi-exclamation-triangle"></i>
+        </button>
+        @if (tipFor() === t.orgId) {
+          <span class="tip" role="tooltip">{{ t.holes.join('\n') }}</span>
+        }
+      </span>
+    }
+  </span>
+</ng-template>
+
 @if (data(); as d) {
+  @if (narrow()) {
+    <app-tabs level="sub" class="views" [items]="viewTabs" [active]="view()"
+      (select)="setView($event)" label="Position" />
+  }
   <div class="head">
     <span class="muted">Best 26</span>
     @if (!narrow()) {
@@ -18,63 +40,98 @@
     }
   </div>
 
-  <table class="lb" [class.stale]="loading()">
-    <thead>
-      <tr>
-        <th class="n">#</th>
-        <th class="org">Org</th>
-        @for (c of columns; track c.key) {
-          <th class="num" [attr.aria-sort]="ariaSort(c.key)">
-            <button type="button" class="sort" [class.on]="sort().key === c.key"
-              [title]="c.title" (click)="setSort(c.key)">
-              {{ c.label }}
-              @if (sort().key === c.key) {
-                <i class="pi" [class.pi-arrow-down]="!sort().asc" [class.pi-arrow-up]="sort().asc"></i>
-              }
-            </button>
-          </th>
-        }
-        @if (!narrow()) { <th class="bar-col"></th> }
-      </tr>
-    </thead>
-    <tbody>
-      @for (t of teams(); track t.orgId) {
-        <tr [class.mine]="t.orgId === myOrgId()" (click)="openOrg(t, $event)">
-          <td class="n muted">{{ rank(t) }}</td>
-          <td class="org">
-            <span class="org-cell">
-              <a [routerLink]="orgLink(t)" [title]="t.orgName">{{ narrow() ? t.orgShort : t.orgName }}</a>
-              @if (t.holes.length) {
-                <span class="hole-wrap">
-                  <button type="button" class="hole" [title]="narrow() ? '' : t.holes.join('\n')"
-                    [attr.aria-label]="t.holes.join(', ')" [attr.aria-expanded]="tipFor() === t.orgId"
-                    (click)="toggleTip(t.orgId, $event)">
-                    <i class="pi pi-exclamation-triangle"></i>
-                  </button>
-                  @if (tipFor() === t.orgId) {
-                    <span class="tip" role="tooltip">{{ t.holes.join('\n') }}</span>
+  <div class="scroll">
+    @if (phonePosition(); as pos) {
+      <!-- a phone, one position: who plays it under each org -->
+      <table class="lb" [class.stale]="loading()">
+        <thead>
+          <tr><th class="n">#</th><th class="org">Org</th><th class="num">{{ pos }}</th></tr>
+        </thead>
+        <tbody>
+          @for (t of teams(); track t.orgId) {
+            <tr [class.mine]="t.orgId === myOrgId()" (click)="openOrg(t, $event)">
+              <td class="n muted">{{ at(t, pos).rank }}</td>
+              <td class="org">
+                <ng-container *ngTemplateOutlet="orgCell; context: { $implicit: t }" />
+                <span class="who">{{ players(at(t, pos), 0.05).join(' · ') || 'None' }}</span>
+              </td>
+              <td class="num strong">
+                <span class="pv" [style.background]="tint(at(t, pos))">{{ at(t, pos).war | number: '1.1-1' }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <table class="lb" [class.stale]="loading()" [class.wide]="!narrow()">
+        <thead>
+          <tr>
+            <th class="n">#</th>
+            <th class="org">Org</th>
+            @for (c of columns; track c.key) {
+              <th class="num" [attr.aria-sort]="ariaSort(c.key)">
+                <button type="button" class="sort" [class.on]="sort().key === c.key"
+                  [title]="c.title" (click)="setSort(c.key)">
+                  {{ c.label }}
+                  @if (sort().key === c.key) {
+                    <i class="pi" [class.pi-arrow-down]="!sort().asc" [class.pi-arrow-up]="sort().asc"></i>
                   }
-                </span>
+                </button>
+              </th>
+            }
+            @if (!narrow()) {
+              @for (p of positions; track p; let first = $first) {
+                <th class="pc-h" [class.first]="first" [attr.aria-sort]="ariaSort(p)">
+                  <button type="button" class="sort" [class.on]="sort().key === p" (click)="setSort(p)">
+                    {{ p }}
+                    @if (sort().key === p) {
+                      <i class="pi" [class.pi-arrow-down]="!sort().asc" [class.pi-arrow-up]="sort().asc"></i>
+                    }
+                  </button>
+                </th>
               }
-            </span>
-          </td>
-          @for (c of columns; track c.key) {
-            <td class="num" [class.strong]="c.key === 'war'">
-              {{ c.value(t) | number: '1.1-1' }}
-              @if (!narrow() && sort().key !== c.key) { <span class="rk">{{ t.ranks[c.key] }}</span> }
-            </td>
-          }
-          @if (!narrow()) {
-            <td class="bar-col">
-              <span class="bar">
-                @for (s of segments(t); track s.part) {
-                  <span [class]="'seg ' + s.part" [style.width.%]="s.width"></span>
+              <th class="bar-col"></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of teams(); track t.orgId) {
+            <tr [class.mine]="t.orgId === myOrgId()" (click)="openOrg(t, $event)">
+              <td class="n muted">{{ rank(t) }}</td>
+              <td class="org"><ng-container *ngTemplateOutlet="orgCell; context: { $implicit: t }" /></td>
+              @for (c of columns; track c.key) {
+                <td class="num" [class.strong]="c.key === 'war'">
+                  {{ c.value(t) | number: '1.1-1' }}
+                  @if (!narrow() && sort().key !== c.key) { <span class="rk">{{ t.ranks[c.key] }}</span> }
+                </td>
+              }
+              @if (!narrow()) {
+                @for (p of positions; track p; let first = $first) {
+                  <td class="pc" [class.first]="first">
+                    <span class="pc-wrap">
+                      <button type="button" class="pv" [style.background]="tint(at(t, p))"
+                        [title]="cellTip(at(t, p))" [attr.aria-expanded]="tipFor() === t.orgId + ':' + p"
+                        (click)="toggleTip(t.orgId + ':' + p, $event)">
+                        {{ at(t, p).war | number: '1.1-1' }}
+                      </button>
+                      @if (tipFor() === t.orgId + ':' + p) {
+                        <span class="tip right" role="tooltip">{{ cellTip(at(t, p)) }}</span>
+                      }
+                    </span>
+                  </td>
                 }
-              </span>
-            </td>
+                <td class="bar-col">
+                  <span class="bar">
+                    @for (s of segments(t); track s.part) {
+                      <span [class]="'seg ' + s.part" [style.width.%]="s.width"></span>
+                    }
+                  </span>
+                </td>
+              }
+            </tr>
           }
-        </tr>
-      }
-    </tbody>
-  </table>
+        </tbody>
+      </table>
+    }
+  </div>
 }

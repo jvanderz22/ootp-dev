@@ -225,7 +225,7 @@ Tabs are organized by the question you're asking, and your org comes first.
 |---|---|---|
 | **Org** | One org's hub: picker in the tab header, your org by default. Sub-tabs **Roster · Players · Prospects** | League → By org, and the new Roster page |
 | **Players** | The whole league's ranked table. Sub-tabs **Current · Prospects**: current ratings, and the prospect board beside it | League → Whole league, both models |
-| **League** | The orgs ranked against each other: **Roster WAR · Positions · Farm Systems** (plans/league-rosters-plan.md). Farm Systems links each org to its Org → Prospects. Replaced the Prospects tab 2026-11-22 | System |
+| **League** | The orgs ranked against each other: **Roster WAR · Farm Systems** (plans/league-rosters-plan.md; the positions sit on the Roster WAR leaderboard). Farm Systems links each org to its Org → Prospects. Replaced the Prospects tab 2026-11-22 | System |
 | **Targets** | Trade lists, unchanged | Targets |
 | **Draft** | Classes, and each class page inside the shell (`/league/:id/draft/:name`) | Classes, and `/class/:name` |
 
