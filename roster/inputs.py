@@ -14,8 +14,8 @@ fills, the bullpen's left-handed pockets - so they're left out here:
               the positions he `covers` as a backup (clears the floors and
               fields within COVER_RUNS of average)
     pitcher   starter WAR (innings by stamina, his `sp` matchups in, 0 when
-              he can't start) and his relief ERA against LHB and RHB, both
-              under his Control floor
+              he can't start) and his relief ERA against LHB and RHB, plus
+              his Control floor (pitchers.py applies it above replacement)
 
 They're read off the value stage run on the full-time profile (no league
 replacement), so a player is valued here exactly as the card values him.

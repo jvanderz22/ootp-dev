@@ -12,8 +12,11 @@ sharing the left-handed batters each leverage group faces.
 
 A reliever at spot k facing a share q of left-handers is worth his runs saved
 against that mix, at the spot's leverage credited as StatsPlus's WAR credits
-it, plus the innings credit, all under his Control floor - linear in q, so
-the value is c a[j,k] - d y[j,k].
+it, plus the innings credit - linear in q, so the value is c a[j,k] - d y[j,k].
+His Control floor shrinks that value only when it's above replacement: a
+pitcher with no Control is worth nothing to a ranking, but on a roster he
+pitches the innings and costs every run (Control-30 MLB arms ran -0.8 WAR per
+100 IP in 2042, ranking/value.py).
 """
 from dataclasses import dataclass
 
@@ -73,9 +76,11 @@ class Pen:
 
     def terms(self, p, k) -> tuple:
         """(c, d): his WAR at spot k is c - d x his share of left-handers."""
-        c = (self.per_run * (self.league_era - p.era["RHB"]) * self.credit(k) + self.innings) * p.floor
-        d = self.per_run * (p.era["LHB"] - p.era["RHB"]) * self.credit(k) * p.floor
-        return c, d
+        c = self.per_run * (self.league_era - p.era["RHB"]) * self.credit(k) + self.innings
+        d = self.per_run * (p.era["LHB"] - p.era["RHB"]) * self.credit(k)
+        # the sign at the group's share decides, which keeps it linear in q
+        q = floored(p, c - d * LHB_SHARE[group(k)])
+        return c * q, d * q
 
     def war(self, p, k, lefties) -> float:
         c, d = self.terms(p, k)
@@ -86,8 +91,13 @@ class Pen:
         return self.war(p, k, LHB_SHARE[group(k)])
 
 
+def floored(p, war) -> float:
+    """The factor on `war`: his Control floor above replacement, 1 below."""
+    return p.floor if war > 0 else 1.0
+
+
 def starter(p) -> float:
-    return p.starter_war * p.floor
+    return p.starter_war * floored(p, p.starter_war)
 
 
 def candidates(pitchers, pen) -> list:

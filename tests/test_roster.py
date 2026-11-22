@@ -166,6 +166,28 @@ def test_min_lefties_forces_one(pen):
     assert "bad lefty" in {p.name for _, p, _ in got.bullpen}
 
 
+def test_the_control_floor_shrinks_value_only_above_replacement(pen):
+    good, bad = pitcher("good", lhb=3.0, rhb=3.0), pitcher("bad", lhb=11.0, rhb=11.0)
+    for p in (good, bad):
+        p.floor = 0.5
+    full = lambda p: Pitcher(p.id, p.name, p.level, p.age, p.throws, p.stamina, p.starter_war, p.era)
+    assert pen.usual(good, 5) == pytest.approx(0.5 * pen.usual(full(good), 5))
+    assert pen.usual(bad, 5) < 0
+    assert pen.usual(bad, 5) == pytest.approx(pen.usual(full(bad), 5))
+
+
+def test_a_wild_arm_doesnt_take_the_last_pen_spot_from_a_fringe_one(pen):
+    # five starters and seven relievers leave one spot: a 5.00 ERA with
+    # Control, or an 11.00 ERA without it (floor 0)
+    starters = [pitcher(f"SP{i}", starter_war=3.0 - 0.3 * i) for i in range(5)]
+    relievers = [pitcher(f"RP{i}", rhb=3.3 + 0.05 * i, lhb=3.3 + 0.05 * i) for i in range(7)]
+    fringe, wild = pitcher("fringe", lhb=5.0, rhb=5.0), pitcher("wild", lhb=11.0, rhb=11.0)
+    wild.floor = 0.0
+    got = P.solve(starters + relievers + [fringe, wild], pen, penalty=0.0)
+    names = {p.name for _, p, _ in got.bullpen}
+    assert "fringe" in names and "wild" not in names
+
+
 def test_the_best_reliever_gets_the_most_leverage(pen):
     ace = pitcher("ace", lhb=2.0, rhb=2.0)
     got = P.solve(staff(ace), pen, penalty=0.0)
