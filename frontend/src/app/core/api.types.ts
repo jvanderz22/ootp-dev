@@ -24,6 +24,8 @@ export interface League {
    *  by-org picker and farm-system rankings only show orgs in these leagues.
    *  Empty = every org in the snapshot. */
   gameLeagueIds: number[];
+  /** The user's own org here (the Org tab's default); null when unset. */
+  myOrgId: string | null;
 }
 
 /** One OOTP in-game league found in a stored snapshot — an option for a
@@ -455,3 +457,98 @@ export interface DraftedRefreshResult {
 
 export const RANKING_METHODS = ['draft_class', 'potential', 'overall'] as const;
 export type RankingMethod = (typeof RANKING_METHODS)[number];
+
+// --- the Roster page (one org's optimal 26) ---------------------------------
+
+export interface RosterPlayer {
+  id: string;
+  name: string;
+  level: string | null;
+  age: number | null;
+  bats: string | null;
+  throws: string | null;
+  position: string | null;
+  statsPlusUrl: string | null;
+}
+
+export interface RosterBat {
+  order: number;
+  position: string;
+  wrc: number;
+  war: number;
+  player: RosterPlayer;
+}
+
+export interface RosterLineup {
+  /** vR | vL: the opposing starter's hand */
+  hand: 'vR' | 'vL';
+  spots: RosterBat[];
+}
+
+export interface RosterBench {
+  role: string;
+  wrcVr: number;
+  wrcVl: number;
+  days: number;
+  player: RosterPlayer;
+}
+
+export interface RosterArm {
+  role: string;
+  spot: number | null;
+  war: number;
+  stamina: number | null;
+  leverage: number | null;
+  lhbShare: number | null;
+  eraVl: number | null;
+  eraVr: number | null;
+  player: RosterPlayer;
+}
+
+export interface RosterPick {
+  player: RosterPlayer;
+  war: number;
+}
+
+/** Who takes over at a position: the best bench player and the best hitter
+ *  off the 26, each at a full season there. */
+export interface RosterNextHitter {
+  position: string;
+  bench: RosterPick | null;
+  callUp: RosterPick | null;
+}
+
+/** Who takes a rotation spot when a starter goes down. */
+export interface RosterRotationOption {
+  player: RosterPlayer;
+  /** from the bullpen, else a call-up */
+  promoted: boolean;
+  penRole: string | null;
+  /** his WAR as a starter */
+  war: number;
+  /** what the move adds to the staff over leaving the spot empty */
+  net: number;
+  backfill: RosterPlayer | null;
+}
+
+export interface RosterNextUp {
+  hitters: RosterNextHitter[];
+  rotation: RosterRotationOption[];
+  bullpen: RosterPick[];
+}
+
+export interface Roster {
+  orgId: string;
+  orgName: string;
+  war: number;
+  hitterWar: number;
+  pitcherWar: number;
+  notes: string[];
+  hitters: number;
+  pitchers: number;
+  lineups: RosterLineup[];
+  bench: RosterBench[];
+  rotation: RosterArm[];
+  bullpen: RosterArm[];
+  nextUp: RosterNextUp;
+}

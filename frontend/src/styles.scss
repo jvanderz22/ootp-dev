@@ -143,6 +143,10 @@ a { color: var(--accent); }
 
 /* phones: the ranked table's full-screen player panel (a p-drawer appended to
    <body>, so it's styled here rather than in ranked-table.scss) */
+/* the Roster page's card opens as a side panel on desktop (full screen on a
+   phone, like the ranked table's) */
+.p-drawer-right.roster-panel { width: min(680px, 92vw); }
+
 .player-panel .p-drawer-header {
   padding: 12px 16px;
   border-bottom: 1px solid var(--border);

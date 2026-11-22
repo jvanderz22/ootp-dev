@@ -207,3 +207,18 @@ def test_a_hitters_inputs_add_up_to_the_value_stages_full_time_war(fixture_rows)
     assert war == pytest.approx(card, abs=0.02)
     assert h.position == state.batting.best_position
     assert fielding_talent.DH in h.fielding
+
+
+def test_the_rotations_next_man_up_can_come_from_the_pen(pen):
+    """A reliever who'd start well moves up, the pen backfilled; a call-up
+    who can barely start is the other option, worth less."""
+    swing = pitcher("swingman", starter_war=1.8, rhb=3.4, lhb=3.4, stamina=60)
+    spot = pitcher("spot starter", starter_war=0.4, rhb=5.5, lhb=5.5, stamina=60)
+    arms = staff(swing, spot)
+    got = P.solve(arms, pen, penalty=0.0)
+    assert "swingman" in {p.name for _, p, _ in got.bullpen}
+    options = P.rotation_next(arms, got, pen, penalty=0.0)
+    assert [o.player.name for o in options][:1] == ["swingman"]
+    best, other = options
+    assert best.promoted and best.pen_role in ("CL", "SU", "MR") and best.backfill is not None
+    assert not other.promoted and best.net > other.net

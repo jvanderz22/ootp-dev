@@ -16,6 +16,7 @@ import {
   CHECK_LEAGUE_SNAPSHOT_FRESHNESS,
   DRAFT_CLASSES,
   LEAGUE_GAME_LEAGUES,
+  LEAGUE_ORGS,
   LEAGUE_ORG_RANKINGS,
   LEAGUE_REFRESH_STATUS,
   LEAGUE_SCORING_PROGRESS,
@@ -31,6 +32,7 @@ import {
   REMOVE_FROM_TRADE_LIST,
   RENAME_TRADE_LIST,
   REORDER_PLAYERS,
+  ROSTER,
   REPROCESS_DRAFT_CLASS,
   SAVE_CUSTOM_ORDER,
   SET_CLASS_LEAGUE,
@@ -59,6 +61,7 @@ import {
   RankedQuery,
   PlayerSplits,
   RankingSource,
+  Roster,
   ScoreBreakdown,
   TradeList,
   TradePriority,
@@ -449,6 +452,38 @@ export class ApiService {
     }
   }
 
+  /** The league's orgs (the ~30 parent clubs), for the Org picker. */
+  async leagueOrgs(leagueId: string): Promise<LeagueTeam[]> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.query<{ leagueOrgs: LeagueTeam[] }>({
+          query: LEAGUE_ORGS,
+          variables: { leagueId },
+          fetchPolicy: 'network-only',
+        }),
+      );
+      return res.data!.leagueOrgs;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
+  /** One org's optimal 26 on current ratings; null before the first snapshot. */
+  async roster(leagueId: string, orgId: string): Promise<Roster | null> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.query<{ roster: Roster | null }>({
+          query: ROSTER,
+          variables: { leagueId, orgId },
+          fetchPolicy: 'network-only',
+        }),
+      );
+      return res.data!.roster;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
   /** Farm systems ranked against each other by the potential model, best first.
    *  Backs the System Rankings page. */
   async leagueOrgRankings(leagueId: string): Promise<OrgProspectSummary[]> {
@@ -601,6 +636,8 @@ export class ApiService {
     sessionid?: string;
     csrftoken?: string;
     gameLeagueIds?: number[];
+    /** '' clears it; omitted leaves it */
+    myOrgId?: string;
   }): Promise<League> {
     try {
       const res = await firstValueFrom(

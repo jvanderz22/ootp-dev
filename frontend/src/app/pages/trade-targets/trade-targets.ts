@@ -112,7 +112,7 @@ function sortValue(row: RankedPlayer, field: string): number | string | null {
       @if (!activeList()?.entryCount) {
         <p class="muted">
           No players on this list yet — add them with the ☆ button on the
-          <a [routerLink]="['/league', leagueId()]">Current League</a> tab.
+          <a [routerLink]="['/league', leagueId(), 'players']">Players</a> tab.
         </p>
       } @else {
         <app-ranked-table

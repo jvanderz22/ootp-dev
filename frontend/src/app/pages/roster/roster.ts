@@ -1,0 +1,140 @@
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { DecimalPipe, NgTemplateOutlet, PercentPipe } from '@angular/common';
+import { DrawerModule } from 'primeng/drawer';
+
+import { ApiService } from '../../core/api';
+import { RankedPlayer, RankedQuery, Roster, RosterArm, RosterPlayer } from '../../core/api.types';
+import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
+import { DEFAULT_SORT } from '../../core/ranked-columns';
+import { routeParam } from '../../core/route-param';
+import { TradeListStore } from '../../core/trade-list-store';
+import { Viewport } from '../../core/viewport';
+import { PlayerDetailCardComponent } from '../class-view/player-detail-card';
+import { TabItem, TabsComponent } from '../tabs';
+
+const HAND_TABS: TabItem[] = [
+  { label: 'vs RHP', value: 'vR' },
+  { label: 'vs LHP', value: 'vL' },
+];
+
+/** A name search for one player, to open his card off the org's ranking. */
+function lookup(name: string): RankedQuery {
+  return {
+    view: 'modeled',
+    search: name,
+    positions: [],
+    bestPositions: [],
+    batHands: [],
+    throwHands: [],
+    teams: [],
+    levels: [],
+    hideDrafted: false,
+    rule5Only: false,
+    numericFilters: [],
+    sortField: DEFAULT_SORT.modeled.field,
+    sortOrder: DEFAULT_SORT.modeled.order,
+  };
+}
+
+/**
+ * Org → Roster: the org's best 26 on current ratings, its whole org (minors
+ * included) as the pool (plans/roster-optimizer-plan.md, "The Roster page").
+ * The two lineups, a bench covering the rest days, the rotation, the bullpen
+ * by leverage, and the next man up at each spot. A minor leaguer carries his
+ * level as a badge, so a call-up stands out; a row opens the player's card.
+ *
+ * Phones: the lineups are two tabs, and each table keeps its key columns with
+ * the rest on a line under the name.
+ */
+@Component({
+  selector: 'app-roster',
+  imports: [DecimalPipe, PercentPipe, NgTemplateOutlet, DrawerModule, PlayerDetailCardComponent, TabsComponent],
+  templateUrl: './roster.html',
+  styleUrl: './roster.scss',
+})
+export class RosterPage {
+  private readonly api = inject(ApiService);
+  private readonly route = inject(ActivatedRoute);
+  protected readonly store = inject(LeagueSnapshotStore);
+  protected readonly tradeStore = inject(TradeListStore);
+  protected readonly narrow = inject(Viewport).narrow;
+
+  protected readonly leagueId = routeParam(this.route, 'id');
+  protected readonly orgId = routeParam(this.route, 'orgId');
+
+  protected readonly roster = signal<Roster | null>(null);
+  protected readonly loading = signal(false);
+  protected readonly error = signal<string | null>(null);
+
+  protected readonly handTabs = HAND_TABS;
+  protected readonly hand = signal<'vR' | 'vL'>('vR');
+  /** Both lineups side by side, or the picked one on a phone. */
+  protected readonly lineups = computed(() => {
+    const all = this.roster()?.lineups ?? [];
+    return this.narrow() ? all.filter((l) => l.hand === this.hand()) : all;
+  });
+
+  /** The card's player, and the one being looked up for it. */
+  protected readonly panelPlayer = signal<RankedPlayer | null>(null);
+  protected readonly opening = signal<string | null>(null);
+
+  private loadedKey: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const key = `${this.leagueId()}:${this.orgId()}:${this.store.snapshot()?.fetchedAt ?? ''}`;
+      if (this.store.refreshing() || !this.leagueId() || !this.orgId()) return;
+      if (key === this.loadedKey) return;
+      this.loadedKey = key;
+      untracked(() => void this.load());
+    });
+  }
+
+  private async load(): Promise<void> {
+    const [league, org] = [this.leagueId(), this.orgId()];
+    this.loading.set(true);
+    this.error.set(null);
+    if (this.roster()?.orgId !== org) this.roster.set(null);
+    try {
+      const r = await this.api.roster(league, org);
+      if (org === this.orgId()) this.roster.set(r);
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  /** A reliever's leverage and lefty share, under his name on a phone. */
+  protected penLine(a: RosterArm): string {
+    return `LI ${(a.leverage ?? 0).toFixed(2)} · ${Math.round((a.lhbShare ?? 0) * 100)}% LHB`;
+  }
+
+  protected isMinors(p: RosterPlayer): boolean {
+    return !!p.level && p.level !== 'MLB';
+  }
+
+  /** Open a player's card: his row in the org's current ranking. */
+  protected async open(p: RosterPlayer): Promise<void> {
+    if (this.opening()) return;
+    this.opening.set(p.id);
+    this.error.set(null);
+    try {
+      const page = await this.api.leagueSnapshotPlayersPage(
+        this.leagueId(), 'overall', 'ORG', this.orgId(), lookup(p.name), 0, 50,
+      );
+      const row = page.rows.find((r) => r.id === p.id);
+      if (row) this.panelPlayer.set(row);
+      else this.error.set(`${p.name} isn't in the current ranking.`);
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.opening.set(null);
+    }
+  }
+
+  protected closePanel(): void {
+    this.panelPlayer.set(null);
+  }
+}

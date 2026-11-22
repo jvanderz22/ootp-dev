@@ -20,7 +20,7 @@ from web.settings import clean_cookie_value
 
 _FIELDS = (
     "id", "name", "league_url", "default_lid", "sessionid", "csrftoken",
-    "game_league_ids",
+    "game_league_ids", "my_org_id",
 )
 _COOKIE_KEYS = ("sessionid", "csrftoken")
 
@@ -66,6 +66,15 @@ def _clean_league_ids(value) -> list:
     return sorted(out)
 
 
+def _clean_org_id(value) -> str:
+    """The user's org id as a string of digits, or '' (unset)."""
+    value = str(value or "").strip()
+    try:
+        return str(int(float(value))) if value else ""
+    except ValueError:
+        return ""
+
+
 def _clean(league: dict) -> dict:
     """Storage projection - keeps the secret cookie values. Never hand this
     straight to a client; use `public_league`."""
@@ -77,6 +86,7 @@ def _clean(league: dict) -> dict:
         "sessionid": league.get("sessionid") or "",
         "csrftoken": league.get("csrftoken") or "",
         "game_league_ids": _clean_league_ids(league.get("game_league_ids")),
+        "my_org_id": _clean_org_id(league.get("my_org_id")),
     }
 
 
@@ -91,6 +101,7 @@ def public_league(league: dict) -> dict:
         "has_sessionid": bool(league.get("sessionid")),
         "has_csrftoken": bool(league.get("csrftoken")),
         "game_league_ids": _clean_league_ids(league.get("game_league_ids")),
+        "my_org_id": _clean_org_id(league.get("my_org_id")) or None,
     }
 
 
@@ -218,6 +229,7 @@ def update_league(
     sessionid=None,
     csrftoken=None,
     game_league_ids=None,
+    my_org_id=None,
 ) -> dict:
     target = get_league(league_id)
     if target is None:
@@ -231,6 +243,9 @@ def update_league(
     # an explicit list (empty included) replaces; None means "leave as stored"
     if game_league_ids is not None:
         target["game_league_ids"] = _clean_league_ids(game_league_ids)
+    # None leaves it; '' clears it
+    if my_org_id is not None:
+        target["my_org_id"] = _clean_org_id(my_org_id)
     # cookie fields follow the settings-page convention: a blank value means
     # "keep what's stored", a non-blank one replaces it.
     if sessionid is not None and sessionid.strip():

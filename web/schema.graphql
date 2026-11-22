@@ -25,6 +25,8 @@ type League {
   hasCsrftoken: Boolean!
   "OOTP in-game league id(s) this league is scoped to. When set, the by-org picker and farm-system rankings only show orgs in these leagues; empty = every org in the snapshot."
   gameLeagueIds: [Int!]!
+  "The user's own org in this league (the Org tab's default), or null."
+  myOrgId: ID
 }
 
 """
@@ -449,6 +451,122 @@ type OrgProspectSummary {
   topProspects: [RankedPlayer!]!
 }
 
+"A player on the Roster page."
+type RosterPlayer {
+  id: ID!
+  name: String!
+  level: String
+  age: Int
+  bats: String
+  throws: String
+  "a hitter's best position"
+  position: String
+  statsPlusUrl: String
+}
+
+"One lineup spot against a pitcher hand."
+type RosterBat {
+  order: Int!
+  position: String!
+  player: RosterPlayer!
+  "wRC+ against that hand"
+  wrc: Float!
+  "WAR over a full season at that position against that hand"
+  war: Float!
+}
+
+type RosterLineup {
+  "vR | vL: the opposing starter's hand"
+  hand: String!
+  spots: [RosterBat!]!
+}
+
+type RosterBench {
+  "C2, a position, IF, OF or UT, with any platoon starts (UT / vL 3B)"
+  role: String!
+  player: RosterPlayer!
+  wrcVr: Float!
+  wrcVl: Float!
+  "the rest days he covers in a season"
+  days: Int!
+}
+
+type RosterArm {
+  "SP1-SP5, or CL / SU / MR"
+  role: String!
+  "bullpen only: 1-8, most leverage first"
+  spot: Int
+  player: RosterPlayer!
+  war: Float!
+  stamina: Int
+  "bullpen only: the spot's leverage, his share of left-handed batters, his ERA vs LHB / RHB"
+  leverage: Float
+  lhbShare: Float
+  eraVl: Float
+  eraVr: Float
+}
+
+"A player and his WAR in the spot he'd fill."
+type RosterPick {
+  player: RosterPlayer!
+  war: Float!
+}
+
+"Who takes over at a position when the starter goes down: the best bench player and the best hitter off the 26, each at a full season there."
+type RosterNextHitter {
+  position: String!
+  bench: RosterPick
+  callUp: RosterPick
+}
+
+"""
+Who takes a rotation spot when a starter goes down, from re-solving the staff
+a starter short: a reliever moving up (the pen backfilled) or a call-up.
+"""
+type RosterRotationOption {
+  player: RosterPlayer!
+  "from the bullpen, else a call-up"
+  promoted: Boolean!
+  "his bullpen role before (CL / SU / MR), when promoted"
+  penRole: String
+  "his WAR as a starter"
+  war: Float!
+  "what the move adds to the staff over leaving the spot empty"
+  net: Float!
+  "who takes his bullpen spot, when promoted"
+  backfill: RosterPlayer
+}
+
+type RosterNextUp {
+  hitters: [RosterNextHitter!]!
+  "the best fill first, then the best of the other kind"
+  rotation: [RosterRotationOption!]!
+  "the best relievers off the 26, in a middle-relief spot"
+  bullpen: [RosterPick!]!
+}
+
+"""
+One org's best 26 on current ratings, the whole org (minors included) as the
+pool: two lineups, a bench covering the rest days, a rotation and a bullpen
+by leverage (plans/roster-optimizer-plan.md).
+"""
+type Roster {
+  orgId: ID!
+  orgName: String!
+  war: Float!
+  hitterWar: Float!
+  pitcherWar: Float!
+  lineups: [RosterLineup!]!
+  bench: [RosterBench!]!
+  rotation: [RosterArm!]!
+  bullpen: [RosterArm!]!
+  nextUp: RosterNextUp!
+  "holes, and a lefty taken over a better righty"
+  notes: [String!]!
+  hitters: Int!
+  pitchers: Int!
+}
+
 type Query {
   draftClasses: [DraftClass!]!
   draftClass(name: String!): DraftClass
@@ -502,6 +620,8 @@ type Query {
   tradeLists(leagueId: ID!): [TradeList!]!
   "A trade list's entries resolved against the current snapshot for live scores."
   tradeListPlayers(leagueId: ID!, listId: ID!): RankedPlayerPage!
+  "One org's optimal 26 on current ratings; null before the league's first snapshot."
+  roster(leagueId: ID!, orgId: ID!): Roster
 }
 
 type Mutation {
@@ -532,6 +652,8 @@ type Mutation {
     csrftoken: String
     "null = leave as stored; a list (empty included) replaces the stored scope"
     gameLeagueIds: [Int!]
+    "null = leave as stored; empty string clears it"
+    myOrgId: ID
   ): League!
   deleteLeague(id: ID!): String!
   setClassLeague(name: String!, leagueId: String): DraftClass!

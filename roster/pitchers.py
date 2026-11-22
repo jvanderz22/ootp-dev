@@ -38,6 +38,11 @@ TIE = 0.005
 SP_POOL, RP_POOL, LHP_POOL = 12, 25, 8
 
 
+def pen_role(spot) -> str:
+    """Decided 2026-11-22: CL for spot 1, SU for 2-4, MR for 5-8."""
+    return "CL" if spot == 1 else "SU" if spot <= 4 else "MR"
+
+
 def group(k) -> tuple:
     return next(g for g in TILT_GROUPS if g[0] <= k <= g[1])
 
@@ -93,7 +98,10 @@ def candidates(pitchers, pen) -> list:
     return [p for p in pitchers if p.id in keep]
 
 
-def _program(pool, pen, penalty, min_lefties) -> tuple:
+def _program(pool, pen, penalty, min_lefties, lock=(), forbid=(), need_from=()) -> tuple:
+    """The staff program over `pool`. For the rotation's next man up: `lock`
+    ids must start, `forbid` ids can't, and at least one starter must come
+    from `need_from` when it's given."""
     m = Program()
     for p in pool:
         if p.starter_war > 0:
@@ -106,15 +114,27 @@ def _program(pool, pen, penalty, min_lefties) -> tuple:
             m.row({("y", p.id, k): 1, ("a", p.id, k): -(share + t)}, hi=0)
             m.row({("y", p.id, k): -1, ("a", p.id, k): share - t}, hi=0)
     starters = [p for p in pool if p.starter_war > 0]
-    m.row({("r", p.id): 1 for p in starters}, min(ROTATION, len(starters)), min(ROTATION, len(starters)))
+    rotation = min(ROTATION, len(starters))
+    m.row({("r", p.id): 1 for p in starters}, rotation, rotation)
+    # every spot filled, unless the org hasn't the arms (then the low ones go)
+    filled = min(BULLPEN, len(pool) - rotation)
     for k in range(1, BULLPEN + 1):
-        m.row({("a", p.id, k): 1 for p in pool}, 1, 1)
+        m.row({("a", p.id, k): 1 for p in pool}, hi=1)
+    m.row({("a", p.id, k): 1 for p in pool for k in range(1, BULLPEN + 1)}, filled, filled)
     for p in pool:
         m.row({("r", p.id): 1 if ("r", p.id) in m else 0, **{("a", p.id, k): 1 for k in range(1, BULLPEN + 1)}}, hi=1)
     for g in TILT_GROUPS:
+        # the group's left-handers: its share of the batters its filled spots face
         spots = range(g[0], g[1] + 1)
-        total = LHB_SHARE[g] * len(spots)
-        m.row({("y", p.id, k): 1 for p in pool for k in spots}, total, total)
+        m.row({**{("y", p.id, k): 1 for p in pool for k in spots},
+               **{("a", p.id, k): -LHB_SHARE[g] for p in pool for k in spots}}, 0, 0)
+    for p in pool:
+        if ("r", p.id) in m and p.id in lock:
+            m.row({("r", p.id): 1}, 1, 1)
+        if ("r", p.id) in m and p.id in forbid:
+            m.row({("r", p.id): 1}, 0, 0)
+    if need_from:
+        m.row({("r", p.id): 1 for p in pool if p.id in need_from and ("r", p.id) in m}, lo=1)
     lefty_spots = {("a", p.id, k): 1 for p in pool if p.throws == "L" for k in range(1, BULLPEN + 1)}
     m.binary("z", penalty)
     m.row({"z": 1, **{key: -1 for key in lefty_spots}}, hi=0)
@@ -129,7 +149,9 @@ def _read(pool, pen, got) -> tuple:
     rotation = sorted((p for p in pool if on(("r", p.id))), key=lambda p: -starter(p))
     bullpen, war = [], sum(starter(p) for p in rotation)
     for k in range(1, BULLPEN + 1):
-        p = next(p for p in pool if on(("a", p.id, k)))
+        p = next((p for p in pool if on(("a", p.id, k))), None)
+        if p is None:
+            continue
         lefties = got[("y", p.id, k)]
         bullpen.append((k, p, lefties))
         war += pen.war(p, k, lefties)
@@ -154,3 +176,53 @@ def solve(pitchers, pen=None, penalty=NO_LEFTY_PENALTY, min_lefties=MIN_LEFTIES)
             righty = max((by_id[i] for i in dropped), key=lambda p: pen.usual(p), default=None)
             nudged = (lefty, righty)
     return Staff(rotation, bullpen, war, cost, nudged)
+
+
+@dataclass
+class RotationOption:
+    """Who takes a rotation spot when a starter goes down."""
+    player: object              # the new starter
+    promoted: bool              # from the bullpen (else a call-up)
+    pen_role: str = None        # his bullpen role before, when promoted
+    net: float = 0.0            # staff WAR over the staff a starter short
+    backfill: object = None     # who takes his bullpen spot, when promoted
+
+
+def rotation_next(pitchers, staff, pen=None, penalty=NO_LEFTY_PENALTY, min_lefties=MIN_LEFTIES) -> list:
+    """The rotation's next man up, re-solving the staff a starter short: the
+    best way to fill the spot - a reliever moving up, with the pen backfilled,
+    or a call-up - then the best of the other kind. Each is credited with what
+    it adds to the staff over leaving the spot empty."""
+    pen = pen or Pen()
+    if len(staff.rotation) < ROTATION:
+        return []
+    lost = staff.rotation[-1]
+    keep = {p.id for p in staff.rotation if p is not lost}
+    in_pen = {p.id: k for k, p, _ in staff.bullpen}
+    pool = [p for p in candidates([p for p in pitchers if p.id != lost.id], pen)]
+    by_id = {p.id: p for p in pool}
+    for p in staff.rotation + [p for _, p, _ in staff.bullpen]:
+        if p is not lost and p.id not in by_id:
+            pool.append(p)
+            by_id[p.id] = p
+    short = staff.war - starter(lost)
+
+    def option(**rules):
+        try:
+            got, _ = _program(pool, pen, penalty, min_lefties, lock=keep, **rules)
+        except RuntimeError:
+            return None
+        rotation, bullpen, war = _read(pool, pen, got)
+        new = next((p for p in rotation if p.id not in keep), None)
+        if new is None:
+            return None
+        promoted = new.id in in_pen
+        backfill = next((p for _, p, _ in bullpen if p.id not in in_pen), None) if promoted else None
+        role = pen_role(in_pen[new.id]) if promoted else None
+        return RotationOption(new, promoted, role, war - short, backfill)
+
+    best = option()
+    if best is None:
+        return []
+    other = option(forbid=set(in_pen)) if best.promoted else option(need_from=set(in_pen))
+    return [best] + ([other] if other else [])

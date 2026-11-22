@@ -75,10 +75,11 @@ def resolve_update_league(
     sessionid=None,
     csrftoken=None,
     game_league_ids=None,
+    my_org_id=None,
 ):
     return service.update_league(
         id, name, league_url, default_lid, class_names, sessionid, csrftoken,
-        game_league_ids=game_league_ids,
+        game_league_ids=game_league_ids, my_org_id=my_org_id,
     )
 
 

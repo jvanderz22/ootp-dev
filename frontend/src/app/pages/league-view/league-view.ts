@@ -8,45 +8,26 @@ import {
   untracked,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { DecimalPipe } from '@angular/common';
 
 import { ApiService } from '../../core/api';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { TradeListStore } from '../../core/trade-list-store';
 import {
   LeagueGroupBy,
-  LeagueTeam,
+  OrgProspectSummary,
   RANKED_PAGE_SIZE,
   RankedPlayer,
   RankedQuery,
 } from '../../core/api.types';
 import { DEFAULT_SORT, POSITION_ORDER } from '../../core/ranked-columns';
 import { paramsToQuery, queryToParams } from '../../core/table-url';
+import { routeParam } from '../../core/route-param';
 import { RankedTableComponent } from '../class-view/ranked-table';
 
 type Method = 'overall' | 'potential';
 
-const METHODS: { label: string; value: Method; title: string }[] = [
-  {
-    label: 'Current',
-    value: 'overall',
-    title: 'Current ratings, priced by roster spot',
-  },
-  {
-    label: 'Prospects',
-    value: 'potential',
-    title: 'Under a year of MLB service, potential ratings',
-  },
-];
-
-/** Top-level grouping. "By org" carries a second dropdown (Full org / one of the
- *  org's clubs); picking a club there fetches with `groupBy: TEAM` under the
- *  hood, so there is no separate "By team" button. */
-const GROUPINGS: { label: string; value: 'LEAGUE' | 'ORG' }[] = [
-  { label: 'Whole league', value: 'LEAGUE' },
-  { label: 'By org', value: 'ORG' },
-];
+const METHOD_LABELS: Record<Method, string> = { overall: 'Current', potential: 'Prospects' };
 
 function defaultQuery(): RankedQuery {
   return {
@@ -67,128 +48,64 @@ function defaultQuery(): RankedQuery {
 }
 
 /**
- * Live league snapshot view: the whole player pool pulled from StatsPlus, ranked
- * by Current or (rookies only) Prospects, optionally narrowed to one org or one
- * roster team. Fetch/filter/sort/infinite-scroll mirror `class-view.ts`, against
- * `leagueSnapshotPlayers` instead of `rankedPlayers`, and it reuses the
- * class-view ranked table unchanged.
+ * A ranked table of the league snapshot: the whole league (Players → Current /
+ * Prospects) or one org (Org → Players / Prospects). Which model and whose
+ * players come from the route (`data.method`, `data.scope`, and `:orgId`), so
+ * each view is a tab with its own URL rather than a toggle. Fetch / filter /
+ * sort / infinite scroll mirror `class-view.ts`, against
+ * `leagueSnapshotPlayers`, reusing the class-view ranked table.
  *
  * Snapshot freshness, the manual refresh, and the progress panel live on the
- * shared `LeagueSnapshotStore` (rendered by `league-shell`); this page just
- * reads `store.snapshot()` / `store.refreshing()` and reloads when the snapshot
- * changes under it (e.g. after a refresh).
+ * shared `LeagueSnapshotStore` (rendered by `league-shell`); this page reads
+ * `store.snapshot()` / `store.refreshing()` and reloads when the snapshot
+ * changes under it.
  */
 @Component({
   selector: 'app-league-view',
-  imports: [RankedTableComponent],
+  imports: [RankedTableComponent, DecimalPipe],
   template: `
     @if (scoring(); as line) {
       <p class="notice">{{ line }}…</p>
     } @else if (methodNotReady() && !store.refreshing()) {
       <p class="notice">
-        The {{ methodLabel() }} model hasn't been run for this snapshot yet — it'll
-        compute the first time you open it (about a minute).
+        {{ methodLabel() }} hasn't been scored for this snapshot yet — it'll take
+        about a minute the first time.
       </p>
     }
     @if (error()) { <p class="error">{{ error() }}</p> }
 
+    @if (system(); as sys) {
+      <p class="system muted">
+        <strong>#{{ sys.rank }}</strong> system ·
+        {{ sys.org.orgScore | number: '1.1-1' }} ·
+        {{ sys.org.top100 }} top-100 · {{ sys.org.prospectCount }} prospects
+      </p>
+    }
+
     @if (store.snapshot() && !store.refreshing()) {
-      <div class="controls">
-        <div class="seg">
-          @for (m of methods; track m.value) {
-            <button
-              type="button"
-              [class.active]="method() === m.value"
-              [disabled]="loading()"
-              [title]="m.title"
-              (click)="setMethod(m.value)"
-            >{{ m.label }}</button>
-          }
-        </div>
-
-        <div class="seg">
-          @for (g of groupings; track g.value) {
-            <button
-              type="button"
-              [class.active]="groupBy() === g.value"
-              [disabled]="loading()"
-              (click)="setGroupBy(g.value)"
-            >{{ g.label }}</button>
-          }
-        </div>
-
-        @if (groupBy() === 'ORG') {
-          <select [value]="orgId() ?? ''" [disabled]="loading()"
-            (change)="setOrg($any($event.target).value)">
-            <option value="">Pick an org…</option>
-            @for (o of orgs(); track o.id) {
-              <option [value]="o.id">{{ o.name }}</option>
-            }
-          </select>
-        }
-        @if (groupBy() === 'ORG' && orgId()) {
-          <select [value]="teamId() ?? ''" [disabled]="loading()"
-            (change)="setTeam($any($event.target).value)">
-            <option value="">Full org</option>
-            @for (t of orgTeams(); track t.id) {
-              <option [value]="t.id">
-                {{ t.name }}@if (t.level) { · {{ t.level }} }
-              </option>
-            }
-          </select>
-        }
-      </div>
-
-      @if (groupBy() === 'ORG' && !orgId()) {
-        <p class="muted">Choose an org to see its players.</p>
-      } @else {
-        <app-ranked-table
-          [rows]="rows()"
-          [totalRecords]="totalRecords()"
-          [positions]="positionOptions"
-          [teams]="[]"
-          [levels]="levels()"
-          [context]="'league'"
-          [loading]="loading()"
-          [loadingMore]="loadingMore()"
-          [hasMore]="hasMore()"
-          [resetToken]="resetToken()"
-          [classKey]="tableKey()"
-          [initialQuery]="queryState()"
-          [tradeStore]="tradeStore"
-          (queryChange)="onQueryChange($event)"
-          (loadMore)="onLoadMore()"
-        />
-      }
+      <app-ranked-table
+        [rows]="rows()"
+        [totalRecords]="totalRecords()"
+        [positions]="positionOptions"
+        [teams]="[]"
+        [levels]="levels()"
+        [context]="'league'"
+        [loading]="loading()"
+        [loadingMore]="loadingMore()"
+        [hasMore]="hasMore()"
+        [resetToken]="resetToken()"
+        [classKey]="tableKey()"
+        [initialQuery]="queryState()"
+        [tradeStore]="tradeStore"
+        (queryChange)="onQueryChange($event)"
+        (loadMore)="onLoadMore()"
+      />
     }
   `,
   styles: `
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin: 14px 0 10px;
-    }
-    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-    .seg button {
-      background: none;
-      border: none;
-      border-right: 1px solid var(--border);
-      padding: 6px 12px;
-      cursor: pointer;
-      font: inherit;
-      color: var(--muted, #666);
-    }
-    .seg button:last-child { border-right: none; }
-    .seg button.active { background: var(--accent); color: #fff; font-weight: 600; }
-    /* phones: both toggles share one row; the org pickers wrap below */
-    @media (max-width: 640px) {
-      .controls { gap: 8px; margin: 10px 0 6px; }
-      .seg button { padding: 7px 10px; font-size: 13px; }
-      select { flex: 1 1 100%; }
-    }
     .notice { color: var(--ok); }
+    .system { margin: 0 0 8px; font-size: 13px; }
+    .system strong { color: var(--text); }
   `,
 })
 export class LeagueViewPage {
@@ -198,56 +115,31 @@ export class LeagueViewPage {
   protected readonly store = inject(LeagueSnapshotStore);
   protected readonly tradeStore = inject(TradeListStore);
 
-  protected readonly methods = METHODS;
-  protected readonly groupings = GROUPINGS;
   protected readonly positionOptions = POSITION_ORDER;
 
-  protected readonly leagueId = toSignal(
-    (this.route.parent ?? this.route).paramMap.pipe(map((p) => p.get('id') ?? '')),
-    { initialValue: (this.route.parent ?? this.route).snapshot.paramMap.get('id') ?? '' },
-  );
+  protected readonly leagueId = routeParam(this.route, 'id');
+  /** Org → Players / Prospects: the org in the URL; '' on the league's tabs */
+  private readonly routeOrg = routeParam(this.route, 'orgId');
+  private readonly data = this.route.snapshot.data as { method?: Method; scope?: 'league' | 'org' };
+  protected readonly method = signal<Method>(this.data.method ?? 'overall');
+  protected readonly scope = this.data.scope ?? 'league';
+  protected readonly orgId = computed(() => (this.scope === 'org' ? this.routeOrg() || null : null));
 
-  protected readonly method = signal<Method>('potential');
-  /** Top-level grouping the user picked: whole league, or by org. */
-  protected readonly groupBy = signal<'LEAGUE' | 'ORG'>('ORG');
-  protected readonly orgId = signal<string | null>(null);
-  /** ORG mode only: a specific club within the org, or null for "Full org". */
-  protected readonly teamId = signal<string | null>(null);
-
-  /** What the API is actually asked for. Picking a club inside an org fetches
-   *  with `groupBy: TEAM`; "Full org" stays `ORG`; whole-league is `LEAGUE`. */
   protected readonly apiGroupBy = computed<LeagueGroupBy>(() =>
-    this.groupBy() === 'LEAGUE' ? 'LEAGUE' : this.teamId() ? 'TEAM' : 'ORG',
+    this.scope === 'org' ? 'ORG' : 'LEAGUE',
   );
-  protected readonly apiGroupId = computed(() => {
-    if (this.groupBy() === 'LEAGUE') return null;
-    return this.teamId() ?? this.orgId();
-  });
-  /** Whether enough is selected to show a table (whole-league, or an org chosen). */
-  protected readonly hasSelection = computed(
-    () => this.groupBy() === 'LEAGUE' || !!this.orgId(),
-  );
+  protected readonly apiGroupId = computed(() => this.orgId());
 
-  protected readonly orgs = signal<LeagueTeam[]>([]);
-  protected readonly teams = signal<LeagueTeam[]>([]);
   protected readonly levels = signal<string[]>([]);
-
-  /** Teams under the selected org. Affiliates carry their parent club directly
-   *  as `parentTeamId`, so no extra request is needed to scope the picker. */
-  protected readonly orgTeams = computed(() => {
-    const oid = this.orgId();
-    if (!oid) return [];
-    return this.teams().filter((t) => t.id === oid || t.parentTeamId === oid);
-  });
+  /** Org → Prospects: where the org's farm ranks */
+  protected readonly system = signal<{ rank: number; org: OrgProspectSummary } | null>(null);
 
   /** The chosen ranking's model hasn't been scored for this snapshot yet — the
    *  first open will compute it (a minute or so). */
   protected readonly methodNotReady = computed(
     () => !this.store.methodReady(this.method()),
   );
-  protected readonly methodLabel = computed(
-    () => METHODS.find((m) => m.value === this.method())?.label ?? '',
-  );
+  protected readonly methodLabel = computed(() => METHOD_LABELS[this.method()]);
 
   /** While a load re-scores the chosen ranking server-side, its running line
    *  ("Scoring Prospects — 3,000 of 10,892 players"). */
@@ -278,6 +170,7 @@ export class LeagueViewPage {
     inject(DestroyRef).onDestroy(() => (this.destroyed = true));
     effect(() => {
       const id = this.leagueId();
+      this.orgId(); // another org in the picker reloads
       if (id) untracked(() => void this.load(id));
     });
     // Reload when the shared snapshot changes under us (manual/auto refresh
@@ -295,26 +188,14 @@ export class LeagueViewPage {
   }
 
   private hydrateFromUrl(): void {
-    const p = this.route.snapshot.queryParamMap;
-    this.method.set(p.get('method') === 'overall' ? 'overall' : 'potential');
-    this.groupBy.set(p.get('group') === 'LEAGUE' ? 'LEAGUE' : 'ORG');
-    this.orgId.set(p.get('org') || null);
-    this.teamId.set(p.get('team') || null);
-    this.queryState.set(paramsToQuery(p));
+    this.queryState.set(paramsToQuery(this.route.snapshot.queryParamMap));
     this.hydrated = true;
   }
 
   private syncUrl(replace = true): void {
-    const params: Record<string, string | null> = {
-      ...queryToParams(this.queryState()),
-      method: this.method() === 'potential' ? null : 'overall',
-      group: this.groupBy() === 'ORG' ? null : this.groupBy(),
-      org: this.groupBy() === 'ORG' ? this.orgId() || null : null,
-      team: this.groupBy() === 'ORG' ? this.teamId() || null : null,
-    };
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: params,
+      queryParams: queryToParams(this.queryState()),
       replaceUrl: replace,
     });
   }
@@ -326,6 +207,7 @@ export class LeagueViewPage {
     if (!this.hydrated) this.hydrateFromUrl();
     this.loading.set(true);
     this.error.set(null);
+    void this.loadSystem(id);
     try {
       const d = await this.whileScoring(
         id,
@@ -341,9 +223,6 @@ export class LeagueViewPage {
       // `fetchedAt` so `store.init()`'s priming set no-ops but a later refresh
       // (new `fetchedAt`) triggers exactly one reload.
       this.loadedFetchedAt = d.snapshot?.fetchedAt ?? null;
-      this.orgs.set([...d.orgs].sort((a, b) => a.name.localeCompare(b.name)));
-      // teams arrive already ordered by level (MLB → AAA → …) — keep that order.
-      this.teams.set(d.teams);
       this.levels.set(d.levels);
       this.rows.set(d.page.rows);
       this.totalRecords.set(d.page.totalRecords);
@@ -445,39 +324,19 @@ export class LeagueViewPage {
     await this.resetAndFetch();
   }
 
-  protected async setMethod(m: Method): Promise<void> {
-    if (m === this.method()) return;
-    this.method.set(m);
-    this.syncUrl();
-    await this.resetAndFetch();
-  }
-
-  private clearRows(): void {
-    this.rows.set([]);
-    this.totalRecords.set(0);
-  }
-
-  protected async setGroupBy(g: 'LEAGUE' | 'ORG'): Promise<void> {
-    if (g === this.groupBy()) return;
-    this.groupBy.set(g);
-    this.syncUrl();
-    // LEAGUE needs no pick; ORG waits for an org before refetching
-    if (this.hasSelection()) await this.resetAndFetch();
-    else this.clearRows();
-  }
-
-  protected async setOrg(id: string): Promise<void> {
-    this.orgId.set(id || null);
-    this.teamId.set(null); // the org's club list just changed — back to "Full org"
-    this.syncUrl();
-    if (this.hasSelection()) await this.resetAndFetch();
-    else this.clearRows();
-  }
-
-  protected async setTeam(id: string): Promise<void> {
-    this.teamId.set(id || null);
-    this.syncUrl();
-    if (this.hasSelection()) await this.resetAndFetch();
-    else this.clearRows();
+  /** Org → Prospects: the org's farm rank, off the System rankings. */
+  private async loadSystem(id: string): Promise<void> {
+    const org = this.orgId();
+    if (this.scope !== 'org' || this.method() !== 'potential' || !org) {
+      this.system.set(null);
+      return;
+    }
+    try {
+      const orgs = await this.api.leagueOrgRankings(id);
+      const i = orgs.findIndex((o) => o.orgId === org);
+      this.system.set(i >= 0 ? { rank: i + 1, org: orgs[i] } : null);
+    } catch {
+      this.system.set(null);
+    }
   }
 }

@@ -54,8 +54,7 @@ import { PlayerDetailCardComponent } from '../class-view/player-detail-card';
                 <span class="pos">#{{ i + 1 }}</span>
                 <a
                   class="name"
-                  [routerLink]="['/league', leagueId()]"
-                  [queryParams]="{ org: o.orgId }"
+                  [routerLink]="['/league', leagueId(), 'org', o.orgId, 'prospects']"
                   (click)="$event.stopPropagation()"
                   >{{ o.orgName }}</a
                 >

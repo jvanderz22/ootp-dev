@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api';
 import { ClassStore } from '../core/class-store';
 import { LeagueStore } from '../core/league-store';
-import { GameLeagueOption, League } from '../core/api.types';
+import { GameLeagueOption, League, LeagueTeam } from '../core/api.types';
 
 interface LeagueDraft {
   id: string | null;
@@ -19,6 +19,8 @@ interface LeagueDraft {
   /** OOTP in-game league ids to scope this league to, as the user typed them
    *  (comma/space separated). Parsed to `number[]` on save. Empty = no scope. */
   gameLeagueIdsText: string;
+  /** The user's org here ('' = none): the Org tab's default. */
+  myOrgId: string;
 }
 
 function emptyDraft(): LeagueDraft {
@@ -33,6 +35,7 @@ function emptyDraft(): LeagueDraft {
     hasSessionid: false,
     hasCsrftoken: false,
     gameLeagueIdsText: '',
+    myOrgId: '',
   };
 }
 
@@ -160,11 +163,27 @@ type SettingsTab = 'leagues' | 'classes';
                 />
               </label>
             </fieldset>
+            @if (d.id) {
+              <fieldset>
+                <legend>My org</legend>
+                <small class="muted">The Org tab opens on it, and so does the league.</small>
+                @if (orgs().length) {
+                  <select name="lmyorg" [(ngModel)]="d.myOrgId" aria-label="My org">
+                    <option value="">None</option>
+                    @for (o of orgs(); track o.id) {
+                      <option [value]="o.id">{{ o.name }}</option>
+                    }
+                  </select>
+                } @else {
+                  <small class="muted">Refresh this league from StatsPlus to pick one.</small>
+                }
+              </fieldset>
+            }
             <fieldset>
               <legend>Organisation scope</legend>
               <small class="muted">
                 When a StatsPlus export covers several OOTP in-game leagues, pin
-                the one(s) that make up this league. The “by org” picker and the
+                the one(s) that make up this league. The Org picker and the
                 farm-system rankings then only show those orgs; free agents stay
                 available. Leave empty to include every org in the snapshot.
               </small>
@@ -368,6 +387,7 @@ export class SettingsPage implements OnInit {
    *  the checkbox options for the organisation-scope fieldset. */
   protected readonly gameLeagues = signal<GameLeagueOption[]>([]);
   protected readonly loadingGameLeagues = signal(false);
+  protected readonly orgs = signal<LeagueTeam[]>([]);
 
   protected readonly unmappedCount = computed(
     () => this.classStore.classes().filter((c) => !c.leagueId).length,
@@ -408,8 +428,22 @@ export class SettingsPage implements OnInit {
       hasSessionid: l.hasSessionid,
       hasCsrftoken: l.hasCsrftoken,
       gameLeagueIdsText: (l.gameLeagueIds ?? []).join(', '),
+      myOrgId: l.myOrgId ?? '',
     });
     void this.loadGameLeagues(l.id);
+    void this.loadOrgs(l.id);
+  }
+
+  private async loadOrgs(leagueId: string): Promise<void> {
+    this.orgs.set([]);
+    try {
+      const orgs = await this.api.leagueOrgs(leagueId);
+      if (this.draft()?.id === leagueId) {
+        this.orgs.set([...orgs].sort((a, b) => a.name.localeCompare(b.name)));
+      }
+    } catch {
+      // no snapshot yet: nothing to pick from
+    }
   }
 
   private async loadGameLeagues(leagueId: string): Promise<void> {
@@ -458,7 +492,7 @@ export class SettingsPage implements OnInit {
       gameLeagueIds: parseLeagueIds(d.gameLeagueIdsText),
     };
     try {
-      if (d.id) await this.api.updateLeague({ id: d.id, ...input });
+      if (d.id) await this.api.updateLeague({ id: d.id, ...input, myOrgId: d.myOrgId });
       else await this.api.createLeague(input);
       await Promise.all([this.leagueStore.reload(), this.classStore.reload()]);
       this.draft.set(null);

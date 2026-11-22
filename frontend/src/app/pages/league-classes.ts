@@ -24,7 +24,7 @@ import { ClassStore } from '../core/class-store';
 
     <div class="grid">
       @for (c of classes(); track c.name) {
-        <a class="card cls" [routerLink]="['/class', c.name]">
+        <a class="card cls" [routerLink]="['/league', leagueId(), 'draft', c.name]">
           <div class="name">{{ c.name }}</div>
           <div class="meta muted">
             {{ c.playerCount }} players · {{ c.rankingMethod }}
@@ -61,7 +61,7 @@ export class LeagueClassesPage {
   private readonly route = inject(ActivatedRoute);
   private readonly store = inject(ClassStore);
 
-  private readonly leagueId = toSignal(
+  protected readonly leagueId = toSignal(
     (this.route.parent ?? this.route).paramMap.pipe(map((p) => p.get('id') ?? '')),
     { initialValue: (this.route.parent ?? this.route).snapshot.paramMap.get('id') ?? '' },
   );

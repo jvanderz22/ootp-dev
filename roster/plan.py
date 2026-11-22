@@ -1,0 +1,148 @@
+"""One org's optimal 26, solved and laid out for the CLI report and the web's
+Roster page (plans/roster-optimizer-plan.md, "The Roster page")."""
+from dataclasses import dataclass
+
+from roster import hitters as hitter_program
+from roster import pitchers as pitcher_program
+from roster.inputs import HANDS, POSITIONS, org_rows, read
+
+GAMES = 162
+INFIELD, OUTFIELD = ("1B", "2B", "3B", "SS"), ("LF", "CF", "RF")
+
+
+@dataclass
+class Plan:
+    hitters: list
+    pitchers: list
+    lineups: hitter_program.Lineups
+    staff: pitcher_program.Staff
+    pen: pitcher_program.Pen
+
+    @property
+    def war(self) -> float:
+        return self.lineups.war + self.staff.war
+
+
+def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES) -> Plan:
+    hitters, pitchers = read(org_rows(players_csv, org))
+    pen = pitcher_program.Pen()
+    return Plan(hitters, pitchers, hitter_program.solve(hitters),
+                pitcher_program.solve(pitchers, pen, min_lefties=min_lefties), pen)
+
+
+def bench_role(x, lineups) -> str:
+    """A bench player's role: "C2", one position, "IF", "OF" or "UT", with
+    his platoon starts ("UT / vL 3B")."""
+    starts = [p for p, y in lineups.lineups["vL"] if y is x]
+    backs = [p for p, shares in lineups.backups.items() if any(y is x for y, _ in shares)]
+    parts = ["C2"] if "C" in backs else []
+    field = [p for p in backs if p != "C"]
+    if field:
+        parts.append(field[0] if len(field) == 1 else "IF" if set(field) <= set(INFIELD)
+                     else "OF" if set(field) <= set(OUTFIELD) else "UT")
+    parts += [f"vL {p}" for p in starts]
+    return " / ".join(parts) or "Bench"
+
+
+def backup_days(x, lineups) -> float:
+    return sum(share * hitter_program.rest(p) * GAMES for p, shares in lineups.backups.items()
+               for y, share in shares if y is x)
+
+
+pen_role = pitcher_program.pen_role
+# call-ups listed for the bullpen
+PEN_CALL_UPS = 2
+
+
+def on_roster(plan) -> set:
+    return ({x.id for x in plan.lineups.roster} | {p.id for p in plan.staff.rotation}
+            | {p.id for _, p, _ in plan.staff.bullpen})
+
+
+def hitters_next(plan) -> list:
+    """[(position, (bench player, WAR) or None, (call-up, WAR) or None)]: who
+    takes over when the starter there goes down - a bench player (anyone on
+    the 26 who isn't a vs-RHP regular) or the best hitter off it, each at a
+    full season there."""
+    on = on_roster(plan)
+    regulars = {x.id for _, x in plan.lineups.lineups["vR"]}
+    bench = [x for x in plan.lineups.roster if x.id not in regulars]
+    off = [x for x in plan.hitters if x.id not in on]
+    out = []
+    for pos in POSITIONS:
+        best = []
+        for group in (bench, off):
+            able = [x for x in group if pos in x.fielding]
+            top = max(able, key=lambda x: hitter_program.blended(x, pos), default=None)
+            best.append((top, hitter_program.blended(top, pos)) if top else None)
+        out.append((pos, *best))
+    return out
+
+
+def bullpen_next(plan) -> list:
+    """[(reliever, WAR)]: the best arms off the 26, in a middle-relief spot."""
+    on = on_roster(plan)
+    left = sorted((p for p in plan.pitchers if p.id not in on), key=lambda p: -plan.pen.usual(p, 5))
+    return [(p, plan.pen.usual(p, 5)) for p in left[:PEN_CALL_UPS]]
+
+
+def notes(plan) -> list:
+    """The callouts: holes, and the lefty a pen took over a better righty."""
+    out = []
+    for hole in plan.lineups.holes:
+        out.append(f"No backup {hole[1]}" if hole[0] == "backup" else f"No {hole[1]} vs {hole[2][1]}HP")
+    if plan.staff.nudged:
+        lefty, righty = plan.staff.nudged
+        out.append(f"LHP {lefty.name if lefty else '?'} over {righty.name if righty else '?'} "
+                   f"{-plan.staff.lefty_cost:+.2f} WAR")
+    return out
+
+
+def _player(x, url=None) -> dict:
+    return {"id": x.id, "name": x.name, "level": x.level, "age": x.age,
+            "bats": getattr(x, "bats", None), "throws": getattr(x, "throws", None),
+            "position": getattr(x, "position", None), "stats_plus_url": url(x.id) if url else None}
+
+
+def _next(pick, url) -> dict:
+    return {"player": _player(pick[0], url), "war": round(pick[1], 2)} if pick else None
+
+
+def payload(plan, url=None) -> dict:
+    """The Roster page's data; `url(player_id)` links a player to StatsPlus."""
+    lineups, staff, pen = plan.lineups, plan.staff, plan.pen
+    regulars = {x.id for _, x in lineups.lineups["vR"]}
+    return {
+        "war": round(plan.war, 2),
+        "hitter_war": round(lineups.war, 2),
+        "pitcher_war": round(staff.war, 2),
+        "lineups": [{"hand": h, "spots": [
+            {"order": n, "position": pos, "player": _player(x, url), "wrc": round(x.wrc[h], 1),
+             "war": round(x.war(pos, h), 2)}
+            for n, (pos, x) in enumerate(lineups.lineups[h], 1)]} for h in HANDS],
+        "bench": [{"role": bench_role(x, lineups), "player": _player(x, url),
+                   "wrc_vr": round(x.wrc["vR"], 1), "wrc_vl": round(x.wrc["vL"], 1),
+                   "days": round(backup_days(x, lineups))}
+                  for x in lineups.roster if x.id not in regulars],
+        "rotation": [{"role": f"SP{n}", "player": _player(p, url), "stamina": p.stamina,
+                      "war": round(pitcher_program.starter(p), 2)}
+                     for n, p in enumerate(staff.rotation, 1)],
+        "bullpen": [{"role": pen_role(k), "spot": k, "player": _player(p, url),
+                     "leverage": round(pen.leverage[k - 1], 2), "lhb_share": round(lefties, 3),
+                     "era_vl": round(p.era["LHB"], 2), "era_vr": round(p.era["RHB"], 2),
+                     "war": round(pen.war(p, k, lefties), 2)}
+                    for k, p, lefties in staff.bullpen],
+        "next_up": {
+            "hitters": [{"position": pos,
+                         "bench": _next(bench, url), "call_up": _next(call_up, url)}
+                        for pos, bench, call_up in hitters_next(plan)],
+            "rotation": [{"player": _player(o.player, url), "promoted": o.promoted, "pen_role": o.pen_role,
+                          "war": round(pitcher_program.starter(o.player), 2), "net": round(o.net, 2),
+                          "backfill": _player(o.backfill, url) if o.backfill else None}
+                         for o in pitcher_program.rotation_next(plan.pitchers, plan.staff, plan.pen)],
+            "bullpen": [_next(t, url) for t in bullpen_next(plan)],
+        },
+        "notes": notes(plan),
+        "hitters": len(plan.hitters),
+        "pitchers": len(plan.pitchers),
+    }

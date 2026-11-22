@@ -900,3 +900,47 @@ def test_player_splits_query(client):
 
     draft = gql(client, q, s={"className": "nope", "method": "overall"}, p="200")
     assert draft["playerSplits"] is None
+
+
+def test_my_org_round_trips_and_clears(client):
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id myOrgId } }')["createLeague"]
+    assert lid["myOrgId"] is None
+    q = "mutation($l: ID!, $o: ID) { updateLeague(id: $l, myOrgId: $o) { myOrgId } }"
+    assert gql(client, q, l=lid["id"], o="46")["updateLeague"]["myOrgId"] == "46"
+    # leaving it out keeps it
+    gql(client, 'mutation($l: ID!) { updateLeague(id: $l, name: "YF2") { id } }', l=lid["id"])
+    assert gql(client, "{ leagues { myOrgId } }")["leagues"][0]["myOrgId"] == "46"
+    assert gql(client, q, l=lid["id"], o="")["updateLeague"]["myOrgId"] is None
+
+
+def test_roster_solves_an_org_and_reports_its_holes(client):
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    q = """query($l: ID!, $o: ID!) { roster(leagueId: $l, orgId: $o) {
+        orgId orgName war hitterWar pitcherWar notes hitters pitchers
+        lineups { hand spots { order position wrc war player { id name level statsPlusUrl } } }
+        bench { role days } rotation { role war stamina player { id throws } }
+        bullpen { role spot } nextUp { hitters { position bench { war } callUp { war } }
+        rotation { promoted net player { id } } bullpen { war } } } }"""
+    assert gql(client, q, l=lid, o="46")["roster"] is None   # no snapshot yet
+    _seed_snapshot(lid)
+    # the fixture's org 46 is one starter; 52 one right fielder in A-ball
+    staff = gql(client, q, l=lid, o="46")["roster"]
+    assert staff["orgId"] == "46" and staff["pitchers"] == 1
+    assert [r["player"]["id"] for r in staff["rotation"]] == ["100"]
+    assert staff["rotation"][0]["role"] == "SP1" and staff["bullpen"] == []
+    # one starter, no rotation behind him: no next man up there
+    assert staff["nextUp"]["rotation"] == [] and staff["nextUp"]["bullpen"] == []
+    bats = gql(client, q, l=lid, o="52")["roster"]
+    vr = next(x for x in bats["lineups"] if x["hand"] == "vR")["spots"]
+    assert [s["player"]["id"] for s in vr] == ["200"]
+    assert vr[0]["player"]["statsPlusUrl"].endswith("/player/200")
+    # the org's only hitter starts everywhere he can: nobody left to take over
+    assert all(n["bench"] is None and n["callUp"] is None for n in bats["nextUp"]["hitters"])
+    assert "No backup C" in bats["notes"] and any(n.startswith("No C vs") for n in bats["notes"])
+
+
+def test_roster_rejects_an_unknown_org(client):
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    _seed_snapshot(lid)
+    resp = client.post("/graphql", json={"query": '{ roster(leagueId: "%s", orgId: "999") { war } }' % lid})
+    assert "isn't in the league" in resp.json()["errors"][0]["message"]

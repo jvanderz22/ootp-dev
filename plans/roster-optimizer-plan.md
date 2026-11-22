@@ -6,10 +6,16 @@ everyone in my org, which 13 hitters and 13 pitchers make the best
 vs LHP), a backup at every position, a rotation of 5, and a bullpen of 8
 by leverage.
 
-Status: design, questions answered 2026-11-22 (at the end). Steps 1-3
-built 2026-11-22 in `roster/` (uncommitted): `python -m roster --league
-yfmlb --org <id or name> [--data-dir fly_data]`, tests in
-tests/test_roster.py. All 32 yfmlb orgs solve in ~0.2s each with no holes.
+Status: steps 1-3 and 5 built 2026-11-22 and deployed; 4 (tuning), 6
+(v2 roster data) and 7 open.
+- Optimizer in `roster/` (6781c94), CLI `python -m roster --league yfmlb
+  --org <id or name> [--data-dir fly_data]`, tests in tests/test_roster.py.
+  All 32 yfmlb orgs solve in ~0.2s each with no holes.
+- The league tabs and the Roster page (UI section below). The image needs
+  `COPY roster/` in the Dockerfile, so it's there.
+- Built beyond the design: the bullpen fills only the spots the org has
+  arms for (low-leverage ones go first), so a tiny org still solves; and
+  the rotation's next man up re-solves the staff (The Roster page, below).
 
 ## The shape: one integer program, in WAR
 
@@ -180,10 +186,148 @@ also makes him the 6th starter in a pinch.
 - **Bench:** each player's role ("C2", "IF", "OF / vL 1B") and the rest
   days he covers.
 - **Rotation**, then the **Bullpen** by leverage, with hand and LHB share.
-- **Next man up** at each position and role: the best player left off.
+- **Next man up** when a starter goes down, for hitters, the rotation and
+  the bullpen (laid out under "The Roster page" below).
 - **Moves** (v2): the changes from the actual roster, with the WAR of each.
 - Team total: roster WAR, plus the cost of any forced choice (the lefty
   nudge, a hole).
+
+## UI: the league page, reorganized around tabs
+
+Proposed 2026-11-22, and decided the same day (see the end of this
+section). The Roster page is the first view that
+belongs to one org. Rather than add a fifth button to the league header, the
+league pages get rethought as nav tabs, and the in-page toggles become
+tabs too.
+
+### What was there before (replaced 2026-11-22)
+
+- A segmented header: **League · System · Targets · Classes**.
+- On League, two toggles: **Current / Prospects** (which model) and
+  **Whole league / By org**, plus an org dropdown and a club dropdown
+  ("Full org" or one affiliate).
+- Draft classes open at `/class/:name`, outside the league shell, so the
+  league nav disappears there.
+
+Problems:
+- The toggles hide two different questions inside one tab: what am I
+  ranking (current vs prospects) and whose players (league vs one org).
+- An org's view is split three ways: League (By org), System (its farm
+  rank) and nothing for its 26.
+
+### Proposed tabs
+
+Tabs are organized by the question you're asking, and your org comes first.
+
+| Tab | Holds | Replaces |
+|---|---|---|
+| **Org** | One org's hub: picker in the tab header, your org by default. Sub-tabs **Roster · Players · Prospects** | League → By org, and the new Roster page |
+| **Players** | The whole league's ranked table. Sub-tabs **Current · Prospects**: current ratings, and the prospect board beside it | League → Whole league, both models |
+| **Prospects** | **Systems**: the farm system rankings, each org linking to its Org → Prospects | System |
+| **Targets** | Trade lists, unchanged | Targets |
+| **Draft** | Classes, and each class page inside the shell (`/league/:id/draft/:name`) | Classes, and `/class/:name` |
+
+- The **Org** tab works for any org, not just yours. Another team's
+  optimal 26, its holes and its next man up show what it needs, which is
+  useful for trades.
+- The **club dropdown** goes away. Inside Org → Players, the table's
+  existing Level filter does the same job.
+- **Org → Prospects** is the org's slice of the prospect board, with its
+  system rank in the header ("#7 system · 3 top-100").
+- The snapshot bar (refreshed time, Refresh) stays in the shell on every
+  tab except Draft, as now.
+
+```
+ yfmlb                                       Refreshed Nov 7 · ⟳
+ ─────────────────────────────────────────────────────────────────
+  Org    Players    Prospects    Targets    Draft
+ ━━━━
+  [Arizona Diamondbacks ▾]  ★ my org        41.8 WAR
+  Roster   Players   Prospects
+  ━━━━━━
+```
+
+### Tabs, not toggles
+
+- **One tab style, two levels.** A shared `app-tabs` component takes
+  `{label, short, link}` items and renders anchor tabs with an underline on
+  the active one (`routerLinkActive`, `role="tablist"`). It's used for the
+  top tabs and the sub-tabs, so every view has a URL and Back works. Plain
+  links, not PrimeNG `p-tabs`, which is built for in-page panels.
+- **Phones:** the top row shows the short labels (Prospects is "Farm", so
+  all five fit at 390px) and scrolls sideways if it must, with no
+  wrapping. Sub-tabs fill the width, and tabs are 44px tap targets.
+- **What stays a control:** filters, pickers and sorts (org picker, level,
+  position) are still controls. Only views become tabs.
+
+### Routes
+
+| Route | View |
+|---|---|
+| `/league/:id` | Redirects to `org` when "my org" is set, else `players` |
+| `/league/:id/org/:orgId/roster` · `/players` · `/prospects` | Org sub-tabs (`/org` alone opens your org's Roster) |
+| `/league/:id/players` · `/players/prospects` | League table: Current · Prospects |
+| `/league/:id/prospects` | Systems |
+| `/league/:id/targets` | Trade lists |
+| `/league/:id/draft` · `/draft/:name` | Classes · one class |
+
+Old links redirect: `?org=…&team=…` to `org/:orgId/players` (or
+`/prospects` without `method=overall`), `?method=overall` to `players`,
+other old query links to `players/prospects`, `system` to `prospects`,
+`classes` to
+`draft`, and `/class/:name` to its league's `draft/:name`. System's org
+links point at `org/:orgId/prospects`.
+
+### The Roster page (Org → Roster)
+
+The Output list above, laid out:
+
+- **Header:** roster WAR (hitters + pitchers), then any callouts on their
+  own line: "No backup SS", "LHP Silagi over Mccrory −0.15 WAR".
+- **Lineups:** vs RHP and vs LHP side by side on desktop, as two sub-tabs
+  on a phone. Columns: # · Pos · Player · B · wRC+ · WAR.
+- **Bench:** Role ("C2", "UT / vL 3B") · Player · B · wRC+ vR/vL · Days.
+- **Rotation:** SP1–5 · Player · T · Stamina · WAR.
+- **Bullpen:** Role (CL for spot 1, SU for 2–4, MR for 5–8) · Player · T ·
+  LI · LHB% · ERA vL/vR · WAR.
+- **Phones:** the bench role, and a reliever's LI and LHB share, move to a
+  line under the name; the tables keep their key columns with no sideways
+  scroll, and rows are tap-sized.
+- **Three groups, each with its own header rule (2026-11-22):** Hitting
+  (its WAR: vs RHP · vs LHP · Bench across on a wide screen), Pitching (its
+  WAR: Rotation · Bullpen), then Next man up.
+- **Next man up** ("when a starter goes down"), split the same way:
+  - Hitters: each position's best bench player (anyone on the 26 who isn't a
+    vs-RHP regular) and best call-up off the 26, each at a full season there.
+  - Rotation: the staff re-solved a starter short. The best fill can be a
+    reliever moving up, with the pen backfilled. It's shown with the best
+    of the other kind (promotion or call-up), each credited with what it
+    adds to the staff over the empty spot.
+  - Bullpen: the best two relievers off the 26, in a middle-relief spot.
+- A minor leaguer's level shows as a badge after his name (no Lev
+  column), so a call-up stands out.
+- A name opens the existing player card (with its StatsPlus link): a side
+  panel on desktop, full screen on a phone.
+- Wording follows the app's voice: terse labels, no model internals ("LHP
+  over X", not "nudge").
+
+### Backend
+
+- **"My org":** `leagues.my_org_id` in app.db (migration 10), set in
+  Settings next to Organisation scope, or by the ★ beside the Org picker.
+- **GraphQL** `roster(leagueId, orgId)` returns the lineups, bench,
+  rotation, bullpen, next man up (`hitters`, `rotation`, `bullpen`), totals
+  and callouts, built by `roster/plan.py`, which the CLI shares. It's solved on
+  demand (~0.3s) and cached by snapshot time and org.
+- The **Org → Players** and **Prospects** sub-tabs reuse
+  `leagueSnapshotPlayers` with `groupBy: ORG`. No new queries.
+
+### Decided (2026-11-22)
+
+1. **Default tab:** Org, once "my org" is set. Players until then.
+2. **Prospects:** the farm system rankings move under the Prospects tab.
+   The prospect board stays a player ranking, beside Current under Players.
+3. **Bullpen roles:** CL (spot 1), SU (2–4), MR (5–8).
 
 ## Checking that it's right
 
@@ -207,7 +351,8 @@ also makes him the 6th starter in a pinch.
 | 2 | Hitter program: two lineups, rest days, backups via `covers`, holes, batting order; CLI `python -m roster --league yfmlb --org <id>` printing the result |
 | 3 | Pitcher program: rotation, bullpen spots, the LHB pool, the lefty nudge |
 | 4 | League check (32 orgs vs win%) and tuning: rest days, λ, `t_k`, NO_LEFTY_PENALTY |
-| 5 | "My org" setting, GraphQL `roster(leagueId)`, Roster page |
+| 5a | League tabs (UI section above): `app-tabs`, the Org / Players / Prospects / Targets / Draft routes, redirects from the old links, toggles removed. Built 2026-11-22 |
+| 5b | "My org" setting, GraphQL `roster(leagueId, orgId)`, the Roster page under Org. Built 2026-11-22 (migration 10 adds `leagues.my_org_id`) |
 | 6 | v2: injuries, 40-man, moves list (needs step 0) |
 | 7 | Later: the week ahead (below) |
 

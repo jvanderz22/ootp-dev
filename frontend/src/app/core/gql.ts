@@ -109,6 +109,7 @@ const LEAGUE_FIELDS = gql`
     hasSessionid
     hasCsrftoken
     gameLeagueIds
+    myOrgId
   }
 `;
 
@@ -420,6 +421,7 @@ export const UPDATE_LEAGUE = gql`
     $sessionid: String
     $csrftoken: String
     $gameLeagueIds: [Int!]
+    $myOrgId: ID
   ) {
     updateLeague(
       id: $id
@@ -430,6 +432,7 @@ export const UPDATE_LEAGUE = gql`
       sessionid: $sessionid
       csrftoken: $csrftoken
       gameLeagueIds: $gameLeagueIds
+      myOrgId: $myOrgId
     ) {
       ...LeagueFields
     }
@@ -764,6 +767,93 @@ export const SET_TRADE_LIST_ENTRY = gql`
       note: $note
     ) {
       ...TradeListFields
+    }
+  }
+`;
+
+export const LEAGUE_ORGS = gql`
+  ${LEAGUE_TEAM_FIELDS}
+  query LeagueOrgs($leagueId: ID!) {
+    leagueOrgs(leagueId: $leagueId) {
+      ...LeagueTeamFields
+    }
+  }
+`;
+
+const ROSTER_PLAYER_FIELDS = gql`
+  fragment RosterPlayerFields on RosterPlayer {
+    id
+    name
+    level
+    age
+    bats
+    throws
+    position
+    statsPlusUrl
+  }
+`;
+
+export const ROSTER = gql`
+  ${ROSTER_PLAYER_FIELDS}
+  query Roster($leagueId: ID!, $orgId: ID!) {
+    roster(leagueId: $leagueId, orgId: $orgId) {
+      orgId
+      orgName
+      war
+      hitterWar
+      pitcherWar
+      notes
+      hitters
+      pitchers
+      lineups {
+        hand
+        spots {
+          order
+          position
+          wrc
+          war
+          player { ...RosterPlayerFields }
+        }
+      }
+      bench {
+        role
+        wrcVr
+        wrcVl
+        days
+        player { ...RosterPlayerFields }
+      }
+      rotation {
+        role
+        war
+        stamina
+        player { ...RosterPlayerFields }
+      }
+      bullpen {
+        role
+        spot
+        war
+        leverage
+        lhbShare
+        eraVl
+        eraVr
+        player { ...RosterPlayerFields }
+      }
+      nextUp {
+        hitters {
+          position
+          bench { war player { ...RosterPlayerFields } }
+          callUp { war player { ...RosterPlayerFields } }
+        }
+        rotation {
+          promoted
+          penRole
+          war
+          net
+          player { ...RosterPlayerFields }
+          backfill { ...RosterPlayerFields }
+        }
+        bullpen { war player { ...RosterPlayerFields } }
+      }
     }
   }
 `;

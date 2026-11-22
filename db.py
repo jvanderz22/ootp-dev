@@ -30,7 +30,8 @@ CREATE TABLE leagues (
   default_lid INTEGER,
   sessionid TEXT NOT NULL DEFAULT '',
   csrftoken TEXT NOT NULL DEFAULT '',
-  game_league_ids TEXT NOT NULL DEFAULT '[]'
+  game_league_ids TEXT NOT NULL DEFAULT '[]',
+  my_org_id TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE draft_classes (
@@ -333,8 +334,16 @@ def _migration_9(conn):
             conn.execute(f"ALTER TABLE run_results ADD COLUMN {column}")
 
 
+def _migration_10(conn):
+    # the user's own org in each league (the Org tab's default, the roster
+    # optimizer's); '' when unset. A database created since has it already
+    have = {r[1] for r in conn.execute("PRAGMA table_info(leagues)")}
+    if "my_org_id" not in have:
+        conn.execute("ALTER TABLE leagues ADD COLUMN my_org_id TEXT NOT NULL DEFAULT ''")
+
+
 # index i holds the step that takes the schema from version i to i + 1
-_MIGRATIONS = [_migration_1, _migration_2, _migration_3, _migration_4, _migration_5, _migration_6, _migration_7, _migration_8, _migration_9]
+_MIGRATIONS = [_migration_1, _migration_2, _migration_3, _migration_4, _migration_5, _migration_6, _migration_7, _migration_8, _migration_9, _migration_10]
 
 _conns: "dict[tuple, sqlite3.Connection]" = {}
 _conns_lock = threading.Lock()

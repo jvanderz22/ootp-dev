@@ -1,0 +1,280 @@
+<ng-template #nameCell let-p let-sub="sub">
+  <button
+    type="button"
+    class="name"
+    [class.busy]="opening() === p.id"
+    (click)="open(p)"
+    [title]="'Open ' + p.name"
+  >
+    <span class="nm">{{ p.name }}</span>
+    @if (isMinors(p)) { <span class="lev">{{ p.level }}</span> }
+  </button>
+  @if (sub) { <span class="sub">{{ sub }}</span> }
+</ng-template>
+
+<ng-template #lineupTable let-l>
+  <table class="rt">
+    <thead>
+      <tr>
+        <th class="n">#</th><th class="pos">Pos</th><th>Player</th>
+        <th class="hand">B</th><th class="num">wRC+</th><th class="num">WAR</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of l.spots; track s.order) {
+        <tr>
+          <td class="n muted">{{ s.order }}</td>
+          <td class="pos">{{ s.position }}</td>
+          <td class="player">
+            <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: s.player }" />
+          </td>
+          <td class="hand muted">{{ s.player.bats }}</td>
+          <td class="num">{{ s.wrc | number: '1.0-0' }}</td>
+          <td class="num strong">{{ s.war | number: '1.1-1' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</ng-template>
+
+<ng-template #pickCell let-pick>
+  @if (pick) {
+    <div class="pick">
+      <span class="pick-name">
+        <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: pick.player }" />
+      </span>
+      <span class="pw">{{ pick.war | number: '1.1-1' }}</span>
+    </div>
+  } @else {
+    <span class="muted">—</span>
+  }
+</ng-template>
+
+@if (error()) { <p class="error">{{ error() }}</p> }
+@if (loading() && !roster()) { <p class="muted">Building the roster…</p> }
+@if (!loading() && !roster() && !error() && !store.refreshing()) {
+  <p class="muted">No snapshot yet — refresh from StatsPlus.</p>
+}
+
+@if (roster(); as r) {
+  <section class="summary" [class.stale]="loading()">
+    <div class="total">
+      <span class="war">{{ r.war | number: '1.1-1' }}</span>
+      <span class="unit">WAR</span>
+    </div>
+    @if (r.notes.length) {
+      <ul class="notes">
+        @for (n of r.notes; track n) { <li><i class="pi pi-exclamation-circle"></i>{{ n }}</li> }
+      </ul>
+    }
+  </section>
+
+  <!-- ===================================================== hitting -->
+  <section class="group hitting" aria-labelledby="g-hit">
+    <header class="group-head">
+      <h2 id="g-hit">Hitting</h2>
+      <span class="gwar">{{ r.hitterWar | number: '1.1-1' }} <small>WAR</small></span>
+    </header>
+    <div class="hit-grid">
+      @if (narrow()) {
+        <section class="card">
+          <header class="sec-head">
+            <h3>Lineups</h3>
+          </header>
+          <app-tabs level="sub" [items]="handTabs" [active]="hand()"
+            (select)="hand.set($any($event))" label="Lineup" />
+          @for (l of lineups(); track l.hand) {
+            <ng-container *ngTemplateOutlet="lineupTable; context: { $implicit: l }" />
+          }
+        </section>
+      } @else {
+        @for (l of lineups(); track l.hand) {
+          <section class="card">
+            <header class="sec-head"><h3>vs {{ l.hand === 'vR' ? 'RHP' : 'LHP' }}</h3></header>
+            <ng-container *ngTemplateOutlet="lineupTable; context: { $implicit: l }" />
+          </section>
+        }
+      }
+
+      <section class="card bench">
+        <header class="sec-head"><h3>Bench</h3></header>
+        <table class="rt">
+          <thead>
+            <tr>
+              <th class="role wide">Role</th><th>Player</th><th class="hand">B</th>
+              <th class="num">wRC+ <span class="muted">vR/vL</span></th><th class="num">Days</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of r.bench; track b.player.id) {
+              <tr>
+                <td class="role wide">{{ b.role }}</td>
+                <td class="player">
+                  <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: b.player, sub: narrow() ? b.role : null }" />
+                </td>
+                <td class="hand muted">{{ b.player.bats }}</td>
+                <td class="num">{{ b.wrcVr | number: '1.0-0' }}/{{ b.wrcVl | number: '1.0-0' }}</td>
+                <td class="num">{{ b.days }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===================================================== pitching -->
+  <section class="group pitching" aria-labelledby="g-pitch">
+    <header class="group-head">
+      <h2 id="g-pitch">Pitching</h2>
+      <span class="gwar">{{ r.pitcherWar | number: '1.1-1' }} <small>WAR</small></span>
+    </header>
+    <div class="pair-grid">
+      <section class="card">
+        <header class="sec-head"><h3>Rotation</h3></header>
+        <table class="rt">
+          <thead>
+            <tr>
+              <th class="role">Role</th><th>Player</th><th class="hand">T</th>
+              <th class="num">Stam</th><th class="num">WAR</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of r.rotation; track a.player.id) {
+              <tr>
+                <td class="role">{{ a.role }}</td>
+                <td class="player">
+                  <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: a.player }" />
+                </td>
+                <td class="hand muted">{{ a.player.throws }}</td>
+                <td class="num muted">{{ a.stamina }}</td>
+                <td class="num strong">{{ a.war | number: '1.1-1' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <header class="sec-head"><h3>Bullpen</h3></header>
+        <table class="rt">
+          <thead>
+            <tr>
+              <th class="role">Role</th><th>Player</th><th class="hand">T</th>
+              <th class="num wide">LI</th><th class="num wide">LHB</th>
+              <th class="num">ERA <span class="muted">vL/vR</span></th><th class="num">WAR</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of r.bullpen; track a.player.id) {
+              <tr>
+                <td class="role">{{ a.role }}</td>
+                <td class="player">
+                  <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: a.player, sub: narrow() ? penLine(a) : null }" />
+                </td>
+                <td class="hand muted">{{ a.player.throws }}</td>
+                <td class="num muted wide">{{ a.leverage | number: '1.2-2' }}</td>
+                <td class="num muted wide">{{ a.lhbShare | percent: '1.0-0' }}</td>
+                <td class="num">{{ a.eraVl | number: '1.2-2' }}/{{ a.eraVr | number: '1.2-2' }}</td>
+                <td class="num strong">{{ a.war | number: '1.1-1' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===================================================== next man up -->
+  <section class="group next" aria-labelledby="g-next">
+    <header class="group-head">
+      <h2 id="g-next">Next man up</h2>
+      <span class="muted gnote">when a starter goes down</span>
+    </header>
+    <div class="pair-grid">
+      <section class="card">
+        <header class="sec-head"><h3>Hitters</h3></header>
+        <table class="rt picks">
+          <thead>
+            <tr><th class="pos">Pos</th><th>Bench</th><th>Call-up</th></tr>
+          </thead>
+          <tbody>
+            @for (n of r.nextUp.hitters; track n.position) {
+              <tr>
+                <td class="pos">{{ n.position }}</td>
+                <td class="half"><ng-container *ngTemplateOutlet="pickCell; context: { $implicit: n.bench }" /></td>
+                <td class="half"><ng-container *ngTemplateOutlet="pickCell; context: { $implicit: n.callUp }" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <header class="sec-head"><h3>Pitchers</h3></header>
+        <h4>Rotation</h4>
+        @if (r.nextUp.rotation.length) {
+          <ul class="options">
+            @for (o of r.nextUp.rotation; track o.player.id; let first = $first) {
+              <li [class.best]="first">
+                <div class="opt-who">
+                  <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: o.player }" />
+                  <span class="how">{{ o.promoted ? 'From pen · ' + o.penRole : 'Call-up' }}</span>
+                </div>
+                <div class="opt-nums">
+                  <span><b>{{ o.war | number: '1.1-1' }}</b> <small>as SP</small></span>
+                  <span class="net"><b>{{ o.net >= 0 ? '+' : '' }}{{ o.net | number: '1.1-1' }}</b> <small>staff</small></span>
+                </div>
+                @if (o.backfill) {
+                  <div class="opt-sub">
+                    <span>Pen backfill</span>
+                    <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: o.backfill }" />
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted small">No starter to bring in.</p>
+        }
+
+        <h4>Bullpen</h4>
+        @if (r.nextUp.bullpen.length) {
+          <table class="rt">
+            <tbody>
+              @for (n of r.nextUp.bullpen; track n.player.id) {
+                <tr>
+                  <td class="player">
+                    <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: n.player }" />
+                  </td>
+                  <td class="hand muted">{{ n.player.throws }}</td>
+                  <td class="num">{{ n.war | number: '1.1-1' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="muted small">No arms left off the 26.</p>
+        }
+      </section>
+    </div>
+  </section>
+}
+
+<p-drawer
+  [visible]="!!panelPlayer()"
+  (visibleChange)="!$event && closePanel()"
+  [position]="narrow() ? 'full' : 'right'"
+  [blockScroll]="true"
+  [header]="panelPlayer()?.name ?? ''"
+  styleClass="player-panel roster-panel"
+>
+  @if (panelPlayer(); as p) {
+    <app-player-detail-card
+      [player]="p"
+      [showName]="false"
+      [canEditRank]="false"
+      [tradeStore]="tradeStore"
+    />
+  }
+</p-drawer>

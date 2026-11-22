@@ -30,6 +30,7 @@ COPY modifiers/ ./modifiers/
 COPY models/ ./models/
 COPY printers/ ./printers/
 COPY rankers/ ./rankers/
+COPY roster/ ./roster/
 COPY ranking/ ./ranking/
 COPY scoring/ ./scoring/
 COPY utils/ ./utils/

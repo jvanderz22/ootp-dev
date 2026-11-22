@@ -476,11 +476,12 @@ def update_league(
     sessionid=None,
     csrftoken=None,
     game_league_ids=None,
+    my_org_id=None,
 ):
     try:
         league = leagues.update_league(
             id, name, league_url, default_lid, class_names, sessionid, csrftoken,
-            game_league_ids=game_league_ids,
+            game_league_ids=game_league_ids, my_org_id=my_org_id,
         )
     except ValueError as exc:
         raise InvalidInput(str(exc)) from exc
@@ -820,6 +821,42 @@ def league_snapshot_payload(league_id: str):
             if league_snapshot.ranked_method_is_fresh(ctx, m)
         ],
     }
+
+
+# the Roster page's solves, by (league, org, snapshot fetched_at); a solve is
+# ~0.3s, so this only spares repeat visits
+_roster_cache: "OrderedDict[tuple, dict]" = OrderedDict()
+_roster_lock = threading.Lock()
+_ROSTER_MAX = 64
+
+
+def league_roster(league_id: str, org_id: str):
+    """One org's optimal 26 on current ratings (roster/plan.py), or None when
+    the league has no snapshot yet."""
+    from roster import plan as roster_plan
+
+    lg, ctx = _league_ctx(league_id)
+    if not ctx.data_file.exists():
+        return None
+    org = str(org_id or "").strip()
+    if not org.isdigit():
+        raise InvalidInput(f"Org {org_id!r} isn't an org id.")
+    key = (league_id, org, (ctx.load_meta() or {}).get("fetched_at"))
+    with _roster_lock:
+        if key in _roster_cache:
+            _roster_cache.move_to_end(key)
+            return _roster_cache[key]
+    names = _team_display_names(ctx)
+    if org not in names:
+        raise NotFound(f"Org {org_id!r} isn't in the league's snapshot.")
+    url = lambda pid: statsplus_player_url(lg.get("league_url") or "", pid)
+    out = {"org_id": org, "org_name": names[org],
+           **roster_plan.payload(roster_plan.solve(ctx.data_file, int(org)), url)}
+    with _roster_lock:
+        _roster_cache[key] = out
+        while len(_roster_cache) > _ROSTER_MAX:
+            _roster_cache.popitem(last=False)
+    return out
 
 
 def _read_teams_csv(ctx) -> list:
