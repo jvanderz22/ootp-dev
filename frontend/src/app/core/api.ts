@@ -33,6 +33,7 @@ import {
   RENAME_TRADE_LIST,
   REORDER_PLAYERS,
   ROSTER,
+  LEAGUE_ROSTERS,
   REPROCESS_DRAFT_CLASS,
   SAVE_CUSTOM_ORDER,
   SET_CLASS_LEAGUE,
@@ -62,6 +63,7 @@ import {
   PlayerSplits,
   RankingSource,
   Roster,
+  LeagueRosters,
   ScoreBreakdown,
   TradeList,
   TradePriority,
@@ -479,6 +481,23 @@ export class ApiService {
         }),
       );
       return res.data!.roster;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
+  /** Every org's best 26, ranked; null before the first snapshot. The first
+   *  call for a snapshot solves the league (~10s; progress under "rosters"). */
+  async leagueRosters(leagueId: string): Promise<LeagueRosters | null> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.query<{ leagueRosters: LeagueRosters | null }>({
+          query: LEAGUE_ROSTERS,
+          variables: { leagueId },
+          fetchPolicy: 'network-only',
+        }),
+      );
+      return res.data!.leagueRosters;
     } catch (e) {
       unwrap(e);
     }

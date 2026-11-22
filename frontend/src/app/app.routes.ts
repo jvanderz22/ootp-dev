@@ -33,7 +33,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/league-shell').then((m) => m.LeagueShellPage),
         // the league's tabs (plans/roster-optimizer-plan.md, "UI"): Org ·
-        // Players · Prospects · Targets · Draft
+        // League · Players · Targets · Draft
         children: [
           { path: '', pathMatch: 'full', canActivate: [leagueLanding], children: [] },
           {
@@ -64,6 +64,26 @@ export const routes: Routes = [
             ],
           },
           {
+            path: 'league',
+            loadComponent: () =>
+              import('./pages/league-wide-shell').then((m) => m.LeagueWideShellPage),
+            children: [
+              { path: '', pathMatch: 'full', redirectTo: 'roster-war' },
+              {
+                path: 'roster-war',
+                loadComponent: () =>
+                  import('./pages/roster-war/roster-war').then((m) => m.RosterWarPage),
+              },
+              {
+                path: 'systems',
+                loadComponent: () =>
+                  import('./pages/system-rankings/system-rankings').then(
+                    (m) => m.SystemRankingsPage,
+                  ),
+              },
+            ],
+          },
+          {
             path: 'players',
             loadComponent: () =>
               import('./pages/players-shell').then((m) => m.PlayersShellPage),
@@ -71,13 +91,6 @@ export const routes: Routes = [
               { path: '', pathMatch: 'full', data: { method: 'overall' }, loadComponent: leagueView },
               { path: 'prospects', data: { method: 'potential' }, loadComponent: leagueView },
             ],
-          },
-          {
-            path: 'prospects',
-            loadComponent: () =>
-              import('./pages/system-rankings/system-rankings').then(
-                (m) => m.SystemRankingsPage,
-              ),
           },
           {
             path: 'targets',
@@ -95,7 +108,9 @@ export const routes: Routes = [
               import('./pages/class-view/class-view').then((m) => m.ClassViewPage),
           },
           // the tabs' old names
-          { path: 'system', redirectTo: 'prospects' },
+          { path: 'prospects', redirectTo: 'league/systems' },
+          { path: 'system', redirectTo: 'league/systems' },
+          { path: 'roster-war', redirectTo: 'league/roster-war' },
           { path: 'classes', redirectTo: 'draft' },
         ],
       },

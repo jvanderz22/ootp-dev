@@ -1,6 +1,7 @@
 """The best 26 from an org, on current ratings (plans/roster-optimizer-plan.md).
 
     python -m roster --league yfmlb --org 31 [--data-dir fly_data]
+    python -m roster --league yfmlb --all       every org: WAR and by position
 
 `--org` takes an org id or part of its name. The pool is the whole org,
 minors included: the ideal 26 if everyone is healthy.
@@ -9,9 +10,10 @@ import argparse
 from pathlib import Path
 
 from context import default_base_dir
+from roster import league as league_program
 from roster import pitchers as pitcher_program
 from roster import plan as roster_plan
-from roster.inputs import resolve_org
+from roster.inputs import POSITIONS, league_orgs, resolve_org
 
 
 def report(name, data) -> str:
@@ -58,15 +60,32 @@ def report(name, data) -> str:
     return "\n".join(lines)
 
 
+def league_report(teams) -> str:
+    name = lambda t: t["org_name"][:22]
+    lines = [f"{'#':>2}  {'Org':<22} {'WAR':>5} {'Hit':>5} {'SP':>5} {'RP':>5}"]
+    for t in teams:
+        lines.append(f"{t['ranks']['war']:>2}  {name(t):<22} {t['war']:5.1f} {t['hitter_war']:5.1f} "
+                     f"{t['starter_war']:5.1f} {t['reliever_war']:5.1f}" + (f"  {', '.join(t['holes'])}" if t["holes"] else ""))
+    lines += ["", f"{'By position':<24}" + "".join(f"{p:>5}" for p in POSITIONS)]
+    for t in teams:
+        lines.append(f"{name(t):<24}" + "".join(f"{x['war']:5.1f}" for x in t["positions"]))
+    return "\n".join(lines)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--league", default="yfmlb")
-    p.add_argument("--org", required=True, help="org id or part of its name")
+    who = p.add_mutually_exclusive_group(required=True)
+    who.add_argument("--org", help="org id or part of its name")
+    who.add_argument("--all", action="store_true", help="every org in the league")
     p.add_argument("--data-dir", help="a DATA_DIR copy, e.g. fly_data (default: the app's)")
     p.add_argument("--min-lefties", type=int, default=pitcher_program.MIN_LEFTIES)
     args = p.parse_args(argv)
     base = Path(args.data_dir) if args.data_dir else default_base_dir()
     snapshot = base / "league_snapshots" / args.league
+    if args.all:
+        print(league_report(league_program.solve(snapshot / "players.csv", league_orgs(snapshot))))
+        return
     org, name = resolve_org(snapshot, args.org)
     plan = roster_plan.solve(snapshot / "players.csv", org, args.min_lefties)
     print(report(name, roster_plan.payload(plan)))

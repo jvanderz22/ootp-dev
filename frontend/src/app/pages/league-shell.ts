@@ -156,14 +156,15 @@ export class LeagueShellPage {
   );
 
   /** A league's sections (decided 2026-11-22, plans/roster-optimizer-plan.md
-   *  "UI"): your org first, then the league's players, its farm systems, your
-   *  trade lists and its draft classes. */
+   *  "UI"): your org first, then the orgs ranked against each other (Roster
+   *  WAR, plans/league-rosters-plan.md, and farm systems), the league's
+   *  players, your trade lists and its draft classes. */
   protected readonly tabs = computed<TabItem[]>(() => {
     const base = ['/league', this.id()];
     return [
       { label: 'Org', link: [...base, 'org'] },
+      { label: 'League', link: [...base, 'league'] },
       { label: 'Players', link: [...base, 'players'] },
-      { label: 'Prospects', short: 'Farm', link: [...base, 'prospects'] },
       { label: 'Targets', link: [...base, 'targets'] },
       { label: 'Draft', link: [...base, 'draft'] },
     ];

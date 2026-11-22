@@ -15,6 +15,10 @@
      drafted red so no two of the three ever read as the same thing */
   --tone-weak: #ea580c;
   --tone-mid: #a16207;
+  /* a roster's parts: hitting, rotation, bullpen (the Roster WAR bars) */
+  --part-hit: #2f6fed;
+  --part-sp: #0d9488;
+  --part-rp: #8b5cf6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -32,6 +36,9 @@
     --drafted: #e08383;
     --tone-weak: #fb923c;
     --tone-mid: #facc15;
+    --part-hit: #5b8def;
+    --part-sp: #2dd4bf;
+    --part-rp: #a78bfa;
   }
 }
 

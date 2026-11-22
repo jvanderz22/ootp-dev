@@ -861,3 +861,22 @@ export const ROSTER = gql`
     }
   }
 `;
+
+export const LEAGUE_ROSTERS = gql`
+  query LeagueRosters($leagueId: ID!) {
+    leagueRosters(leagueId: $leagueId) {
+      fetchedAt
+      teams {
+        orgId
+        orgName
+        orgShort
+        war
+        hitterWar
+        starterWar
+        relieverWar
+        holes
+        ranks { war hitter starter reliever }
+      }
+    }
+  }
+`;

@@ -2,6 +2,7 @@
 keeps all storage / pipeline access in one place."""
 import asyncio
 import csv
+import json
 import os
 import re
 import shutil
@@ -857,6 +858,77 @@ def league_roster(league_id: str, org_id: str):
         while len(_roster_cache) > _ROSTER_MAX:
             _roster_cache.popitem(last=False)
     return out
+
+
+# Every org's best 26 (roster/league.py): ~10s a league, so solved once per
+# snapshot and code version, kept here and in the snapshot's rosters.json (a
+# restart or a woken machine reads it back); the refresh warms it.
+_league_rosters: dict = {}
+_league_rosters_locks: dict = {}
+_league_rosters_guard = threading.Lock()
+_ROSTERS_FILE = "rosters.json"
+_roster_code: list = []
+
+
+def _roster_code_version() -> str:
+    if not _roster_code:
+        from roster import league as league_program
+        _roster_code.append(league_program.code_version())
+    return _roster_code[0]
+
+
+def league_rosters(league_id: str, on_progress=None):
+    """Every org's best 26 on current ratings, ranked: `{fetched_at, teams}`,
+    or None before the first snapshot. While it solves, its running line is in
+    `leagueScoringProgress(method: "rosters")` (and passed to `on_progress`)."""
+    from roster import league as league_program
+
+    lg, ctx = _league_ctx(league_id)
+    if not ctx.data_file.exists():
+        return None
+    meta = ctx.load_meta() or {}
+    stamp = [meta.get("version"), meta.get("fetched_at"), lg.get("league_url") or "",
+             _roster_code_version()]
+    with _league_rosters_guard:
+        lock = _league_rosters_locks.setdefault(league_id, threading.Lock())
+    with lock:   # a second request waits for the first's solve
+        hit = _league_rosters.get(league_id)
+        if hit is not None and hit["stamp"] == stamp:
+            return hit
+        path = ctx.snapshot_dir / _ROSTERS_FILE
+        try:
+            out = json.loads(path.read_text())
+        except (OSError, ValueError):
+            out = None
+        if not out or out.get("stamp") != stamp:
+            orgs = {o["id"]: o["name"] for o in list_league_orgs(league_id)}
+            key = (league_id, "rosters")
+
+            def progress(done, total):
+                line = f"Solving rosters — {done} of {total} orgs"
+                _scoring_progress[key] = line
+                if on_progress:
+                    on_progress(line)
+
+            _scoring_progress[key] = "Solving rosters…"
+            url = lambda pid: statsplus_player_url(lg.get("league_url") or "", pid)
+            try:
+                teams = league_program.solve(ctx.data_file, orgs, url, progress)
+            finally:
+                _scoring_progress.pop(key, None)
+            # "Padres" for a phone; the club name when the nickname isn't one
+            # on its own ("Diablos Rojos", not "de CDMX")
+            short = {r["ID"]: next((x for x in (r.get("Nickname"), r.get("Name"))
+                                    if x and x.strip()[:1].isupper()), "").strip()
+                     for r in _read_teams_csv(ctx)}
+            for t in teams:
+                t["org_short"] = short.get(t["org_id"]) or t["org_name"]
+            out = {"stamp": stamp, "fetched_at": meta.get("fetched_at"), "teams": teams}
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(out))
+            tmp.replace(path)
+        _league_rosters[league_id] = out
+        return out
 
 
 def _read_teams_csv(ctx) -> list:
@@ -1733,6 +1805,12 @@ def _refresh_league_snapshot_sync(league_id: str):
             league_snapshot.ranked_rows(ctx, method, progress=_progress)
         except Exception:  # a transient scorer failure shouldn't fail the refresh
             pass
+    # and every org's best 26, for the Roster WAR page
+    _set_refresh_progress(league_id, "Solving rosters…")
+    try:
+        league_rosters(league_id, on_progress=lambda line: _set_refresh_progress(league_id, line))
+    except Exception as exc:  # the page solves on demand instead
+        print(f"[league refresh {league_id}] rosters: {exc}", flush=True)
     return league_snapshot_payload(league_id)
 
 

@@ -76,6 +76,35 @@ def backup_days(x, lineups) -> float:
                for y, share in shares if y is x)
 
 
+def positions(lineups) -> list:
+    """[(position, WAR, [(player, share of its games, WAR, hand)])]: the
+    hitting total by position - the nine add up to `Lineups.war` - with each
+    player weighted by the games he plays there: a starter's (1 - rest) of the
+    games against the hand he starts against, a backup's share of the rest
+    days. `hand` is "vR" / "vL" for a platoon starter, else None."""
+    out = []
+    for pos in POSITIONS:
+        rest = hitter_program.rest(pos)
+        played = {}   # id -> [player, share, WAR, hands started against]
+        for h in HANDS:
+            x = next((x for p, x in lineups.lineups[h] if p == pos), None)
+            if x is not None:
+                e = played.setdefault(x.id, [x, 0.0, 0.0, set()])
+                games = hitter_program.HAND_WEIGHT[h] * (1 - rest)
+                e[1] += games
+                e[2] += games * x.war(pos, h)
+                e[3].add(h)
+        for x, share in lineups.backups.get(pos, ()):
+            e = played.setdefault(x.id, [x, 0.0, 0.0, set()])
+            e[1] += share * rest
+            e[2] += share * rest * hitter_program.blended(x, pos)
+        rows = sorted(played.values(), key=lambda e: -e[1])
+        out.append((pos, sum(e[2] for e in rows),
+                    [(x, share, war, next(iter(hands)) if len(hands) == 1 else None)
+                     for x, share, war, hands in rows]))
+    return out
+
+
 pen_role = pitcher_program.pen_role
 # call-ups listed for the bullpen
 PEN_CALL_UPS = 10
@@ -113,11 +142,14 @@ def bullpen_next(plan) -> list:
     return [(p, plan.pen.usual(p, 5)) for p in left[:PEN_CALL_UPS]]
 
 
+def holes(plan) -> list:
+    return [f"No backup {hole[1]}" if hole[0] == "backup" else f"No {hole[1]} vs {hole[2][1]}HP"
+            for hole in plan.lineups.holes]
+
+
 def notes(plan) -> list:
     """The callouts: holes, and the lefty a pen took over a better righty."""
-    out = []
-    for hole in plan.lineups.holes:
-        out.append(f"No backup {hole[1]}" if hole[0] == "backup" else f"No {hole[1]} vs {hole[2][1]}HP")
+    out = holes(plan)
     if plan.staff.nudged:
         lefty, righty = plan.staff.nudged
         out.append(f"LHP {lefty.name if lefty else '?'} over {righty.name if righty else '?'} "
@@ -143,6 +175,8 @@ def payload(plan, url=None) -> dict:
         "war": round(plan.war, 2),
         "hitter_war": round(lineups.war, 2),
         "pitcher_war": round(staff.war, 2),
+        "starter_war": round(staff.starter_war, 2),
+        "reliever_war": round(staff.reliever_war, 2),
         "lineups": [{"hand": h, "spots": [
             {"order": n, "position": pos, "player": _player(x, url), "wrc": round(x.wrc[h], 1),
              "war": round(x.war(pos, h), 2)}

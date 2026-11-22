@@ -1,0 +1,142 @@
+:host { display: block; }
+
+.solving { display: flex; align-items: center; gap: 10px; }
+.spin {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  max-width: 1100px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.legend { display: flex; gap: 14px; color: var(--text-dim); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+
+/* the parts: hitting, rotation, bullpen */
+.hit { background: var(--part-hit); }
+.sp { background: var(--part-sp); }
+.rp { background: var(--part-rp); }
+
+.lb {
+  width: 100%;
+  max-width: 1100px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.lb.stale { opacity: 0.6; }
+.lb th {
+  padding: 4px 8px;
+  color: var(--text-dim);
+  font-weight: 500;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+.lb td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.lb tbody tr { cursor: pointer; }
+.lb tbody tr:hover td { background: var(--bg-elev-2); }
+.lb tr.mine td { background: var(--bg-elev); font-weight: 600; }
+.lb tr.mine td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+.num { text-align: right !important; font-variant-numeric: tabular-nums; width: 1%; }
+.strong { font-weight: 600; }
+.n { width: 1%; text-align: right !important; font-variant-numeric: tabular-nums; }
+.org { width: 1%; }
+.org a { color: var(--text); text-decoration: none; }
+.org a:hover { color: var(--accent); }
+.org-cell { display: inline-flex; align-items: center; gap: 6px; }
+
+/* a split's league rank, beside it */
+.rk {
+  display: inline-block;
+  min-width: 1.6em;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 500;
+  text-align: left;
+  vertical-align: baseline;
+  padding-left: 3px;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sort:hover:not(:disabled) { background: none; color: var(--text); }
+.sort.on { color: var(--text); font-weight: 600; }
+.sort .pi { font-size: 10px; }
+
+.bar-col { width: 100%; min-width: 120px; }
+.bar {
+  display: flex;
+  height: 10px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--bg-elev-2);
+}
+.seg { display: block; height: 100%; }
+
+/* holes: a warning with the spots, on hover or tap */
+.hole-wrap { position: relative; display: inline-flex; }
+.hole {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--tone-weak);
+  cursor: help;
+}
+.hole:hover:not(:disabled) { background: none; }
+.hole .pi { font-size: 12px; }
+.tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: pre;
+}
+
+/* --- phones: rows are tap targets ------------------------------------------ */
+@media (max-width: 640px) {
+  .lb { font-size: 14px; }
+  .lb th { padding: 4px 5px; }
+  .lb td { padding: 10px 5px; }
+  .org { width: auto; max-width: 0; }
+  .org-cell { max-width: 100%; }
+  .org a { overflow: hidden; text-overflow: ellipsis; }
+}

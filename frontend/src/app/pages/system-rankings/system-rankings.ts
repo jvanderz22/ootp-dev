@@ -8,12 +8,11 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
 
 import { ApiService } from '../../core/api';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { OrgProspectSummary, RankedPlayer } from '../../core/api.types';
+import { routeParam } from '../../core/route-param';
 import { PlayerDetailCardComponent } from '../class-view/player-detail-card';
 
 /**
@@ -184,13 +183,7 @@ export class SystemRankingsPage {
   private readonly router = inject(Router);
   protected readonly store = inject(LeagueSnapshotStore);
 
-  protected readonly leagueId = toSignal(
-    (this.route.parent ?? this.route).paramMap.pipe(map((p) => p.get('id') ?? '')),
-    {
-      initialValue:
-        (this.route.parent ?? this.route).snapshot.paramMap.get('id') ?? '',
-    },
-  );
+  protected readonly leagueId = routeParam(this.route, 'id');
 
   protected readonly orgs = signal<OrgProspectSummary[]>([]);
   protected readonly loading = signal(false);

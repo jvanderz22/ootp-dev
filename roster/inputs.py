@@ -79,6 +79,21 @@ def org_rows(snapshot, org) -> list:
                 if r.get("snap_org_id") and int(float(r["snap_org_id"])) == int(org) and r.get("is_amateur") != "1"]
 
 
+def league_orgs(snapshot_dir: Path, min_players: int = 26) -> dict:
+    """{org id: name} for the top-level clubs fielding at least `min_players`
+    players in the snapshot (the CLI's stand-in for the web's org list)."""
+    with open(Path(snapshot_dir) / "teams.csv", newline="") as f:
+        teams = {int(r["ID"]): f"{r['Name']} {r['Nickname']}".strip() for r in csv.DictReader(f)
+                 if r.get("Parent Team ID") in ("0", "")}
+    counts = {}
+    with open(Path(snapshot_dir) / "players.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("snap_org_id") and r.get("is_amateur") != "1":
+                org = int(float(r["snap_org_id"]))
+                counts[org] = counts.get(org, 0) + 1
+    return {o: n for o, n in teams.items() if o and counts.get(o, 0) >= min_players}
+
+
 def resolve_org(snapshot_dir: Path, org: str) -> tuple:
     """(org id, its name) for an id or a team name ("Arizona", "Diamondbacks",
     "Arizona Diamondbacks")."""

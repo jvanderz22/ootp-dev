@@ -1,0 +1,80 @@
+@if (error()) { <p class="error">{{ error() }}</p> }
+@if (!data() && loading()) {
+  <p class="solving muted"><span class="spin" aria-hidden="true"></span>{{ progress() ?? 'Solving every org…' }}</p>
+}
+@if (!loading() && !data() && !error() && !store.refreshing()) {
+  <p class="muted">No snapshot yet — refresh from StatsPlus.</p>
+}
+
+@if (data(); as d) {
+  <div class="head">
+    <span class="muted">Best 26 from each org, current ratings</span>
+    @if (!narrow()) {
+      <span class="legend" aria-hidden="true">
+        <span><i class="sw hit"></i>Hit</span>
+        <span><i class="sw sp"></i>SP</span>
+        <span><i class="sw rp"></i>RP</span>
+      </span>
+    }
+  </div>
+
+  <table class="lb" [class.stale]="loading()">
+    <thead>
+      <tr>
+        <th class="n">#</th>
+        <th class="org">Org</th>
+        @for (c of columns; track c.key) {
+          <th class="num" [attr.aria-sort]="ariaSort(c.key)">
+            <button type="button" class="sort" [class.on]="sort().key === c.key"
+              [title]="'Sort by ' + c.title" (click)="setSort(c.key)">
+              {{ c.label }}
+              @if (sort().key === c.key) {
+                <i class="pi" [class.pi-arrow-down]="!sort().asc" [class.pi-arrow-up]="sort().asc"></i>
+              }
+            </button>
+          </th>
+        }
+        @if (!narrow()) { <th class="bar-col"></th> }
+      </tr>
+    </thead>
+    <tbody>
+      @for (t of teams(); track t.orgId) {
+        <tr [class.mine]="t.orgId === myOrgId()" (click)="openOrg(t, $event)">
+          <td class="n muted">{{ rank(t) }}</td>
+          <td class="org">
+            <span class="org-cell">
+              <a [routerLink]="orgLink(t)" [title]="t.orgName">{{ narrow() ? t.orgShort : t.orgName }}</a>
+              @if (t.holes.length) {
+                <span class="hole-wrap">
+                  <button type="button" class="hole" [title]="narrow() ? '' : t.holes.join('\n')"
+                    [attr.aria-label]="t.holes.join(', ')" [attr.aria-expanded]="tipFor() === t.orgId"
+                    (click)="toggleTip(t.orgId, $event)">
+                    <i class="pi pi-exclamation-triangle"></i>
+                  </button>
+                  @if (tipFor() === t.orgId) {
+                    <span class="tip" role="tooltip">{{ t.holes.join('\n') }}</span>
+                  }
+                </span>
+              }
+            </span>
+          </td>
+          @for (c of columns; track c.key) {
+            <td class="num" [class.strong]="c.key === 'war'">
+              {{ c.value(t) | number: '1.1-1' }}
+              @if (!narrow() && sort().key !== c.key) { <span class="rk">{{ t.ranks[c.key] }}</span> }
+            </td>
+          }
+          @if (!narrow()) {
+            <td class="bar-col">
+              <span class="bar" [title]="barTitle(t)">
+                @for (s of segments(t); track s.part) {
+                  <span [class]="'seg ' + s.part" [style.width.%]="s.width"></span>
+                }
+              </span>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}

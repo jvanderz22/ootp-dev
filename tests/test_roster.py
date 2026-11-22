@@ -259,3 +259,42 @@ def test_utility_names_infield_outfield_or_both_by_what_he_covers():
     # 1B and one middle spot isn't a utility man
     assert utility(hitter("corner", ["1B"], covers=["3B"])) is None
     assert covers(hitter("ut", ["SS"], covers=["CF", "C"])) == ["C", "SS", "CF"]
+
+
+# -- league-wide ----------------------------------------------------------------
+
+def test_positions_add_up_to_the_hitting_total_and_each_position_is_fully_played():
+    from roster.plan import positions
+
+    platoon = hitter("platoon 1B", ["1B"], 0.5, vl=3.0)
+    lineups = H.solve(team(platoon=platoon))
+    rows = positions(lineups)
+    assert [pos for pos, _, _ in rows] == list(POSITIONS)
+    assert sum(war for _, war, _ in rows) == pytest.approx(lineups.war)
+    for pos, war, players in rows:
+        assert sum(share for _, share, _, _ in players) == pytest.approx(1.0)
+        assert sum(w for _, _, w, _ in players) == pytest.approx(war)
+    # the platoon bat DHs against lefties
+    dh = dict((pos, players) for pos, _, players in rows)["DH"]
+    assert {x.name: (round(share, 2), hand) for x, share, _, hand in dh} == {
+        "DH regular": (H.HAND_WEIGHT["vR"], "vR"), "platoon 1B": (H.HAND_WEIGHT["vL"], "vL")}
+
+
+def test_the_staff_splits_into_rotation_and_bullpen(pen):
+    got = P.solve(staff(), pen, penalty=0.0)
+    assert got.starter_war == pytest.approx(sum(P.starter(p) for p in got.rotation))
+    assert got.starter_war + got.reliever_war == pytest.approx(got.war)
+
+
+def test_league_ranks_each_split_and_position():
+    from roster.league import ranked
+
+    def org(n, war, hit, sp, pos_war):
+        return {"org_id": str(n), "war": war, "hitter_war": hit, "starter_war": sp, "reliever_war": war - hit - sp,
+                "positions": [{"position": "C", "war": pos_war}]}
+
+    teams = ranked([org(1, 30.0, 10.0, 18.0, 1.0), org(2, 40.0, 25.0, 12.0, 3.0), org(3, 35.0, 20.0, 14.0, 2.0)])
+    assert [t["org_id"] for t in teams] == ["2", "3", "1"]
+    assert [t["ranks"]["hitter"] for t in teams] == [1, 2, 3]
+    assert [t["ranks"]["starter"] for t in teams] == [3, 2, 1]
+    assert [t["positions"][0]["rank"] for t in teams] == [1, 2, 3]

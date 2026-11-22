@@ -6,7 +6,19 @@ Roster page solves one org. This page solves all of them and compares them:
 - each org's WAR at every lineup position, weighted by who actually plays
   there.
 
-Status: not started.
+Status: steps 1-3 built 2026-11-22 (the leaderboard); 4 (Positions) and 5
+(ranks on the Roster page) open.
+- `roster/league.py`, `positions()` and the staff split; CLI `python -m
+  roster --league yfmlb --all`. The GraphQL `leagueRosters` already carries
+  each org's positions, for step 4.
+- Timed on Fly: 32 yfmlb orgs in 9.2s, so no process pool.
+- The stored solve is stamped with the snapshot's version and fetched time,
+  the league URL, and a hash of the roster, ranking and scoring code, so a
+  deploy that changes the model re-solves.
+- Phones: the nickname, or the club name when the nickname isn't one on its
+  own ("Diablos Rojos", not "de CDMX").
+- Placed under a new **League** tab (2026-11-22, below), not a tab of its
+  own.
 
 ## What the solve already gives us
 
@@ -67,16 +79,19 @@ as the league table:
 
 ## The page
 
-A new top-level tab, **Roster WAR** (short label "WAR" on phones),
-after Org:
+Changed 2026-11-22 (your call): a top-level **League** tab after Org holds
+the views that rank the orgs against each other, and replaces the Prospects
+tab:
 
-**Org · Roster WAR · Players · Prospects · Targets · Draft**
+**Org · League · Players · Targets · Draft**
 
-It ranks orgs on their 26, as Prospects → Systems ranks them on their farm.
-Sub-tabs **Leaderboard · Positions**. Routes: `/league/:id/roster-war`
-and `/roster-war/positions`.
+League's sub-tabs: **Roster WAR · Positions · Farm Systems**. Roster WAR
+ranks orgs on their 26, Farm Systems on their farm (the old Prospects →
+Systems page). Routes: `/league/:id/league` (opens Roster WAR),
+`/league/roster-war`, `/league/positions`, `/league/systems`. The old
+`prospects`, `system` and `roster-war` links redirect.
 
-### Roster WAR → Leaderboard
+### League → Roster WAR
 
 | # | Org | WAR | Hit | SP | RP | |
 |---|---|---|---|---|---|---|
@@ -94,7 +109,7 @@ and `/roster-war/positions`.
 - **Phone:** # · Org (nickname only, "Dodgers") · WAR · Hit · SP · RP. No
   bar, no split ranks. That fits at 390px.
 
-### Roster WAR → Positions
+### League → Positions
 
 **Desktop: a heat grid.**
 - Org rows by nine position columns: C 1B 2B 3B SS LF CF RF DH, then Hit.
@@ -169,10 +184,10 @@ that cache is there.
 
 | Step | Work |
 |---|---|
-| 1 | `positions(lineups)`, the starter/reliever split, `roster/league.py`, the CLI `--all`, tests; time it on Fly |
-| 2 | Service cache and progress, rosters.json, warm after refresh, GraphQL `leagueRosters` |
-| 3 | Roster WAR tab: the leaderboard, desktop and phone |
-| 4 | Roster WAR → Positions: heat grid on desktop, position chips on phones, the tap tooltip |
+| 1 | `positions(lineups)`, the starter/reliever split, `roster/league.py`, the CLI `--all`, tests; time it on Fly. Built 2026-11-22 |
+| 2 | Service cache and progress, rosters.json, warm after refresh, GraphQL `leagueRosters`. Built 2026-11-22 |
+| 3 | League → Roster WAR: the leaderboard, desktop and phone. Built 2026-11-22 |
+| 4 | League → Positions: heat grid on desktop, position chips on phones, the tap tooltip |
 | 5 | League ranks in the Roster page header |
 
 ## Later
@@ -186,7 +201,8 @@ that cache is there.
 
 ## Decided (2026-11-22)
 
-1. **Placement:** a top-level tab, after Org.
+1. **Placement:** a top-level tab after Org, then changed the same day to
+   a League tab holding Roster WAR, Positions and Farm Systems.
 2. **Name:** Roster WAR.
 3. **Pitching by role:** not in the Positions grid. The leaderboard's
    SP / RP columns cover it.

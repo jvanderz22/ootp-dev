@@ -944,3 +944,35 @@ def test_roster_rejects_an_unknown_org(client):
     _seed_snapshot(lid)
     resp = client.post("/graphql", json={"query": '{ roster(leagueId: "%s", orgId: "999") { war } }' % lid})
     assert "isn't in the league" in resp.json()["errors"][0]["message"]
+
+
+def test_league_rosters_ranks_every_org_and_keeps_the_solve(client, monkeypatch):
+    from web import service
+    from roster import league as league_program
+
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    q = """query($l: ID!) { leagueRosters(leagueId: $l) { fetchedAt teams {
+        orgId orgName orgShort war hitterWar starterWar relieverWar holes notes
+        ranks { war hitter starter reliever }
+        positions { position war rank players { share war hand player { id } } } } } }"""
+    assert gql(client, q, l=lid)["leagueRosters"] is None   # no snapshot yet
+    _seed_snapshot(lid)
+    got = gql(client, q, l=lid)["leagueRosters"]
+    teams = got["teams"]
+    assert got["fetchedAt"] and {t["orgId"] for t in teams} >= {"46", "52"}
+    assert [t["ranks"]["war"] for t in teams] == list(range(1, len(teams) + 1))
+    for t in teams:
+        assert t["war"] == pytest.approx(t["hitterWar"] + t["starterWar"] + t["relieverWar"], abs=0.02)
+        assert sum(x["war"] for x in t["positions"]) == pytest.approx(t["hitterWar"], abs=0.1)
+    # org 52's lone hitter starts at one position, all of its games but the
+    # rest days nobody can cover
+    bats = next(t for t in teams if t["orgId"] == "52")
+    played = [x for x in bats["positions"] if x["players"]]
+    assert len(played) == 1 and [p["player"]["id"] for p in played[0]["players"]] == ["200"]
+    assert played[0]["players"][0]["share"] <= 1 and played[0]["players"][0]["hand"] is None
+    assert "No backup C" in bats["holes"]
+    assert all(t["orgShort"] for t in teams)
+    # one solve a snapshot: a restart reads rosters.json back
+    service._league_rosters.clear()
+    monkeypatch.setattr(league_program, "solve", lambda *a, **k: pytest.fail("re-solved"))
+    assert gql(client, q, l=lid)["leagueRosters"]["teams"] == teams

@@ -58,6 +58,14 @@ class Staff:
     lefty_cost: float       # WAR the lefty nudge cost (0 when it didn't decide)
     nudged: tuple = None    # (lefty added, the righty he displaced) when it decided
 
+    @property
+    def starter_war(self) -> float:
+        return sum(starter(p) for p in self.rotation)
+
+    @property
+    def reliever_war(self) -> float:
+        return self.war - self.starter_war
+
 
 class Pen:
     """The value of a reliever at each bullpen spot."""

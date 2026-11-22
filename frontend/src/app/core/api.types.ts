@@ -546,6 +546,35 @@ export interface RosterNextUp {
   bullpen: RosterPick[];
 }
 
+/** An org's league rank (1 = best) in each part of its 26. */
+export interface RosterRanks {
+  war: number;
+  hitter: number;
+  starter: number;
+  reliever: number;
+}
+
+/** One org's best 26, summed (the Roster WAR page). */
+export interface RosterTeam {
+  orgId: string;
+  orgName: string;
+  /** the nickname, for a phone */
+  orgShort: string;
+  war: number;
+  hitterWar: number;
+  starterWar: number;
+  relieverWar: number;
+  ranks: RosterRanks;
+  /** lineup or backup spots nobody can fill */
+  holes: string[];
+}
+
+export interface LeagueRosters {
+  fetchedAt: string | null;
+  /** best WAR first */
+  teams: RosterTeam[];
+}
+
 export interface Roster {
   orgId: string;
   orgName: string;

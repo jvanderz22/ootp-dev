@@ -451,6 +451,58 @@ type OrgProspectSummary {
   topProspects: [RankedPlayer!]!
 }
 
+"Every org's best 26 on current ratings, ranked (the Roster WAR page)."
+type LeagueRosters {
+  fetchedAt: String
+  "best WAR first"
+  teams: [RosterTeam!]!
+}
+
+"One org's best 26, in total and by part."
+type RosterTeam {
+  orgId: ID!
+  orgName: String!
+  "the nickname (Padres)"
+  orgShort: String!
+  war: Float!
+  hitterWar: Float!
+  starterWar: Float!
+  relieverWar: Float!
+  ranks: RosterRanks!
+  "a lineup or backup spot nobody can fill"
+  holes: [String!]!
+  "holes, and a lefty taken over a better righty"
+  notes: [String!]!
+  "C 1B 2B 3B SS LF CF RF DH; they add up to hitterWar"
+  positions: [RosterPositionWar!]!
+}
+
+"An org's league rank (1 = best) in each part."
+type RosterRanks {
+  war: Int!
+  hitter: Int!
+  starter: Int!
+  reliever: Int!
+}
+
+"An org's WAR at one lineup position, from who plays it."
+type RosterPositionWar {
+  position: String!
+  war: Float!
+  rank: Int!
+  "most games first"
+  players: [RosterPositionPlayer!]!
+}
+
+type RosterPositionPlayer {
+  player: RosterPlayer!
+  "his share of the position's games"
+  share: Float!
+  war: Float!
+  "vR | vL for a platoon starter"
+  hand: String
+}
+
 "A player on the Roster page."
 type RosterPlayer {
   id: ID!
@@ -571,6 +623,8 @@ type Roster {
   war: Float!
   hitterWar: Float!
   pitcherWar: Float!
+  starterWar: Float!
+  relieverWar: Float!
   lineups: [RosterLineup!]!
   bench: [RosterBench!]!
   rotation: [RosterArm!]!
@@ -637,6 +691,8 @@ type Query {
   tradeListPlayers(leagueId: ID!, listId: ID!): RankedPlayerPage!
   "One org's optimal 26 on current ratings; null before the league's first snapshot."
   roster(leagueId: ID!, orgId: ID!): Roster
+  "Every org's best 26, best first; null before the first snapshot. Solved once a snapshot (~10s)."
+  leagueRosters(leagueId: ID!): LeagueRosters
 }
 
 type Mutation {

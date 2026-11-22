@@ -42,6 +42,7 @@ def _reset_process_state():
     class_index._cache.clear()
     service._league_payload_cache.clear()
     service._roster_cache.clear()
+    service._league_rosters.clear()
 
 
 @pytest.fixture

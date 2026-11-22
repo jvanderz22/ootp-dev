@@ -157,3 +157,8 @@ async def resolve_trade_list_players(_, __, league_id, list_id):
 @query.field("roster")
 async def resolve_roster(_, __, league_id, org_id):
     return await _off_loop(service.league_roster, league_id, org_id)
+
+
+@query.field("leagueRosters")
+async def resolve_league_rosters(_, __, league_id):
+    return await _off_loop(service.league_rosters, league_id)

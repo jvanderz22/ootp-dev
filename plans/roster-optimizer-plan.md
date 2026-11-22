@@ -225,7 +225,7 @@ Tabs are organized by the question you're asking, and your org comes first.
 |---|---|---|
 | **Org** | One org's hub: picker in the tab header, your org by default. Sub-tabs **Roster · Players · Prospects** | League → By org, and the new Roster page |
 | **Players** | The whole league's ranked table. Sub-tabs **Current · Prospects**: current ratings, and the prospect board beside it | League → Whole league, both models |
-| **Prospects** | **Systems**: the farm system rankings, each org linking to its Org → Prospects | System |
+| **League** | The orgs ranked against each other: **Roster WAR · Positions · Farm Systems** (plans/league-rosters-plan.md). Farm Systems links each org to its Org → Prospects. Replaced the Prospects tab 2026-11-22 | System |
 | **Targets** | Trade lists, unchanged | Targets |
 | **Draft** | Classes, and each class page inside the shell (`/league/:id/draft/:name`) | Classes, and `/class/:name` |
 
@@ -242,7 +242,7 @@ Tabs are organized by the question you're asking, and your org comes first.
 ```
  yfmlb                                       Refreshed Nov 7 · ⟳
  ─────────────────────────────────────────────────────────────────
-  Org    Players    Prospects    Targets    Draft
+  Org    League    Players    Targets    Draft
  ━━━━
   [Arizona Diamondbacks ▾]  ★ my org        41.8 WAR
   Roster   Players   Prospects
@@ -256,8 +256,7 @@ Tabs are organized by the question you're asking, and your org comes first.
   the active one (`routerLinkActive`, `role="tablist"`). It's used for the
   top tabs and the sub-tabs, so every view has a URL and Back works. Plain
   links, not PrimeNG `p-tabs`, which is built for in-page panels.
-- **Phones:** the top row shows the short labels (Prospects is "Farm", so
-  all five fit at 390px) and scrolls sideways if it must, with no
+- **Phones:** the top row shows the short labels (all five fit at 390px) and scrolls sideways if it must, with no
   wrapping. Sub-tabs fill the width, and tabs are 44px tap targets.
 - **What stays a control:** filters, pickers and sorts (org picker, level,
   position) are still controls. Only views become tabs.
@@ -269,7 +268,7 @@ Tabs are organized by the question you're asking, and your org comes first.
 | `/league/:id` | Redirects to `org` when "my org" is set, else `players` |
 | `/league/:id/org/:orgId/roster` · `/players` · `/prospects` | Org sub-tabs (`/org` alone opens your org's Roster) |
 | `/league/:id/players` · `/players/prospects` | League table: Current · Prospects |
-| `/league/:id/prospects` | Systems |
+| `/league/:id/league` · `/league/roster-war` · `/league/systems` | League: Roster WAR · Farm Systems (`prospects` and `system` redirect to `systems`) |
 | `/league/:id/targets` | Trade lists |
 | `/league/:id/draft` · `/draft/:name` | Classes · one class |
 
@@ -341,6 +340,8 @@ The Output list above, laid out:
 1. **Default tab:** Org, once "my org" is set. Players until then.
 2. **Prospects:** the farm system rankings move under the Prospects tab.
    The prospect board stays a player ranking, beside Current under Players.
+   Changed the same day: Farm Systems moved to the League tab, beside Roster
+   WAR, and the Prospects tab went away.
 3. **Bullpen roles:** CL (spot 1), SU (2–4), MR (5–8).
 
 ## Checking that it's right
