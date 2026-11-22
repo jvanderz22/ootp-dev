@@ -831,33 +831,84 @@ _roster_lock = threading.Lock()
 _ROSTER_MAX = 64
 
 
-def league_roster(league_id: str, org_id: str):
-    """One org's optimal 26 on current ratings (roster/plan.py), or None when
-    the league has no snapshot yet."""
-    from roster import plan as roster_plan
-
+def _org_snapshot(league_id: str, org_id: str):
+    """(league, ctx, org id, org name) for one org's roster views, or None
+    before the league's first snapshot."""
     lg, ctx = _league_ctx(league_id)
     if not ctx.data_file.exists():
         return None
     org = str(org_id or "").strip()
     if not org.isdigit():
         raise InvalidInput(f"Org {org_id!r} isn't an org id.")
-    key = (league_id, org, (ctx.load_meta() or {}).get("fetched_at"))
+    names = _team_display_names(ctx)
+    if org not in names:
+        raise NotFound(f"Org {org_id!r} isn't in the league's snapshot.")
+    return lg, ctx, org, names[org]
+
+
+def _roster_plan(ctx, org: str, view: str, meta: dict):
+    from roster import plan as roster_plan
+
+    try:
+        return roster_plan.solve(ctx.data_file, int(org), view=view, league_date=meta.get("league_date"))
+    except roster_plan.NoStatus as exc:
+        raise InvalidInput(str(exc)) from exc
+
+
+def _roster_cached(key, build):
     with _roster_lock:
         if key in _roster_cache:
             _roster_cache.move_to_end(key)
             return _roster_cache[key]
-    names = _team_display_names(ctx)
-    if org not in names:
-        raise NotFound(f"Org {org_id!r} isn't in the league's snapshot.")
-    url = lambda pid: statsplus_player_url(lg.get("league_url") or "", pid)
-    out = {"org_id": org, "org_name": names[org],
-           **roster_plan.payload(roster_plan.solve(ctx.data_file, int(org)), url)}
+    out = build()
     with _roster_lock:
         _roster_cache[key] = out
         while len(_roster_cache) > _ROSTER_MAX:
             _roster_cache.popitem(last=False)
     return out
+
+
+def league_roster(league_id: str, org_id: str, view: str = "best"):
+    """One org's 26 on current ratings (roster/plan.py): "best", the best 26
+    from the whole org, or "active", the active roster as it stands. None
+    when the league has no snapshot yet."""
+    from roster import plan as roster_plan
+
+    view = (view or "best").lower()
+    if view not in roster_plan.VIEWS:
+        raise InvalidInput(f"View {view!r} isn't one of {', '.join(roster_plan.VIEWS)}.")
+    found = _org_snapshot(league_id, org_id)
+    if found is None:
+        return None
+    lg, ctx, org, name = found
+    meta = ctx.load_meta() or {}
+    url = lambda pid: statsplus_player_url(lg.get("league_url") or "", pid)
+    return _roster_cached(
+        (league_id, org, view, meta.get("fetched_at")),
+        lambda: {"org_id": org, "org_name": name,
+                 **roster_plan.payload(_roster_plan(ctx, org, view, meta), url)},
+    )
+
+
+def roster_moves(league_id: str, org_id: str):
+    """The moves that add the most WAR to one org's active roster
+    (roster/moves.py), with its best 26 for scale; None before a snapshot."""
+    from roster import moves as roster_moves_program
+
+    found = _org_snapshot(league_id, org_id)
+    if found is None:
+        return None
+    lg, ctx, org, name = found
+    meta = ctx.load_meta() or {}
+    url = lambda pid: statsplus_player_url(lg.get("league_url") or "", pid)
+
+    def build():
+        plan = _roster_plan(ctx, org, "active", meta)
+        out = roster_moves_program.payload(plan, roster_moves_program.moves(plan), url)
+        best = league_roster(league_id, org, "best")
+        return {"org_id": org, "org_name": name, "best_war": best["war"], **out}
+
+    return _roster_cached(("moves", league_id, org, meta.get("fetched_at")), build)
 
 
 # Every org's best 26 (roster/league.py): ~10s a league, so solved once per

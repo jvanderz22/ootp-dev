@@ -75,10 +75,20 @@ UNSOURCED_FIELDS = {"DEM", "Sign", "AD"}
 #                                 (see `_is_amateur`)
 #   rule_5_eligible ("1" / "")  - exposed in the upcoming Rule 5 draft (see
 #                                 `_is_rule5_eligible`)
+#   is_active ("1" / "0")       - on the big-league club's active roster (in
+#                                 the offseason that's the whole MLB roster)
+#   on_40_man ("1" / "")        - `is_on_secondary`
+#   pitcher_role                - OOTP's staff role: SP / RP / CL ("" if none)
+#   injury_days                 - days until he's back ("0" healthy)
+#   on_il ("1" / "")            - on the 10- or 60-day injured list
+# The roster optimizer's Active view and moves read the last five (`roster/`).
 SNAPSHOT_META_FIELDS = [
     "snap_team_id", "snap_org_id", "snap_league_id", "mlb_service_years",
     "is_amateur", "rule_5_eligible",
+    "is_active", "on_40_man", "pitcher_role", "injury_days", "on_il",
 ]
+# `/api/players/` Role codes for a pitcher's staff role
+PITCHER_ROLES = {"11": "SP", "12": "RP", "13": "CL"}
 SNAPSHOT_FIELDNAMES = OUTPUT_FIELDNAMES + SPLIT_HEADERS + SNAPSHOT_META_FIELDS
 
 
@@ -455,7 +465,24 @@ def _map_row(rat: dict, ply: dict, teams: dict, domestic_nations=frozenset()) ->
     row["rule_5_eligible"] = (
         "1" if not row["is_amateur"] and _is_rule5_eligible(ply, org_id) else ""
     )
+    row.update(_roster_status(ply))
     return row
+
+
+def _roster_status(ply: dict) -> dict:
+    """The roster optimizer's status columns from a `/api/players/` row (all
+    blank without one, so an old-style row reads as "unknown")."""
+    if not ply:
+        return {"is_active": "", "on_40_man": "", "pitcher_role": "", "injury_days": "", "on_il": ""}
+    flag = lambda key: (ply.get(key) or "").strip() == "1"
+    injured = flag("injury_is_injured")
+    return {
+        "is_active": (ply.get("is_active") or "").strip(),
+        "on_40_man": "1" if flag("is_on_secondary") else "",
+        "pitcher_role": PITCHER_ROLES.get((ply.get("Role") or "").strip(), ""),
+        "injury_days": str(max(0, _int(ply.get("injury_left"), 0))) if injured else "0",
+        "on_il": "1" if flag("is_on_dl") or flag("is_on_dl60") else "",
+    }
 
 
 def _is_top_level_team(team_id: str, teams: dict) -> bool:

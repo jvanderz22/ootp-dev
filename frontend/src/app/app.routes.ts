@@ -49,7 +49,17 @@ export const routes: Routes = [
               { path: '', pathMatch: 'full', redirectTo: 'roster' },
               {
                 path: 'roster',
+                data: { view: 'best' },
                 loadComponent: () => import('./pages/roster/roster').then((m) => m.RosterPage),
+              },
+              {
+                path: 'active',
+                data: { view: 'active' },
+                loadComponent: () => import('./pages/roster/roster').then((m) => m.RosterPage),
+              },
+              {
+                path: 'moves',
+                loadComponent: () => import('./pages/roster/moves').then((m) => m.MovesPage),
               },
               {
                 path: 'players',

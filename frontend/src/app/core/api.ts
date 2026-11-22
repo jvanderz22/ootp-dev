@@ -33,6 +33,7 @@ import {
   RENAME_TRADE_LIST,
   REORDER_PLAYERS,
   ROSTER,
+  ROSTER_MOVES,
   LEAGUE_ROSTERS,
   REPROCESS_DRAFT_CLASS,
   SAVE_CUSTOM_ORDER,
@@ -63,6 +64,7 @@ import {
   PlayerSplits,
   RankingSource,
   Roster,
+  RosterMoves,
   LeagueRosters,
   ScoreBreakdown,
   TradeList,
@@ -470,17 +472,34 @@ export class ApiService {
     }
   }
 
-  /** One org's optimal 26 on current ratings; null before the first snapshot. */
-  async roster(leagueId: string, orgId: string): Promise<Roster | null> {
+  /** One org's 26 on current ratings: `best` (the whole org, healthy) or
+   *  `active` (the active roster); null before the first snapshot. */
+  async roster(leagueId: string, orgId: string, view: 'best' | 'active' = 'best'): Promise<Roster | null> {
     try {
       const res = await firstValueFrom(
         this.apollo.query<{ roster: Roster | null }>({
           query: ROSTER,
-          variables: { leagueId, orgId },
+          variables: { leagueId, orgId, view },
           fetchPolicy: 'network-only',
         }),
       );
       return res.data!.roster;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
+  /** The moves that add the most WAR to an org's active roster. */
+  async rosterMoves(leagueId: string, orgId: string): Promise<RosterMoves | null> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.query<{ rosterMoves: RosterMoves | null }>({
+          query: ROSTER_MOVES,
+          variables: { leagueId, orgId },
+          fetchPolicy: 'network-only',
+        }),
+      );
+      return res.data!.rosterMoves;
     } catch (e) {
       unwrap(e);
     }

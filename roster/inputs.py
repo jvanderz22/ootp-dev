@@ -39,6 +39,33 @@ PITCHER_POSITIONS = ("SP", "RP", "CL", "P")
 
 
 @dataclass
+class Status:
+    """Where he is on the depth chart today, from the snapshot's roster
+    columns (league_snapshot.SNAPSHOT_META_FIELDS)."""
+    active: bool = False        # on the big-league club's active roster
+    on_40: bool = False
+    role: str = ""              # OOTP's staff role: SP / RP / CL
+    injury_days: int = 0        # days until he's back
+    on_il: bool = False
+
+
+def status(row) -> Status:
+    on_club = bool(row.get("snap_team_id")) and row.get("snap_team_id") == row.get("snap_org_id")
+    try:
+        days = int(row.get("injury_days") or 0)
+    except ValueError:
+        days = 0
+    return Status(on_club and row.get("is_active") == "1", row.get("on_40_man") == "1",
+                  row.get("pitcher_role") or "", days, row.get("on_il") == "1")
+
+
+def has_status(rows) -> bool:
+    """Whether the snapshot carries the roster columns (pulled since they
+    were added)."""
+    return any(r.get("is_active") for r in rows)
+
+
+@dataclass
 class Hitter:
     id: str
     name: str
@@ -53,6 +80,7 @@ class Hitter:
     allowance: float
     covers: frozenset           # positions he can back up
     on_base: dict = field(default_factory=dict)   # {hand: Eye + Contact}, the leadoff read
+    status: Status = field(default_factory=Status)
 
     def war(self, position, hand) -> float:
         """A full season at `position` against `hand`."""
@@ -70,6 +98,7 @@ class Pitcher:
     starter_war: float          # 0 when he can't start
     era: dict                   # relief ERA {"LHB" | "RHB": ...}
     floor: float = 1.0          # his Control floor (ranking/value.py control_floor)
+    status: Status = field(default_factory=Status)
 
 
 def org_rows(snapshot, org) -> list:
@@ -114,11 +143,12 @@ def resolve_org(snapshot_dir: Path, org: str) -> tuple:
 def read(rows) -> tuple:
     """([Hitter], [Pitcher]) for snapshot `rows`: each player on the side he's
     valued on."""
-    players = []
+    players, by_id = [], {}
     for r in rows:
         r = dict(r)
         r["G/F"] = coerce_gf(r.get("G/F"))
         players.append(GamePlayer(r))
+        by_id[str(r.get("ID"))] = r
     stage = Value(FULL_TIME)
     with runtime_components_scope():
         states = [PlayerState(p) for p in players]
@@ -138,6 +168,8 @@ def read(rows) -> tuple:
                     pitchers.append(p)
             elif h := _hitter(stage, s):
                 hitters.append(h)
+    for x in (*hitters, *pitchers):
+        x.status = status(by_id.get(x.id, {}))
     return hitters, pitchers
 
 

@@ -44,6 +44,7 @@ PLAYERS_HEADER = [
     "mlb_service_years", "pro_service_years", "pro_service_days", "last_team_id",
     "draft_eligible", "is_on_secondary", "years_protected_from_rule_5",
     "nation_id", "free_agent",
+    "is_active", "is_on_dl", "is_on_dl60", "injury_is_injured", "injury_left",
 ]
 
 # `League ID` is negative for a player in the international complex (see
@@ -113,10 +114,13 @@ def make_snapshot_csvs():
             "Team ID": "46", "Parent Team ID": "46", "Organization ID": "46",
             "is_on_secondary": "1", "years_protected_from_rule_5": "4",
             "pro_service_years": "6",
+            # active, a starter by OOTP's role, a 4-day knock
+            "is_active": "1", "Role": "11", "injury_is_injured": "1", "injury_left": "4",
         }),
         _players_row(ID="200", Level="4", **{
             "Team ID": "168", "Parent Team ID": "52", "Organization ID": "52",
             "years_protected_from_rule_5": "4", "pro_service_years": "3",
+            "is_active": "1",
         }),
         # note: no players row for a would-be id "300" -> join must tolerate it
     ]
@@ -613,3 +617,11 @@ def test_player_splits_unavailable(data_dir):
     assert service.player_splits({"league_id": "yfmlb"}, "200") is None
     assert service.player_splits({"league_id": "yfmlb"}, "999") is None
     assert service.player_splits({"class_name": "anything"}, "200") is None
+
+
+def test_the_snapshot_keeps_each_players_roster_status(snapshot_csvs):
+    rows = {r["ID"]: r for r in join_rows(*snapshot_csvs)}
+    ace, bat = rows["100"], rows["200"]
+    assert (ace["is_active"], ace["on_40_man"], ace["pitcher_role"], ace["injury_days"], ace["on_il"]) == \
+        ("1", "1", "SP", "4", "")
+    assert (bat["is_active"], bat["on_40_man"], bat["pitcher_role"], bat["injury_days"]) == ("1", "", "", "0")

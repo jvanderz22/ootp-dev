@@ -469,6 +469,41 @@ export interface RosterPlayer {
   throws: string | null;
   position: string | null;
   statsPlusUrl: string | null;
+  /** days until he's back from injury (0 healthy) */
+  injuryDays: number;
+  onFortyMan: boolean;
+  /** OOTP's staff role: SP | RP | CL */
+  role: string | null;
+}
+
+export interface RosterInjury {
+  player: RosterPlayer;
+  days: number;
+  /** on the injured list */
+  il: boolean;
+}
+
+/** One suggested move: who comes up, who he displaces, what it adds. */
+export interface RosterMove {
+  side: 'hitters' | 'pitchers';
+  player: RosterPlayer;
+  /** goes down (in season) or out of the best 26 (offseason); null for an open spot */
+  out: RosterPlayer | null;
+  war: number;
+  /** the active roster's WAR after this move and the ones before it */
+  total: number;
+  needsFortyMan: boolean;
+}
+
+export interface RosterMoves {
+  orgId: string;
+  orgName: string;
+  /** the active roster as it stands */
+  war: number;
+  /** the org's best 26, everyone healthy */
+  bestWar: number;
+  offseason: boolean;
+  moves: RosterMove[];
 }
 
 export interface RosterBat {
@@ -584,6 +619,12 @@ export interface Roster {
   notes: string[];
   hitters: number;
   pitchers: number;
+  view: 'best' | 'active';
+  /** active: the players on the MLB roster (over 26 in the offseason) */
+  carried: number | null;
+  offseason: boolean;
+  /** active: the club's injured, longest out first */
+  injured: RosterInjury[];
   lineups: RosterLineup[];
   bench: RosterBench[];
   rotation: RosterArm[];

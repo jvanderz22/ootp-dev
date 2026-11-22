@@ -368,7 +368,7 @@ The Output list above, laid out:
 | 4 | League check (32 orgs vs win%) and tuning: rest days, λ, `t_k`, NO_LEFTY_PENALTY |
 | 5a | League tabs (UI section above): `app-tabs`, the Org / Players / Prospects / Targets / Draft routes, redirects from the old links, toggles removed. Built 2026-11-22 |
 | 5b | "My org" setting, GraphQL `roster(leagueId, orgId)`, the Roster page under Org. Built 2026-11-22 (migration 10 adds `leagues.my_org_id`) |
-| 6 | v2: injuries, 40-man, moves list (needs step 0) |
+| 6 | v2: injuries, 40-man, moves list. Active view and Moves built 2026-11-22 (plans/roster-moves-plan.md); contracts and options open |
 | 7 | Later: the week ahead (below) |
 
 ## Later: moves for the week ahead

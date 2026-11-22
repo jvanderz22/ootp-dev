@@ -976,3 +976,27 @@ def test_league_rosters_ranks_every_org_and_keeps_the_solve(client, monkeypatch)
     service._league_rosters.clear()
     monkeypatch.setattr(league_program, "solve", lambda *a, **k: pytest.fail("re-solved"))
     assert gql(client, q, l=lid)["leagueRosters"]["teams"] == teams
+
+
+def test_the_active_roster_and_its_moves(client):
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    _seed_snapshot(lid)
+    q = """query($l: ID!, $o: ID!) { roster(leagueId: $l, orgId: $o, view: "active") {
+        view carried offseason war injured { days il player { id } }
+        rotation { player { id role injuryDays onFortyMan } } lineups { spots { player { id } } } } }"""
+    # org 46: the active starter, with a 4-day knock (still available)
+    staff = gql(client, q, l=lid, o="46")["roster"]
+    assert staff["view"] == "active" and staff["carried"] == 1 and not staff["offseason"]
+    assert staff["rotation"][0]["player"] == {"id": "100", "role": "SP", "injuryDays": 4, "onFortyMan": True}
+    assert [i["player"]["id"] for i in staff["injured"]] == ["100"]
+    # org 52: its one hitter is in the minors, so the active roster is empty;
+    # he's below replacement, so calling him up isn't a move
+    bats = gql(client, q, l=lid, o="52")["roster"]
+    assert bats["carried"] == 0 and all(not l["spots"] for l in bats["lineups"])
+    mq = """query($l: ID!, $o: ID!) { rosterMoves(leagueId: $l, orgId: $o) {
+        war bestWar offseason moves { side war total needsFortyMan player { id } out { id } } } }"""
+    got = gql(client, mq, l=lid, o="52")["rosterMoves"]
+    assert got["war"] == 0 and got["moves"] == [] and not got["offseason"]
+    assert got["bestWar"] < 0
+    resp = client.post("/graphql", json={"query": '{ roster(leagueId: "%s", orgId: "46", view: "x") { war } }' % lid})
+    assert "isn't one of" in resp.json()["errors"][0]["message"]

@@ -150,10 +150,6 @@ export class RosterWarPage implements OnDestroy {
     return PARTS.map((p) => ({ part: p.part, width: (above(p.value(t)) / this.scale()) * 100 }));
   }
 
-  protected barTitle(t: RosterTeam): string {
-    return `Hit ${t.hitterWar.toFixed(1)} · SP ${t.starterWar.toFixed(1)} · RP ${t.relieverWar.toFixed(1)}`;
-  }
-
   protected orgLink(t: RosterTeam): unknown[] {
     return ['/league', this.leagueId(), 'org', t.orgId, 'roster'];
   }

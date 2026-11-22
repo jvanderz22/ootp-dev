@@ -2,15 +2,18 @@
 
     python -m roster --league yfmlb --org 31 [--data-dir fly_data]
     python -m roster --league yfmlb --all       every org: WAR and by position
+    python -m roster --league yfmlb --org 31 --view active   the active roster, and its moves
 
 `--org` takes an org id or part of its name. The pool is the whole org,
 minors included: the ideal 26 if everyone is healthy.
 """
 import argparse
+import json
 from pathlib import Path
 
 from context import default_base_dir
 from roster import league as league_program
+from roster import moves as moves_program
 from roster import pitchers as pitcher_program
 from roster import plan as roster_plan
 from roster.inputs import POSITIONS, league_orgs, resolve_org
@@ -60,6 +63,15 @@ def report(name, data) -> str:
     return "\n".join(lines)
 
 
+def moves_report(data) -> str:
+    lines = ["", f"Moves (active {data['war']:.1f} WAR{', offseason: onto the MLB roster' if data['offseason'] else ''})"]
+    for m in data["moves"]:
+        out = m["out"]["name"] if m["out"] else "open spot"
+        lines.append(f"  {m['side']:<8} in {m['player']['name']:<22} {m['player']['level']:<4} for {out:<22} "
+                     f"{m['war']:+5.2f}  -> {m['total']:.1f}" + ("  (40-man spot)" if m["needs_forty_man"] else ""))
+    return "\n".join(lines)
+
+
 def league_report(teams) -> str:
     name = lambda t: t["org_name"][:22]
     lines = [f"{'#':>2}  {'Org':<22} {'WAR':>5} {'Hit':>5} {'SP':>5} {'RP':>5}"]
@@ -80,6 +92,7 @@ def main(argv=None):
     who.add_argument("--all", action="store_true", help="every org in the league")
     p.add_argument("--data-dir", help="a DATA_DIR copy, e.g. fly_data (default: the app's)")
     p.add_argument("--min-lefties", type=int, default=pitcher_program.MIN_LEFTIES)
+    p.add_argument("--view", choices=roster_plan.VIEWS, default="best")
     args = p.parse_args(argv)
     base = Path(args.data_dir) if args.data_dir else default_base_dir()
     snapshot = base / "league_snapshots" / args.league
@@ -87,8 +100,14 @@ def main(argv=None):
         print(league_report(league_program.solve(snapshot / "players.csv", league_orgs(snapshot))))
         return
     org, name = resolve_org(snapshot, args.org)
-    plan = roster_plan.solve(snapshot / "players.csv", org, args.min_lefties)
+    try:   # the in-game date, for injuries in the offseason
+        league_date = json.loads((snapshot / "meta.json").read_text()).get("league_date")
+    except (OSError, ValueError):
+        league_date = None
+    plan = roster_plan.solve(snapshot / "players.csv", org, args.min_lefties, args.view, league_date)
     print(report(name, roster_plan.payload(plan)))
+    if args.view == "active":
+        print(moves_report(moves_program.payload(plan, moves_program.moves(plan))))
 
 
 if __name__ == "__main__":

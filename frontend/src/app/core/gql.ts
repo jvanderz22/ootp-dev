@@ -790,15 +790,22 @@ const ROSTER_PLAYER_FIELDS = gql`
     throws
     position
     statsPlusUrl
+    injuryDays
+    onFortyMan
+    role
   }
 `;
 
 export const ROSTER = gql`
   ${ROSTER_PLAYER_FIELDS}
-  query Roster($leagueId: ID!, $orgId: ID!) {
-    roster(leagueId: $leagueId, orgId: $orgId) {
+  query Roster($leagueId: ID!, $orgId: ID!, $view: String) {
+    roster(leagueId: $leagueId, orgId: $orgId, view: $view) {
       orgId
       orgName
+      view
+      carried
+      offseason
+      injured { days il player { ...RosterPlayerFields } }
       war
       hitterWar
       pitcherWar
@@ -876,6 +883,27 @@ export const LEAGUE_ROSTERS = gql`
         relieverWar
         holes
         ranks { war hitter starter reliever }
+      }
+    }
+  }
+`;
+
+export const ROSTER_MOVES = gql`
+  ${ROSTER_PLAYER_FIELDS}
+  query RosterMoves($leagueId: ID!, $orgId: ID!) {
+    rosterMoves(leagueId: $leagueId, orgId: $orgId) {
+      orgId
+      orgName
+      war
+      bestWar
+      offseason
+      moves {
+        side
+        war
+        total
+        needsFortyMan
+        player { ...RosterPlayerFields }
+        out { ...RosterPlayerFields }
       }
     }
   }

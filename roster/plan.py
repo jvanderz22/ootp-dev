@@ -1,12 +1,41 @@
 """One org's optimal 26, solved and laid out for the CLI report and the web's
 Roster page (plans/roster-optimizer-plan.md, "The Roster page")."""
 from dataclasses import dataclass
+from datetime import date
 
 from roster import hitters as hitter_program
 from roster import pitchers as pitcher_program
-from roster.inputs import HANDS, POSITIONS, org_rows, read
+from roster.inputs import HANDS, POSITIONS, has_status, org_rows, read
 
 GAMES = 162
+ROSTER = 26
+# out longer than this, he isn't available: off the Active roster and off the
+# moves (a day-to-day knock doesn't count)
+OUT_DAYS = 15
+# in the offseason, back by opening day (about April 1) is available
+OPENING_DAY = (4, 1)
+VIEWS = ("best", "active")
+
+
+class NoStatus(ValueError):
+    """The snapshot predates the roster columns: refresh it."""
+
+
+def available(x, out_days=OUT_DAYS) -> bool:
+    return x.status.injury_days <= out_days
+
+
+def to_opening_day(league_date) -> int:
+    """Days from `league_date` ("2042-11-07") to the next opening day; 0
+    without a date."""
+    try:
+        today = date.fromisoformat(str(league_date)[:10])
+    except ValueError:
+        return 0
+    opening = date(today.year, *OPENING_DAY)
+    if opening < today:
+        opening = date(today.year + 1, *OPENING_DAY)
+    return (opening - today).days
 INFIELD, OUTFIELD = ("1B", "2B", "3B", "SS"), ("LF", "CF", "RF")
 
 
@@ -17,17 +46,59 @@ class Plan:
     lineups: hitter_program.Lineups
     staff: pitcher_program.Staff
     pen: pitcher_program.Pen
+    view: str = "best"
+    # Active: the roster the lineups and staff came from, the hitters it
+    # carries on the 26, and the 26 it has (in the offseason the MLB roster
+    # runs to 40, and the view is the best 26 of it)
+    bats: list = None
+    arms: list = None
+    size: int = hitter_program.HITTERS
+    carried: int = ROSTER
+    min_lefties: int = pitcher_program.MIN_LEFTIES
+    hurt: list = ()             # Active: the club's injured, longest out first
 
     @property
     def war(self) -> float:
         return self.lineups.war + self.staff.war
 
+    @property
+    def offseason(self) -> bool:
+        return self.carried > ROSTER
 
-def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES) -> Plan:
-    hitters, pitchers = read(org_rows(players_csv, org))
+
+def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES, view="best", league_date=None) -> Plan:
+    """`view` "best": the org's best 26, everyone healthy. "active": the
+    active roster, those out over OUT_DAYS (in the offseason: past opening
+    day) left off, deployed as the solve would; the org's other available
+    players are the call-ups."""
+    rows = org_rows(players_csv, org)
+    hitters, pitchers = read(rows)
     pen = pitcher_program.Pen()
+    if view == "active":
+        if not has_status(rows):
+            raise NoStatus("Refresh from StatsPlus to pull active rosters.")
+        return active(hitters, pitchers, pen, min_lefties, league_date)
     return Plan(hitters, pitchers, hitter_program.solve(hitters),
-                pitcher_program.solve(pitchers, pen, min_lefties=min_lefties), pen)
+                pitcher_program.solve(pitchers, pen, min_lefties=min_lefties), pen,
+                min_lefties=min_lefties)
+
+
+def active(hitters, pitchers, pen, min_lefties=pitcher_program.MIN_LEFTIES, league_date=None) -> Plan:
+    carried = sum(x.status.active for x in (*hitters, *pitchers))
+    out_days = max(OUT_DAYS, to_opening_day(league_date)) if carried > ROSTER else OUT_DAYS
+    ok = lambda x: available(x, out_days)
+    bats = [x for x in hitters if x.status.active and ok(x)]
+    arms = [p for p in pitchers if p.status.active and ok(p)]
+    size = len(bats) if carried <= ROSTER else hitter_program.HITTERS
+    return Plan([x for x in hitters if ok(x)], [p for p in pitchers if ok(p)],
+                hitter_program.solve(bats, size), pitcher_program.solve(arms, pen, min_lefties=min_lefties),
+                pen, "active", bats, arms, size, carried, min_lefties, injured(hitters, pitchers))
+
+
+def injured(hitters, pitchers) -> list:
+    """The big-league club's injured, longest out first."""
+    hurt = [x for x in (*hitters, *pitchers) if x.status.injury_days and (x.status.active or x.status.on_il)]
+    return sorted(hurt, key=lambda x: -x.status.injury_days)
 
 
 FIELD_ORDER = ("C", "1B", "2B", "3B", "SS", "LF", "CF", "RF")
@@ -160,7 +231,8 @@ def notes(plan) -> list:
 def _player(x, url=None) -> dict:
     return {"id": x.id, "name": x.name, "level": x.level, "age": x.age,
             "bats": getattr(x, "bats", None), "throws": getattr(x, "throws", None),
-            "position": getattr(x, "position", None), "stats_plus_url": url(x.id) if url else None}
+            "position": getattr(x, "position", None), "stats_plus_url": url(x.id) if url else None,
+            "injury_days": x.status.injury_days, "on_forty_man": x.status.on_40, "role": x.status.role or None}
 
 
 def _next(pick, url) -> dict:
@@ -208,4 +280,9 @@ def payload(plan, url=None) -> dict:
         "notes": notes(plan),
         "hitters": len(plan.hitters),
         "pitchers": len(plan.pitchers),
+        "view": plan.view,
+        "carried": plan.carried if plan.view == "active" else None,
+        "offseason": plan.offseason,
+        "injured": [{"player": _player(x, url), "days": x.status.injury_days, "il": x.status.on_il}
+                    for x in plan.hurt],
     }

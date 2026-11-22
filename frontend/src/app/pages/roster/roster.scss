@@ -146,6 +146,30 @@ h4 {
   line-height: 16px;
 }
 .sub { display: block; color: var(--text-dim); font-size: 11px; line-height: 1.3; }
+/* days out injured */
+.inj {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid var(--tone-weak);
+  border-radius: 4px;
+  color: var(--tone-weak);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.carried { font-size: 13px; }
+.hurt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.hurt-lbl { font-weight: 600; color: var(--tone-weak); }
+.hurt-item { display: inline-flex; align-items: center; gap: 6px; }
+.hurt-item .inj { display: none; }
 
 /* a bench role, with whether his utility reaches SS / CF; tap (or hover on
    desktop) for the positions he covers */

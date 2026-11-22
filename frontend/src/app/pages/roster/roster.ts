@@ -38,8 +38,11 @@ function lookup(name: string): RankedQuery {
 }
 
 /**
- * Org → Roster: the org's best 26 on current ratings, its whole org (minors
+ * Org → Best 26: the org's best 26 on current ratings, its whole org (minors
  * included) as the pool (plans/roster-optimizer-plan.md, "The Roster page").
+ * Org → Active: the active roster as it stands, deployed the same way, with
+ * the club's injured; the call-ups are the org's other available players
+ * (plans/roster-moves-plan.md).
  * The two lineups, a bench covering the rest days, the rotation, the bullpen
  * by leverage, and the next man up at each spot. A minor leaguer carries his
  * level as a badge, so a call-up stands out; a row opens the player's card.
@@ -63,6 +66,8 @@ export class RosterPage {
 
   protected readonly leagueId = routeParam(this.route, 'id');
   protected readonly orgId = routeParam(this.route, 'orgId');
+  /** Best 26 (the whole org, healthy) or Active (the active roster), by route */
+  protected readonly view: 'best' | 'active' = this.route.snapshot.data['view'] ?? 'best';
 
   protected readonly roster = signal<Roster | null>(null);
   protected readonly loading = signal(false);
@@ -98,7 +103,7 @@ export class RosterPage {
     this.error.set(null);
     if (this.roster()?.orgId !== org) this.roster.set(null);
     try {
-      const r = await this.api.roster(league, org);
+      const r = await this.api.roster(league, org, this.view);
       if (org === this.orgId()) this.roster.set(r);
     } catch (e) {
       this.error.set((e as Error).message);

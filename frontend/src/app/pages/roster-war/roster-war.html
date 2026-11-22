@@ -8,7 +8,7 @@
 
 @if (data(); as d) {
   <div class="head">
-    <span class="muted">Best 26 from each org, current ratings</span>
+    <span class="muted">Best 26</span>
     @if (!narrow()) {
       <span class="legend" aria-hidden="true">
         <span><i class="sw hit"></i>Hit</span>
@@ -26,7 +26,7 @@
         @for (c of columns; track c.key) {
           <th class="num" [attr.aria-sort]="ariaSort(c.key)">
             <button type="button" class="sort" [class.on]="sort().key === c.key"
-              [title]="'Sort by ' + c.title" (click)="setSort(c.key)">
+              [title]="c.title" (click)="setSort(c.key)">
               {{ c.label }}
               @if (sort().key === c.key) {
                 <i class="pi" [class.pi-arrow-down]="!sort().asc" [class.pi-arrow-up]="sort().asc"></i>
@@ -66,7 +66,7 @@
           }
           @if (!narrow()) {
             <td class="bar-col">
-              <span class="bar" [title]="barTitle(t)">
+              <span class="bar">
                 @for (s of segments(t); track s.part) {
                   <span [class]="'seg ' + s.part" [style.width.%]="s.width"></span>
                 }

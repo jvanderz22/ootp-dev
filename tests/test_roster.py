@@ -298,3 +298,65 @@ def test_league_ranks_each_split_and_position():
     assert [t["ranks"]["hitter"] for t in teams] == [1, 2, 3]
     assert [t["ranks"]["starter"] for t in teams] == [3, 2, 1]
     assert [t["positions"][0]["rank"] for t in teams] == [1, 2, 3]
+
+
+
+# -- the active roster and moves -------------------------------------------------
+
+def _on(x, active=True, injury_days=0, on_40=True):
+    from roster.inputs import Status
+
+    x.status = Status(active=active, on_40=on_40, injury_days=injury_days)
+    return x
+
+
+def test_days_to_opening_day():
+    from roster.plan import to_opening_day
+
+    assert to_opening_day("2042-11-07") == 145
+    assert to_opening_day("2043-04-01") == 0
+    assert to_opening_day("") == 0
+
+
+def test_the_active_view_leaves_off_the_injured_until_the_offseason(pen):
+    from roster.plan import active
+
+    hurt = _on(hitter("hurt SS", ["SS"], 4.0), injury_days=100)
+    bats = [_on(x) for x in team()] + [hurt]
+    # in season: 12 + 14 = 26 carried, so 100 days out is out
+    arms = [_on(p) for p in staff()[:13]]
+    got = active(bats, arms, pen, league_date="2042-11-07")
+    assert not got.offseason and "hurt SS" not in {x.name for x in got.lineups.roster}
+    assert [x.name for x in got.hurt] == ["hurt SS"]
+    # the offseason (over 26 carried): back by opening day, so he plays
+    arms = [_on(p) for p in staff()]
+    got = active(bats, arms, pen, league_date="2042-11-07")
+    assert got.offseason and "hurt SS" in {x.name for x in got.lineups.roster}
+
+
+def test_a_better_call_up_is_a_move_that_sends_a_regular_down(pen):
+    from roster.moves import moves
+    from roster.plan import active
+
+    bats = [_on(x) for x in team()]
+    arms = [_on(p) for p in staff()[:14]]   # 12 + 14 = 26: in season
+    star = _on(hitter("star SS", ["SS"], 4.0), active=False, on_40=False)
+    hurt = _on(hitter("hurt CF", ["CF"], 6.0), active=False, injury_days=60)
+    plan = active(bats + [star, hurt], arms, pen)
+    got = [m for m in moves(plan) if m.side == "hitters"]
+    # he takes SS; the regular he bumps moves to DH if that's worth more, and
+    # a regular goes down either way
+    assert [m.player.name for m in got] == ["star SS"] and got[0].out.name.endswith("regular")
+    assert got[0].war > 1.0
+
+
+def test_an_open_spot_takes_a_call_up_with_nobody_sent_down(pen):
+    from roster.moves import moves
+    from roster.plan import active
+
+    # no backup catcher, and 11 + 14 = 25 carried: a spot open
+    bats = [_on(x) for x in team(C2=None)]
+    arms = [_on(p) for p in staff()[:14]]
+    backup = _on(hitter("backup C", ["C"], 1.0), active=False, on_40=False)
+    got = moves(active(bats + [backup], arms, pen))
+    assert [(m.player.name, m.out) for m in got if m.side == "hitters"] == [("backup C", None)]

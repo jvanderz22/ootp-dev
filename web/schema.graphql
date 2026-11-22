@@ -514,6 +514,45 @@ type RosterPlayer {
   "a hitter's best position"
   position: String
   statsPlusUrl: String
+  "days until he's back from injury (0 healthy)"
+  injuryDays: Int!
+  onFortyMan: Boolean!
+  "OOTP's staff role: SP | RP | CL"
+  role: String
+}
+
+"A big-league player who's hurt."
+type RosterInjury {
+  player: RosterPlayer!
+  days: Int!
+  "on the injured list"
+  il: Boolean!
+}
+
+"One suggested move: who comes up, who he displaces, and what it adds."
+type RosterMove {
+  "hitters | pitchers"
+  side: String!
+  player: RosterPlayer!
+  "goes down (in season) or out of the best 26 (offseason); null for an open spot"
+  out: RosterPlayer
+  war: Float!
+  "the active roster's WAR after this move and the ones before it"
+  total: Float!
+  "he isn't on the 40-man"
+  needsFortyMan: Boolean!
+}
+
+"The moves that add the most WAR to an org's active roster, one at a time."
+type RosterMoves {
+  orgId: ID!
+  orgName: String!
+  "the active roster as it stands"
+  war: Float!
+  "the org's best 26, everyone healthy"
+  bestWar: Float!
+  offseason: Boolean!
+  moves: [RosterMove!]!
 }
 
 "One lineup spot against a pitcher hand."
@@ -634,6 +673,14 @@ type Roster {
   notes: [String!]!
   hitters: Int!
   pitchers: Int!
+  "best | active"
+  view: String!
+  "active: the players on the MLB roster (over 26 in the offseason)"
+  carried: Int
+  "active: the MLB roster runs past 26, so the view is its best 26"
+  offseason: Boolean!
+  "active: the club's injured, longest out first"
+  injured: [RosterInjury!]!
 }
 
 type Query {
@@ -689,8 +736,10 @@ type Query {
   tradeLists(leagueId: ID!): [TradeList!]!
   "A trade list's entries resolved against the current snapshot for live scores."
   tradeListPlayers(leagueId: ID!, listId: ID!): RankedPlayerPage!
-  "One org's optimal 26 on current ratings; null before the league's first snapshot."
-  roster(leagueId: ID!, orgId: ID!): Roster
+  "One org's 26 on current ratings, view best (the whole org, healthy) or active (the active roster as it stands); null before the league's first snapshot."
+  roster(leagueId: ID!, orgId: ID!, view: String = "best"): Roster
+  "The moves that add the most WAR to an org's active roster; null before the first snapshot."
+  rosterMoves(leagueId: ID!, orgId: ID!): RosterMoves
   "Every org's best 26, best first; null before the first snapshot. Solved once a snapshot (~10s)."
   leagueRosters(leagueId: ID!): LeagueRosters
 }

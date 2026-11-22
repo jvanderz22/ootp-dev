@@ -8,6 +8,7 @@
   >
     <span class="nm">{{ p.name }}</span>
     @if (isMinors(p)) { <span class="lev">{{ p.level }}</span> }
+    @if (p.injuryDays) { <span class="inj" [title]="'Out ' + p.injuryDays + ' days'">{{ p.injuryDays }}d</span> }
   </button>
   @if (sub) { <span class="sub">{{ sub }}</span> }
 </ng-template>
@@ -85,12 +86,26 @@
       <span class="war">{{ r.war | number: '1.1-1' }}</span>
       <span class="unit">WAR</span>
     </div>
+    @if (r.view === 'active' && r.offseason) {
+      <span class="muted carried" title="Offseason">Best 26 of {{ r.carried }}</span>
+    }
     @if (r.notes.length) {
       <ul class="notes">
         @for (n of r.notes; track n) { <li><i class="pi pi-exclamation-circle"></i>{{ n }}</li> }
       </ul>
     }
   </section>
+  @if (r.injured.length) {
+    <section class="hurt" aria-label="Injured">
+      <span class="hurt-lbl">Injured</span>
+      @for (i of r.injured; track i.player.id) {
+        <span class="hurt-item">
+          <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: i.player }" />
+          <span class="muted">{{ i.il ? 'IL · ' : '' }}{{ i.days }}d</span>
+        </span>
+      }
+    </section>
+  }
 
   <!-- ===================================================== hitting -->
   <section class="group hitting" aria-labelledby="g-hit">
