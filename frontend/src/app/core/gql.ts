@@ -817,6 +817,9 @@ export const ROSTER = gql`
       }
       bench {
         role
+        utility
+        covers
+        backups { position days }
         wrcVr
         wrcVl
         days
@@ -845,6 +848,7 @@ export const ROSTER = gql`
           callUp { war player { ...RosterPlayerFields } }
         }
         rotation {
+          order
           promoted
           penRole
           war

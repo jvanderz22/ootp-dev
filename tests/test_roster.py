@@ -218,7 +218,22 @@ def test_the_rotations_next_man_up_can_come_from_the_pen(pen):
     got = P.solve(arms, pen, penalty=0.0)
     assert "swingman" in {p.name for _, p, _ in got.bullpen}
     options = P.rotation_next(arms, got, pen, penalty=0.0)
-    assert [o.player.name for o in options][:1] == ["swingman"]
-    best, other = options
+    assert len(options) == P.ROTATION_DEPTH
+    best = options[0]
+    assert best.player.name == "swingman"
     assert best.promoted and best.pen_role in ("CL", "SU", "MR") and best.backfill is not None
-    assert not other.promoted and best.net > other.net
+    # each a different arm, best first; the weak call-up is on the chart too
+    assert len({o.player.id for o in options}) == len(options)
+    assert [o.net for o in options] == sorted((o.net for o in options), reverse=True)
+    assert "spot starter" in {o.player.name for o in options}
+
+
+def test_utility_names_infield_outfield_or_both_by_what_he_covers():
+    from roster.plan import covers, utility
+
+    assert utility(hitter("if", ["2B"], covers=["3B"])) == "IF"
+    assert utility(hitter("of", ["LF"], covers=["RF"])) == "OF"
+    assert utility(hitter("ut", ["SS"], covers=["2B", "CF", "RF"])) == "UT"
+    # 1B and one middle spot isn't a utility man
+    assert utility(hitter("corner", ["1B"], covers=["3B"])) is None
+    assert covers(hitter("ut", ["SS"], covers=["CF", "C"])) == ["C", "SS", "CF"]

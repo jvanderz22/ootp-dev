@@ -188,41 +188,43 @@ class RotationOption:
     backfill: object = None     # who takes his bullpen spot, when promoted
 
 
-def rotation_next(pitchers, staff, pen=None, penalty=NO_LEFTY_PENALTY, min_lefties=MIN_LEFTIES) -> list:
-    """The rotation's next man up, re-solving the staff a starter short: the
-    best way to fill the spot - a reliever moving up, with the pen backfilled,
-    or a call-up - then the best of the other kind. Each is credited with what
-    it adds to the staff over leaving the spot empty."""
+# the rotation's depth past its five: SP6-SP8
+ROTATION_DEPTH = 3
+
+
+def rotation_next(pitchers, staff, pen=None, penalty=NO_LEFTY_PENALTY, min_lefties=MIN_LEFTIES,
+                  depth=ROTATION_DEPTH) -> list:
+    """The rotation's depth chart past its five: re-solve the staff a starter
+    short for the best way to fill the spot - a reliever moving up (the pen
+    re-sorted behind him) or a call-up - then again with him ruled out, and
+    so on, `depth` deep. Each is credited with what it adds to the staff over
+    leaving the spot empty, so the list runs best first."""
     pen = pen or Pen()
     if len(staff.rotation) < ROTATION:
         return []
     lost = staff.rotation[-1]
     keep = {p.id for p in staff.rotation if p is not lost}
     in_pen = {p.id: k for k, p, _ in staff.bullpen}
-    pool = [p for p in candidates([p for p in pitchers if p.id != lost.id], pen)]
-    by_id = {p.id: p for p in pool}
+    pool = candidates([p for p in pitchers if p.id != lost.id], pen)
+    by_id = {p.id for p in pool}
     for p in staff.rotation + [p for _, p, _ in staff.bullpen]:
         if p is not lost and p.id not in by_id:
             pool.append(p)
-            by_id[p.id] = p
+            by_id.add(p.id)
     short = staff.war - starter(lost)
-
-    def option(**rules):
+    out, ruled_out = [], set()
+    for _ in range(depth):
         try:
-            got, _ = _program(pool, pen, penalty, min_lefties, lock=keep, **rules)
+            got, _ = _program(pool, pen, penalty, min_lefties, lock=keep, forbid=ruled_out)
         except RuntimeError:
-            return None
+            break
         rotation, bullpen, war = _read(pool, pen, got)
         new = next((p for p in rotation if p.id not in keep), None)
         if new is None:
-            return None
+            break
         promoted = new.id in in_pen
         backfill = next((p for _, p, _ in bullpen if p.id not in in_pen), None) if promoted else None
-        role = pen_role(in_pen[new.id]) if promoted else None
-        return RotationOption(new, promoted, role, war - short, backfill)
-
-    best = option()
-    if best is None:
-        return []
-    other = option(forbid=set(in_pen)) if best.promoted else option(need_from=set(in_pen))
-    return [best] + ([other] if other else [])
+        out.append(RotationOption(new, promoted, pen_role(in_pen[new.id]) if promoted else None,
+                                  war - short, backfill))
+        ruled_out.add(new.id)
+    return out

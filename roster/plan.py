@@ -30,16 +30,43 @@ def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES) -> Plan:
                 pitcher_program.solve(pitchers, pen, min_lefties=min_lefties), pen)
 
 
+FIELD_ORDER = ("C", "1B", "2B", "3B", "SS", "LF", "CF", "RF")
+MIDDLE = ("2B", "3B", "SS")
+
+
+def utility(x) -> str:
+    """"IF" when he covers two or more of 2B / 3B / SS, "OF" two or more
+    outfield spots, "UT" both; None otherwise."""
+    infield = len(set(x.covers) & set(MIDDLE)) >= 2
+    outfield = len(set(x.covers) & set(OUTFIELD)) >= 2
+    return "UT" if infield and outfield else "IF" if infield else "OF" if outfield else None
+
+
+def covers(x) -> list:
+    return [p for p in FIELD_ORDER if p in x.covers]
+
+
+def backups(x, lineups) -> list:
+    """[(position, days)] he covers the starter's rest days at, most first."""
+    out = [(p, share * hitter_program.rest(p) * GAMES) for p, shares in lineups.backups.items()
+           for y, share in shares if y is x]
+    return sorted(out, key=lambda t: -t[1])
+
+
 def bench_role(x, lineups) -> str:
-    """A bench player's role: "C2", one position, "IF", "OF" or "UT", with
-    his platoon starts ("UT / vL 3B")."""
+    """A bench player's role: "C2" when he backs up the catcher, then "IF
+    Util" / "OF Util" / "Util" by what he can cover, or else the positions
+    he backs up ("1B, LF"); with his platoon starts ("IF Util / vL 3B")."""
     starts = [p for p, y in lineups.lineups["vL"] if y is x]
-    backs = [p for p, shares in lineups.backups.items() if any(y is x for y, _ in shares)]
+    backs = [p for p, _ in backups(x, lineups)]
     parts = ["C2"] if "C" in backs else []
-    field = [p for p in backs if p != "C"]
-    if field:
-        parts.append(field[0] if len(field) == 1 else "IF" if set(field) <= set(INFIELD)
-                     else "OF" if set(field) <= set(OUTFIELD) else "UT")
+    kind = utility(x)
+    if kind:
+        parts.append({"IF": "IF Util", "OF": "OF Util", "UT": "Util"}[kind])
+    else:
+        field = [p for p in backs if p != "C"]
+        if field:
+            parts.append(", ".join(field))
     parts += [f"vL {p}" for p in starts]
     return " / ".join(parts) or "Bench"
 
@@ -51,7 +78,7 @@ def backup_days(x, lineups) -> float:
 
 pen_role = pitcher_program.pen_role
 # call-ups listed for the bullpen
-PEN_CALL_UPS = 2
+PEN_CALL_UPS = 10
 
 
 def on_roster(plan) -> set:
@@ -122,7 +149,8 @@ def payload(plan, url=None) -> dict:
             for n, (pos, x) in enumerate(lineups.lineups[h], 1)]} for h in HANDS],
         "bench": [{"role": bench_role(x, lineups), "player": _player(x, url),
                    "wrc_vr": round(x.wrc["vR"], 1), "wrc_vl": round(x.wrc["vL"], 1),
-                   "days": round(backup_days(x, lineups))}
+                   "days": round(backup_days(x, lineups)), "utility": utility(x), "covers": covers(x),
+                   "backups": [{"position": p, "days": round(d)} for p, d in backups(x, lineups) if round(d)]}
                   for x in lineups.roster if x.id not in regulars],
         "rotation": [{"role": f"SP{n}", "player": _player(p, url), "stamina": p.stamina,
                       "war": round(pitcher_program.starter(p), 2)}
@@ -136,10 +164,11 @@ def payload(plan, url=None) -> dict:
             "hitters": [{"position": pos,
                          "bench": _next(bench, url), "call_up": _next(call_up, url)}
                         for pos, bench, call_up in hitters_next(plan)],
-            "rotation": [{"player": _player(o.player, url), "promoted": o.promoted, "pen_role": o.pen_role,
+            "rotation": [{"order": n,
+                          "player": _player(o.player, url), "promoted": o.promoted, "pen_role": o.pen_role,
                           "war": round(pitcher_program.starter(o.player), 2), "net": round(o.net, 2),
                           "backfill": _player(o.backfill, url) if o.backfill else None}
-                         for o in pitcher_program.rotation_next(plan.pitchers, plan.staff, plan.pen)],
+                         for n, o in enumerate(pitcher_program.rotation_next(plan.pitchers, plan.staff, plan.pen), 1)],
             "bullpen": [_next(t, url) for t in bullpen_next(plan)],
         },
         "notes": notes(plan),

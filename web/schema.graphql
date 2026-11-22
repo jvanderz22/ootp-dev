@@ -481,9 +481,21 @@ type RosterLineup {
   spots: [RosterBat!]!
 }
 
+"A bench player's rest days at one position."
+type RosterBackup {
+  position: String!
+  days: Int!
+}
+
 type RosterBench {
-  "C2, a position, IF, OF or UT, with any platoon starts (UT / vL 3B)"
+  "C2, IF Util / OF Util / Util, or the one position he backs up, with any platoon starts (IF Util / vL 3B)"
   role: String!
+  "IF | OF | UT when he covers two or more of 2B/3B/SS, of the outfield, or both; null otherwise"
+  utility: String
+  "every position he can cover (clears the floors, fields within reach of average), C to RF"
+  covers: [String!]!
+  "the starters' rest days he covers, most first"
+  backups: [RosterBackup!]!
   player: RosterPlayer!
   wrcVr: Float!
   wrcVl: Float!
@@ -520,10 +532,13 @@ type RosterNextHitter {
 }
 
 """
-Who takes a rotation spot when a starter goes down, from re-solving the staff
-a starter short: a reliever moving up (the pen backfilled) or a call-up.
+The rotation's depth past its five: each from re-solving the staff a starter
+short with the ones above him ruled out - a reliever moving up (the pen
+re-sorted) or a call-up - best first.
 """
 type RosterRotationOption {
+  "1-3: his place among the rotation's next men up"
+  order: Int!
   player: RosterPlayer!
   "from the bullpen, else a call-up"
   promoted: Boolean!
@@ -539,9 +554,9 @@ type RosterRotationOption {
 
 type RosterNextUp {
   hitters: [RosterNextHitter!]!
-  "the best fill first, then the best of the other kind"
+  "the next three starters, best first"
   rotation: [RosterRotationOption!]!
-  "the best relievers off the 26, in a middle-relief spot"
+  "the best ten relievers off the 26, in a middle-relief spot"
   bullpen: [RosterPick!]!
 }
 

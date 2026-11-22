@@ -286,24 +286,36 @@ The Output list above, laid out:
   own line: "No backup SS", "LHP Silagi over Mccrory −0.15 WAR".
 - **Lineups:** vs RHP and vs LHP side by side on desktop, as two sub-tabs
   on a phone. Columns: # · Pos · Player · B · wRC+ · WAR.
-- **Bench:** Role ("C2", "UT / vL 3B") · Player · B · wRC+ vR/vL · Days.
+- **Bench:** Role · Player · B · wRC+ vR/vL (no Days column; the rest
+  days are in the role's tooltip). The role is from what
+  he can cover (2026-11-22): "C2" when he backs up the catcher, "IF Util"
+  for two or more of 2B/3B/SS, "OF Util" for two or more outfield spots,
+  "Util" for both, else the positions he backs up ("1B, LF"); then any
+  platoon starts ("IF Util / vL 2B"). A utility role carries an SS or "no
+  SS" chip (IF) and CF or "no CF" (OF). The role is tappable: a bubble
+  lists every position he covers and his rest days by position (also the
+  hover tooltip on desktop). On a phone the role and chips sit under his
+  name.
 - **Rotation:** SP1–5 · Player · T · Stamina · WAR.
 - **Bullpen:** Role (CL for spot 1, SU for 2–4, MR for 5–8) · Player · T ·
-  LI · LHB% · ERA vL/vR · WAR.
+  LI · LHB% · ERA vR/vL · WAR. Splits read vR then vL everywhere, as the
+  lineups do.
 - **Phones:** the bench role, and a reliever's LI and LHB share, move to a
   line under the name; the tables keep their key columns with no sideways
   scroll, and rows are tap-sized.
 - **Three groups, each with its own header rule (2026-11-22):** Hitting
   (its WAR: vs RHP · vs LHP · Bench across on a wide screen), Pitching (its
   WAR: Rotation · Bullpen), then Next man up.
-- **Next man up** ("when a starter goes down"), split the same way:
+- **Next man up**, split the same way:
   - Hitters: each position's best bench player (anyone on the 26 who isn't a
     vs-RHP regular) and best call-up off the 26, each at a full season there.
-  - Rotation: the staff re-solved a starter short. The best fill can be a
-    reliever moving up, with the pen backfilled. It's shown with the best
-    of the other kind (promotion or call-up), each credited with what it
-    adds to the staff over the empty spot.
-  - Bullpen: the best two relievers off the 26, in a middle-relief spot.
+  - Rotation: the next three starters, numbered 1-3 (not rotation spots).
+    Each is the staff re-solved a starter short with the ones above him
+    ruled out, so a reliever moving up (the pen re-sorted behind him) and
+    a call-up rank together by what each adds to the staff over the empty
+    spot. Columns: # · Player · Pen (his role, blank for a call-up, whose
+    level badge says it) · WAR (as a starter) · Net. No backfill shown.
+  - Bullpen: the best ten relievers off the 26, in a middle-relief spot.
 - A minor leaguer's level shows as a badge after his name (no Lev
   column), so a call-up stands out.
 - A name opens the existing player card (with its StatsPlus link): a side

@@ -487,6 +487,12 @@ export interface RosterLineup {
 
 export interface RosterBench {
   role: string;
+  /** IF | OF | UT: covers 2+ of 2B/3B/SS, of the outfield, or both */
+  utility: 'IF' | 'OF' | 'UT' | null;
+  /** every position he can cover, C to RF */
+  covers: string[];
+  /** the starters' rest days he covers, most first */
+  backups: { position: string; days: number }[];
   wrcVr: number;
   wrcVl: number;
   days: number;
@@ -518,8 +524,11 @@ export interface RosterNextHitter {
   callUp: RosterPick | null;
 }
 
-/** Who takes a rotation spot when a starter goes down. */
+/** The rotation's depth past its five, best first: a reliever moving up or
+ *  a call-up, each from re-solving the staff a starter short. */
 export interface RosterRotationOption {
+  /** 1-3: his place among the rotation's next men up */
+  order: number;
   player: RosterPlayer;
   /** from the bullpen, else a call-up */
   promoted: boolean;

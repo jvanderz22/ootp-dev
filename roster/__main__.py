@@ -27,8 +27,9 @@ def report(name, data) -> str:
     lines.append("Bench")
     for b in data["bench"]:
         p = b["player"]
-        lines.append(f"  {b['role']:<14} {p['name']:<24} {p['level']:<4} {p['bats'] or '?'}  "
-                     f"{b['wrc_vr']:4.0f}/{b['wrc_vl']:.0f} wRC+ vR/vL  {b['days']:3.0f} days")
+        lines.append(f"  {b['role']:<18} {p['name']:<24} {p['level']:<4} {p['bats'] or '?'}  "
+                     f"{b['wrc_vr']:4.0f}/{b['wrc_vl']:.0f} wRC+ vR/vL  {b['days']:3.0f} days  "
+                     f"covers {' '.join(b['covers']) or '-'}")
     lines += ["", "Rotation"]
     for r in data["rotation"]:
         p = r["player"]
@@ -38,7 +39,7 @@ def report(name, data) -> str:
     for r in data["bullpen"]:
         p = r["player"]
         lines.append(f"  {r['role']:<3} {p['name']:<24} {p['level']:<4} {p['throws'] or '?'}  LI {r['leverage']:.2f}  "
-                     f"{r['lhb_share']:4.0%} LHB  {r['era_vl']:.2f}/{r['era_vr']:.2f} ERA vL/vR  {r['war']:4.1f} WAR")
+                     f"{r['lhb_share']:4.0%} LHB  {r['era_vr']:.2f}/{r['era_vl']:.2f} ERA vR/vL  {r['war']:4.1f} WAR")
     if data["notes"]:
         lines += ["", *data["notes"]]
     nxt = data["next_up"]
@@ -50,7 +51,7 @@ def report(name, data) -> str:
     for o in nxt["rotation"]:
         how = f"from the pen ({o['pen_role']})" if o["promoted"] else f"call-up ({o['player']['level']})"
         back = f", {o['backfill']['name']} into the pen" if o["backfill"] else ""
-        lines.append(f"  {o['player']['name']:<24} {how:<20} {o['war']:4.1f} WAR as SP, staff {o['net']:+.1f}{back}")
+        lines.append(f"  {o['order']}. {o['player']['name']:<24} {how:<20} {o['war']:4.1f} WAR as SP, staff {o['net']:+.1f}{back}")
     lines += ["", "Next man up: bullpen"]
     for n in nxt["bullpen"]:
         lines.append(f"  {cell(n)}")

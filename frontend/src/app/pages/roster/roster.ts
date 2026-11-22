@@ -4,7 +4,7 @@ import { DecimalPipe, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { DrawerModule } from 'primeng/drawer';
 
 import { ApiService } from '../../core/api';
-import { RankedPlayer, RankedQuery, Roster, RosterArm, RosterPlayer } from '../../core/api.types';
+import { RankedPlayer, RankedQuery, Roster, RosterArm, RosterBench, RosterPlayer } from '../../core/api.types';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { DEFAULT_SORT } from '../../core/ranked-columns';
 import { routeParam } from '../../core/route-param';
@@ -50,6 +50,7 @@ function lookup(name: string): RankedQuery {
 @Component({
   selector: 'app-roster',
   imports: [DecimalPipe, PercentPipe, NgTemplateOutlet, DrawerModule, PlayerDetailCardComponent, TabsComponent],
+  host: { '(document:click)': 'closeTip()' },
   templateUrl: './roster.html',
   styleUrl: './roster.scss',
 })
@@ -109,6 +110,28 @@ export class RosterPage {
   /** A reliever's leverage and lefty share, under his name on a phone. */
   protected penLine(a: RosterArm): string {
     return `LI ${(a.leverage ?? 0).toFixed(2)} · ${Math.round((a.lhbShare ?? 0) * 100)}% LHB`;
+  }
+
+  /** A bench role's tooltip: the positions he covers, then the rest days he
+   *  takes at each. */
+  protected coverage(b: RosterBench): string {
+    const lines = [b.covers.join(' ') || '—'];
+    if (b.backups.length) {
+      lines.push(`Rest: ${b.backups.map((x) => `${x.position} ${x.days}`).join(', ')}`);
+    }
+    return lines.join('\n');
+  }
+
+  /** The bench role whose tooltip is open (tap; phones have no hover). */
+  protected readonly tipFor = signal<string | null>(null);
+
+  protected toggleTip(id: string, ev: Event): void {
+    ev.stopPropagation();
+    this.tipFor.set(this.tipFor() === id ? null : id);
+  }
+
+  protected closeTip(): void {
+    if (this.tipFor()) this.tipFor.set(null);
   }
 
   protected isMinors(p: RosterPlayer): boolean {

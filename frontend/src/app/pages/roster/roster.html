@@ -37,6 +37,29 @@
   </table>
 </ng-template>
 
+<ng-template #roleCell let-b>
+  <span class="rl-wrap">
+  <button
+    type="button"
+    class="rl"
+    [title]="narrow() ? '' : coverage(b)"
+    [attr.aria-expanded]="tipFor() === b.player.id"
+    (click)="toggleTip(b.player.id, $event)"
+  >
+    <span class="rl-name">{{ b.role }}</span>
+    @if (b.utility === 'IF' || b.utility === 'UT') {
+      <span class="cap" [class.no]="!b.covers.includes('SS')">{{ b.covers.includes('SS') ? 'SS' : 'no SS' }}</span>
+    }
+    @if (b.utility === 'OF' || b.utility === 'UT') {
+      <span class="cap" [class.no]="!b.covers.includes('CF')">{{ b.covers.includes('CF') ? 'CF' : 'no CF' }}</span>
+    }
+  </button>
+  @if (tipFor() === b.player.id) {
+    <span class="tip" role="tooltip">{{ coverage(b) }}</span>
+  }
+  </span>
+</ng-template>
+
 <ng-template #pickCell let-pick>
   @if (pick) {
     <div class="pick">
@@ -102,19 +125,25 @@
           <thead>
             <tr>
               <th class="role wide">Role</th><th>Player</th><th class="hand">B</th>
-              <th class="num">wRC+ <span class="muted">vR/vL</span></th><th class="num">Days</th>
+              <th class="num">wRC+ <span class="muted">vR/vL</span></th>
             </tr>
           </thead>
           <tbody>
             @for (b of r.bench; track b.player.id) {
               <tr>
-                <td class="role wide">{{ b.role }}</td>
+                <td class="role wide">
+                  @if (!narrow()) { <ng-container *ngTemplateOutlet="roleCell; context: { $implicit: b }" /> }
+                </td>
                 <td class="player">
-                  <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: b.player, sub: narrow() ? b.role : null }" />
+                  <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: b.player }" />
+                  @if (narrow()) {
+                    <span class="sub bench-sub">
+                      <ng-container *ngTemplateOutlet="roleCell; context: { $implicit: b }" />
+                    </span>
+                  }
                 </td>
                 <td class="hand muted">{{ b.player.bats }}</td>
                 <td class="num">{{ b.wrcVr | number: '1.0-0' }}/{{ b.wrcVl | number: '1.0-0' }}</td>
-                <td class="num">{{ b.days }}</td>
               </tr>
             }
           </tbody>
@@ -162,7 +191,7 @@
             <tr>
               <th class="role">Role</th><th>Player</th><th class="hand">T</th>
               <th class="num wide">LI</th><th class="num wide">LHB</th>
-              <th class="num">ERA <span class="muted">vL/vR</span></th><th class="num">WAR</th>
+              <th class="num">ERA <span class="muted">vR/vL</span></th><th class="num">WAR</th>
             </tr>
           </thead>
           <tbody>
@@ -175,7 +204,7 @@
                 <td class="hand muted">{{ a.player.throws }}</td>
                 <td class="num muted wide">{{ a.leverage | number: '1.2-2' }}</td>
                 <td class="num muted wide">{{ a.lhbShare | percent: '1.0-0' }}</td>
-                <td class="num">{{ a.eraVl | number: '1.2-2' }}/{{ a.eraVr | number: '1.2-2' }}</td>
+                <td class="num">{{ a.eraVr | number: '1.2-2' }}/{{ a.eraVl | number: '1.2-2' }}</td>
                 <td class="num strong">{{ a.war | number: '1.1-1' }}</td>
               </tr>
             }
@@ -189,7 +218,6 @@
   <section class="group next" aria-labelledby="g-next">
     <header class="group-head">
       <h2 id="g-next">Next man up</h2>
-      <span class="muted gnote">when a starter goes down</span>
     </header>
     <div class="pair-grid">
       <section class="card">
@@ -214,28 +242,29 @@
         <header class="sec-head"><h3>Pitchers</h3></header>
         <h4>Rotation</h4>
         @if (r.nextUp.rotation.length) {
-          <ul class="options">
-            @for (o of r.nextUp.rotation; track o.player.id; let first = $first) {
-              <li [class.best]="first">
-                <div class="opt-who">
-                  <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: o.player }" />
-                  <span class="how">{{ o.promoted ? 'From pen · ' + o.penRole : 'Call-up' }}</span>
-                </div>
-                <div class="opt-nums">
-                  <span><b>{{ o.war | number: '1.1-1' }}</b> <small>as SP</small></span>
-                  <span class="net"><b>{{ o.net >= 0 ? '+' : '' }}{{ o.net | number: '1.1-1' }}</b> <small>staff</small></span>
-                </div>
-                @if (o.backfill) {
-                  <div class="opt-sub">
-                    <span>Pen backfill</span>
-                    <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: o.backfill }" />
-                  </div>
-                }
-              </li>
-            }
-          </ul>
+          <table class="rt">
+            <thead>
+              <tr>
+                <th class="n">#</th><th>Player</th><th class="wide">Pen</th>
+                <th class="num">WAR</th><th class="num">Net</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (o of r.nextUp.rotation; track o.player.id) {
+                <tr>
+                  <td class="n muted">{{ o.order }}</td>
+                  <td class="player">
+                    <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: o.player, sub: narrow() ? o.penRole : null }" />
+                  </td>
+                  <td class="wide muted">{{ o.penRole ?? '' }}</td>
+                  <td class="num">{{ o.war | number: '1.1-1' }}</td>
+                  <td class="num net">{{ o.net >= 0 ? '+' : '' }}{{ o.net | number: '1.1-1' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
         } @else {
-          <p class="muted small">No starter to bring in.</p>
+          <p class="muted small">None</p>
         }
 
         <h4>Bullpen</h4>
@@ -254,7 +283,7 @@
             </tbody>
           </table>
         } @else {
-          <p class="muted small">No arms left off the 26.</p>
+          <p class="muted small">None</p>
         }
       </section>
     </div>
