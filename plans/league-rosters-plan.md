@@ -1,0 +1,192 @@
+# Plan: every org's best 26, league-wide
+
+Proposed 2026-11-22. A follow-on to plans/roster-optimizer-plan.md. The
+Roster page solves one org. This page solves all of them and compares them:
+- a leaderboard of roster WAR, split into hitters, rotation and bullpen;
+- each org's WAR at every lineup position, weighted by who actually plays
+  there.
+
+Status: not started.
+
+## What the solve already gives us
+
+Both splits add up exactly. Nothing new has to be modeled.
+
+- **Team WAR** = hitter WAR + staff WAR (`Plan.war`).
+- **Rotation / Bullpen:** staff WAR = Σ `starter(p)` over the rotation +
+  Σ `pen.war(p, k, lefties)` over the pen. Both terms come from
+  `pitchers._read`. Baltimore, for example: SP 11.9 + RP 4.6.
+- **By position:** hitter WAR is already a sum over positions, from
+  `hitters._read`:
+
+  ```
+  WAR(p) = Σ_h w_h (1 − rest_p) war(starter_h, p, h)      the two starters
+         + Σ_backups share · rest_p · blended(x, p)        their rest days
+  ```
+
+  w is vR 0.71 / vL 0.29. rest_p is 0.20 at C, 0.06 in the field and 0 at
+  DH. Summed over the nine positions this gives the hitter total. Checked
+  on yfmlb: the nine cells add to 28.88, the same as `Lineups.war`.
+- **Playing time** at a position is each player's share of its games:
+  - a starter against both hands: `1 − rest_p`;
+  - a platoon starter: `w_h (1 − rest_p)`;
+  - a backup: `share · rest_p`.
+
+  So "SS: Henderson 94% · Ortiz 6%", or "1B: Diaz 67% (vR) · Ruiz 27%
+  (vL) · Ortiz 6%".
+- Bench players who don't back anyone up add 0. Pinch hitting isn't
+  modeled, as on the Roster page.
+
+## Cost: about 8 seconds a league
+
+Measured on fly_data, reading the CSV once and running the hitter and
+pitcher solves per org:
+
+| League | Orgs | Solve |
+|---|---|---|
+| yfmlb | 33 | 8.4s |
+| WBF | 41 | 6.4s |
+
+- That's on a laptop. Fly's shared CPU will be slower, so measure it there
+  in step 1.
+- The league view skips the next-man-up solves.
+- The org list is `list_league_orgs`, which drops free agents (org 0) and
+  stub franchises.
+
+Too slow to run on every request, but fine once per snapshot. Same pattern
+as the league table:
+- **On demand, with progress.** The first request solves the league under
+  a lock and writes a progress line: "Solving rosters — 12 of 32 orgs". The
+  page polls `leagueScoringProgress(method: "rosters")`, the same query and
+  dict the league table uses.
+- **Cached by snapshot.** Memory, plus `league_snapshots/<id>/rosters.json`
+  stamped with `fetched_at`, so a restart or deploy doesn't re-solve.
+- **Warmed after a refresh.** When a refresh finishes, solve in the
+  background thread the refresh already runs on. Usually the page is ready
+  before anyone opens it.
+
+## The page
+
+A new top-level tab, **Roster WAR** (short label "WAR" on phones),
+after Org:
+
+**Org · Roster WAR · Players · Prospects · Targets · Draft**
+
+It ranks orgs on their 26, as Prospects → Systems ranks them on their farm.
+Sub-tabs **Leaderboard · Positions**. Routes: `/league/:id/roster-war`
+and `/roster-war/positions`.
+
+### Roster WAR → Leaderboard
+
+| # | Org | WAR | Hit | SP | RP | |
+|---|---|---|---|---|---|---|
+| 1 | Los Angeles Dodgers | 56.3 | 38.1 | 13.0 | 5.2 | ▇▇▇▇▇▇▅▅▂ |
+| 2 | … | | | | | |
+
+- Sorted by WAR. Every column is sortable, and each split shows its league
+  rank in small type ("38.1 ₃").
+- A stacked bar shows hit / SP / RP, on one scale for every row, so a
+  short bar is a weak roster at a glance.
+- Your org's row is highlighted.
+- A row opens Org → Roster for that org.
+- A hole ("No SS vs LHP") shows as a ⚠ beside the org's name. Its tooltip
+  is the Roster page's callout.
+- **Phone:** # · Org (nickname only, "Dodgers") · WAR · Hit · SP · RP. No
+  bar, no split ranks. That fits at 390px.
+
+### Roster WAR → Positions
+
+**Desktop: a heat grid.**
+- Org rows by nine position columns: C 1B 2B 3B SS LF CF RF DH, then Hit.
+- Each cell is the org's WAR there. Its tint is its rank within that
+  column, so DH and C aren't always cold. Use the `--ok` → `--tone-weak`
+  tones the app already uses.
+- Hover or tap a cell for who plays it, with their shares and WAR:
+
+  ```
+  SS  4.1 WAR  (#3)
+  Henderson     94%   4.0
+  Ortiz          6%   0.1
+  ```
+
+- Click a column header to sort by it.
+- Your org's row is highlighted.
+
+**Phone: one position at a time.**
+- Position chips (C … DH) as sub-level `app-tabs` value items. They scroll
+  sideways.
+- Under the chips, a ranked list: # · Org · WAR. The players and shares
+  sit under the org name ("Henderson 94% · Ortiz 6%"), so no tooltip is
+  needed.
+
+### Roster page tie-in
+
+The Roster header gets the org's league ranks once the league is solved,
+for example "#4 · Hit #2 · SP #9 · RP #15". Each rank links to Roster WAR.
+Nothing extra is solved for this: it's read from the league cache when
+that cache is there.
+
+## Backend
+
+- **`roster/league.py`:**
+  - `solve_league(players_csv, orgs, progress)` reads the CSV once, splits
+    the rows by org, and runs `hitter_program.solve` and
+    `pitcher_program.solve` for each.
+  - It returns one summary per org: `war`, `hitter_war`, `starter_war`,
+    `reliever_war`, `holes`, and `positions`.
+  - Each entry in `positions` is `[{position, war, players: [{player,
+    share, war}]}]`.
+- **`roster/plan.py`:**
+  - `positions(lineups)` does the per-position sum above. The Roster
+    payload and the league summary both use it, so the numbers match.
+  - Split `staff.war` into `starter_war` and `reliever_war` on `Staff`.
+- **`web/service.py`:**
+  - `league_rosters(league_id)` handles the cache, lock, progress and
+    file.
+  - The refresh thread warms it.
+- **GraphQL:** `leagueRosters(leagueId): LeagueRosters`, returning
+  `{fetchedAt, teams: [RosterTeam]}`.
+  - `RosterTeam` is `{orgId, orgName, war, hitterWar, starterWar,
+    relieverWar, holes, positions: [RosterPositionWar]}`.
+  - `RosterPositionWar` is `{position, war, rank, players: [{player:
+    RosterPlayer, share, war}]}`.
+  - Ranks are computed on the server so phone and desktop agree.
+- **CLI:** `python -m roster --league yfmlb --all` prints the leaderboard
+  and the position grid. Step 4 of the roster plan (optimal WAR vs win%)
+  needs the same thing.
+
+## Checking that it's right
+
+1. Each org's leaderboard row equals its Roster page total, split for
+   split.
+2. The nine position cells add up to Hit, and each position's shares add
+   up to 100%. Both go in tests/test_roster.py.
+3. Eyeball check: the best and worst orgs at each position should look
+   right to someone who knows the league.
+4. Time the solve on Fly. If it's over ~30s, solve orgs in a process pool.
+
+## Phases
+
+| Step | Work |
+|---|---|
+| 1 | `positions(lineups)`, the starter/reliever split, `roster/league.py`, the CLI `--all`, tests; time it on Fly |
+| 2 | Service cache and progress, rosters.json, warm after refresh, GraphQL `leagueRosters` |
+| 3 | Roster WAR tab: the leaderboard, desktop and phone |
+| 4 | Roster WAR → Positions: heat grid on desktop, position chips on phones, the tap tooltip |
+| 5 | League ranks in the Roster page header |
+
+## Later
+
+- **Change since the last refresh.** `players.prev.csv` is already kept.
+  Solving it would show "+1.8 since Nov 7" per org and per position.
+- **Actual vs best 26.** Needs the real active rosters (roster plan step
+  6). The gap says how well each org is run.
+- **Standings beside WAR.** Needs W-L from StatsPlus. Not checked whether
+  the API has it.
+
+## Decided (2026-11-22)
+
+1. **Placement:** a top-level tab, after Org.
+2. **Name:** Roster WAR.
+3. **Pitching by role:** not in the Positions grid. The leaderboard's
+   SP / RP columns cover it.

@@ -16,6 +16,8 @@ Status: steps 1-3 and 5 built 2026-11-22 and deployed; 4 (tuning), 6
 - Built beyond the design: the bullpen fills only the spots the org has
   arms for (low-leverage ones go first), so a tiny org still solves; and
   the rotation's next man up re-solves the staff (The Roster page, below).
+- League-wide view (every org's 26, by WAR and by position):
+  plans/league-rosters-plan.md, proposed 2026-11-22.
 
 ## The shape: one integer program, in WAR
 
@@ -381,6 +383,24 @@ the rotation around off days.
   the cost of making them, so it doesn't churn the roster for a
   0.02-WAR edge: an option costs one of the player's options, and a
   call-up may cost a 40-man spot (v2).
+
+## Later: durability, toward a full-season projection
+
+Raised 2026-11-22 by San Diego's CF. Reddon (injury-prone "Wrecked") starts
+against both hands over Brewer ("Durable"): even against RHP, Reddon's +0.9
+baserunning makes up Brewer's batting edge, and Reddon is +1.9 WAR against
+LHP. The solve assumes everyone plays a full season, so Reddon's injury risk
+costs him nothing.
+- **Availability by proneness:** discount each player's starts by his
+  expected games missed, and give the extra days to the backups. A fragile
+  regular then needs a good backup, and a durable one is worth more.
+  Starters' innings and the rotation's sixth man get the same treatment.
+- **Rates:** games missed by Prone level, from StatsPlus injury history if
+  it has it, otherwise a fixed table. Check what the API has first.
+- **Where it matters:** in a full-season prediction engine (team WAR to
+  wins, over 162 games with injuries drawn), more than in the healthy 26.
+  This is the input that engine needs, so build it there and feed the
+  expected availability back into the roster solve.
 
 ## Decided (2026-11-22)
 
