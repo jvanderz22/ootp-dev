@@ -559,7 +559,7 @@ type RosterMoves {
   orgName: String!
   "the active roster as it stands"
   war: Float!
-  "the org's best 26, everyone healthy"
+  "the org's best 26, the injured left off as in the active view"
   bestWar: Float!
   offseason: Boolean!
   moves: [RosterMove!]!
@@ -759,7 +759,7 @@ type Query {
   tradeLists(leagueId: ID!): [TradeList!]!
   "A trade list's entries resolved against the current snapshot for live scores."
   tradeListPlayers(leagueId: ID!, listId: ID!): RankedPlayerPage!
-  "One org's 26 on current ratings, view best (the whole org, healthy) or active (the active roster as it stands); null before the league's first snapshot."
+  "One org's 26 on current ratings, view best (the whole org, the injured left off) or active (the active roster as it stands); null before the league's first snapshot."
   roster(leagueId: ID!, orgId: ID!, view: String = "best"): Roster
   "The moves that add the most WAR to an org's active roster; null before the first snapshot."
   rosterMoves(leagueId: ID!, orgId: ID!): RosterMoves

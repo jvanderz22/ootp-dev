@@ -472,7 +472,7 @@ export class ApiService {
     }
   }
 
-  /** One org's 26 on current ratings: `best` (the whole org, healthy) or
+  /** One org's 26 on current ratings: `best` (the whole org, the injured left off) or
    *  `active` (the active roster); null before the first snapshot. */
   async roster(leagueId: string, orgId: string, view: 'best' | 'active' = 'best'): Promise<Roster | null> {
     try {

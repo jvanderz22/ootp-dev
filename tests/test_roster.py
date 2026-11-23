@@ -411,6 +411,23 @@ def test_the_active_view_leaves_off_the_injured_until_the_offseason(pen):
     assert got.offseason and "hurt SS" in {x.name for x in got.lineups.roster}
 
 
+def test_the_best_26_leaves_off_the_injured_as_the_active_view_does(pen):
+    from roster.plan import best
+
+    hurt = _on(hitter("hurt SS", ["SS"], 4.0), injury_days=100)
+    short = _on(hitter("day-to-day SS", ["SS"], 3.5), active=False, injury_days=5)
+    bats = [_on(x) for x in team()] + [hurt, short]   # 13 + 13 arms = 26 carried
+    arms = [_on(p) for p in staff()[:13]]
+    got = best(bats, arms, pen, league_date="2042-11-07")
+    names = {x.name for x in got.lineups.roster}
+    assert "hurt SS" not in names and "day-to-day SS" in names
+    assert [x.name for x in got.hurt] == ["hurt SS"]   # the MLB club's
+    # the offseason: back by opening day, so he's in the 26
+    arms = [_on(p) for p in staff()]
+    got = best(bats, arms, pen, league_date="2042-11-07")
+    assert "hurt SS" in {x.name for x in got.lineups.roster}
+
+
 def test_the_injured_are_the_big_league_clubs_only():
     from roster.inputs import Status
     from roster.plan import injured

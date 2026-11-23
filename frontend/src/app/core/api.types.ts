@@ -502,7 +502,7 @@ export interface RosterMoves {
   orgName: string;
   /** the active roster as it stands */
   war: number;
-  /** the org's best 26, everyone healthy */
+  /** the org's best 26, the injured left off as in the active view */
   bestWar: number;
   offseason: boolean;
   moves: RosterMove[];

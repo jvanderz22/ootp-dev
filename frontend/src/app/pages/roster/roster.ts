@@ -66,7 +66,7 @@ export class RosterPage {
 
   protected readonly leagueId = routeParam(this.route, 'id');
   protected readonly orgId = routeParam(this.route, 'orgId');
-  /** Best 26 (the whole org, healthy) or Active (the active roster), by route */
+  /** Best 26 (the whole org, the injured left off) or Active (the active roster), by route */
   protected readonly view: 'best' | 'active' = this.route.snapshot.data['view'] ?? 'best';
 
   protected readonly roster = signal<Roster | null>(null);

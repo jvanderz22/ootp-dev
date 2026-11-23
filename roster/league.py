@@ -10,10 +10,9 @@ import hashlib
 from collections import defaultdict
 from pathlib import Path
 
-from roster import hitters as hitter_program
 from roster import pitchers as pitcher_program
 from roster.inputs import has_status, read
-from roster.plan import NoStatus, Plan, _player, active, holes, notes, positions
+from roster.plan import NoStatus, _player, active, best, holes, notes, positions
 
 # the league ranks: each split's key in a summary, and its key in `ranks`
 SPLITS = {"war": "war", "hitter_war": "hitter", "starter_war": "starter", "reliever_war": "reliever"}
@@ -76,8 +75,7 @@ def solve(players_csv, orgs: dict, url=None, progress=None, view="best", league_
         if view == "active":
             plan = active(hitters, pitchers, pen, league_date=league_date)
         else:
-            plan = Plan(hitters, pitchers, hitter_program.solve(hitters),
-                        pitcher_program.solve(pitchers, pen), pen)
+            plan = best(hitters, pitchers, pen, league_date=league_date)
         teams.append(summary(org, name, plan, url))
         if progress:
             progress(n, len(orgs))

@@ -424,7 +424,12 @@ costs him nothing.
 ## Decided (2026-11-22)
 
 1. **DH:** universal in yfmlb and WBF.
-2. **Pool:** the whole org, minors included.
+2. **Pool:** the whole org, minors included. Since 2026-11-23 (your
+   call), Best 26 leaves off the injured by the Active view's rule: out
+   over 15 days, or in the offseason not back by opening day.
+   - On prod's WBF snapshot, 66 of 100 clubs' best 26 changes.
+   - Tokyo drops the most, 5.9 WAR.
+   - The league leaderboard and the header ranks follow the same rule.
 3. **Lineup weights:** the league's LHP share of starts (0.29) for now.
    The schedule-based week ahead comes later (phase 7).
 4. **Rest days:** 0.20 at C and 0.06 elsewhere.

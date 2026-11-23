@@ -6,7 +6,7 @@
     python -m roster --league yfmlb --org 31 --simulate 20000  check each lineup's order in simulated games
 
 `--org` takes an org id or part of its name. The pool is the whole org,
-minors included: the ideal 26 if everyone is healthy.
+minors included, those out over 15 days (offseason: past opening day) left off.
 """
 import argparse
 import json

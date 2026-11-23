@@ -56,7 +56,7 @@ class Plan:
     size: int = hitter_program.HITTERS
     carried: int = ROSTER
     min_lefties: int = pitcher_program.MIN_LEFTIES
-    hurt: list = ()             # Active: the club's injured, longest out first
+    hurt: list = ()             # the club's injured, longest out first
 
     @property
     def war(self) -> float:
@@ -68,10 +68,10 @@ class Plan:
 
 
 def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES, view="best", league_date=None) -> Plan:
-    """`view` "best": the org's best 26, everyone healthy. "active": the
-    active roster, those out over OUT_DAYS (in the offseason: past opening
-    day) left off, deployed as the solve would; the org's other available
-    players are the call-ups."""
+    """`view` "best": the org's best 26. "active": the active roster,
+    deployed as the solve would; the org's other available players are the
+    call-ups. Both leave off those out over OUT_DAYS (in the offseason:
+    past opening day)."""
     rows = org_rows(players_csv, org)
     hitters, pitchers = read(rows)
     pen = pitcher_program.Pen()
@@ -79,15 +79,31 @@ def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES, view="best"
         if not has_status(rows):
             raise NoStatus("Refresh from StatsPlus to pull active rosters.")
         return active(hitters, pitchers, pen, min_lefties, league_date)
-    return Plan(hitters, pitchers, hitter_program.solve(hitters),
-                pitcher_program.solve(pitchers, pen, min_lefties=min_lefties), pen,
-                min_lefties=min_lefties)
+    return best(hitters, pitchers, pen, min_lefties, league_date)
+
+
+def out_days(hitters, pitchers, league_date=None) -> int:
+    """The days out past which a player is left off: OUT_DAYS, or in the
+    offseason (the MLB roster runs past 26) to opening day."""
+    carried = sum(x.status.active for x in (*hitters, *pitchers))
+    return max(OUT_DAYS, to_opening_day(league_date)) if carried > ROSTER else OUT_DAYS
+
+
+def best(hitters, pitchers, pen, min_lefties=pitcher_program.MIN_LEFTIES, league_date=None) -> Plan:
+    """The org's best 26 from everyone available (the snapshot without
+    injuries: everyone)."""
+    limit = out_days(hitters, pitchers, league_date)
+    bats = [x for x in hitters if available(x, limit)]
+    arms = [p for p in pitchers if available(p, limit)]
+    return Plan(bats, arms, hitter_program.solve(bats),
+                pitcher_program.solve(arms, pen, min_lefties=min_lefties), pen,
+                min_lefties=min_lefties, hurt=injured(hitters, pitchers))
 
 
 def active(hitters, pitchers, pen, min_lefties=pitcher_program.MIN_LEFTIES, league_date=None) -> Plan:
     carried = sum(x.status.active for x in (*hitters, *pitchers))
-    out_days = max(OUT_DAYS, to_opening_day(league_date)) if carried > ROSTER else OUT_DAYS
-    ok = lambda x: available(x, out_days)
+    limit = out_days(hitters, pitchers, league_date)
+    ok = lambda x: available(x, limit)
     bats = [x for x in hitters if x.status.active and ok(x)]
     arms = [p for p in pitchers if p.status.active and ok(p)]
     size = len(bats) if carried <= ROSTER else hitter_program.HITTERS
