@@ -887,11 +887,58 @@ def league_roster(league_id: str, org_id: str, view: str = "best"):
     lg, ctx, org, name = found
     meta = ctx.load_meta() or {}
     url = lambda pid: statsplus_player_url(lg.get("league_url") or "", pid)
-    return _roster_cached(
-        (league_id, org, view, meta.get("fetched_at")),
-        lambda: {"org_id": org, "org_name": name,
-                 **roster_plan.payload(_roster_plan(ctx, org, view, meta), url)},
-    )
+
+    def build():
+        page = _stored_roster_page(ctx, view, org, _rosters_stamp(lg, meta))
+        if page is None:
+            page = roster_plan.payload(_roster_plan(ctx, org, view, meta), url)
+        return {"org_id": org, "org_name": name, **page}
+
+    return _roster_cached((league_id, org, view, meta.get("fetched_at")), build)
+
+
+# Each org's Roster page from the league solve's plans, written in the
+# background once the leaderboard is stored (building a page is ~2s an org,
+# mostly its batting orders and next man up), so a page opens without a
+# solve, even after a restart. A page is good for the stamp it was built on.
+_ROSTER_PAGES_DIR = "roster-pages"
+_roster_pages_lock = threading.Lock()
+
+
+def _in_background(fn, *args) -> None:
+    threading.Thread(target=fn, args=args, daemon=True).start()
+
+
+def _roster_page_path(ctx, view: str, org: str):
+    return ctx.snapshot_dir / _ROSTER_PAGES_DIR / f"{view}-{org}.json"
+
+
+def _stored_roster_page(ctx, view: str, org: str, stamp) -> "dict | None":
+    try:
+        hit = json.loads(_roster_page_path(ctx, view, org).read_text())
+    except (OSError, ValueError):
+        return None
+    return hit["page"] if hit.get("stamp") == stamp else None
+
+
+def _write_roster_pages(ctx, view: str, stamp, plans: dict, url) -> None:
+    """Each org's Roster page payload from `plans` ({org: Plan}), one at a
+    time (one job at a time across leagues)."""
+    from roster import plan as roster_plan
+
+    with _roster_pages_lock:
+        folder = ctx.snapshot_dir / _ROSTER_PAGES_DIR
+        folder.mkdir(exist_ok=True)
+        for org, plan in plans.items():
+            try:
+                page = roster_plan.payload(plan, url)
+            except Exception as exc:  # the page solves on demand instead
+                print(f"[roster pages {view} {org}] {exc}", flush=True)
+                continue
+            path = _roster_page_path(ctx, view, org)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"stamp": stamp, "page": page}))
+            tmp.replace(path)
 
 
 def roster_moves(league_id: str, org_id: str):
@@ -1003,9 +1050,11 @@ def league_rosters(league_id: str, on_progress=None, view: str = "best"):
 
             _scoring_progress[pkey] = f"Solving {what}…"
             url = lambda pid: statsplus_player_url(lg.get("league_url") or "", pid)
+            plans = {}
             try:
                 teams = league_program.solve(ctx.data_file, orgs, url, progress, view=view,
-                                             league_date=meta.get("league_date"))
+                                             league_date=meta.get("league_date"),
+                                             on_plan=lambda org, plan: plans.__setitem__(str(org), plan))
             except roster_plan.NoStatus as exc:
                 raise InvalidInput(str(exc)) from exc
             finally:
@@ -1023,6 +1072,7 @@ def league_rosters(league_id: str, on_progress=None, view: str = "best"):
             tmp = path.with_suffix(".tmp")
             tmp.write_text(json.dumps(out))
             tmp.replace(path)
+            _in_background(_write_roster_pages, ctx, view, stamp, plans, url)
         _league_rosters[key] = out
         return out
 

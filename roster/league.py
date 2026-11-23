@@ -62,8 +62,10 @@ def ranked(teams) -> list:
     return sorted(teams, key=lambda t: t["ranks"]["war"])
 
 
-def solve(players_csv, orgs: dict, url=None, progress=None, view="best", league_date=None) -> list:
-    """`orgs` is {org id: name}. `progress(done, total)` after each org.
+def solve(players_csv, orgs: dict, url=None, progress=None, view="best", league_date=None,
+          on_plan=None) -> list:
+    """`orgs` is {org id: name}. `progress(done, total)` after each org, and
+    `on_plan(org, plan)` with each org's Plan (for its Roster page).
     `view` as roster/plan.solve's: "best" or "active"."""
     rows = rows_by_org(players_csv, orgs)
     if view == "active" and not has_status([r for rs in rows.values() for r in rs]):
@@ -77,6 +79,8 @@ def solve(players_csv, orgs: dict, url=None, progress=None, view="best", league_
         else:
             plan = best(hitters, pitchers, pen, league_date=league_date)
         teams.append(summary(org, name, plan, url))
+        if on_plan:
+            on_plan(org, plan)
         if progress:
             progress(n, len(orgs))
     return ranked(teams)

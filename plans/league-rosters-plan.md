@@ -77,6 +77,14 @@ as the league table:
 - **Warmed after a refresh.** When a refresh finishes, solve in the
   background thread the refresh already runs on. Usually the page is ready
   before anyone opens it.
+- **Each org's Roster page from the league solve** (added 2026-11-23):
+  - Once the leaderboard is stored, a background thread builds each
+    org's Roster page from the plans the solve already has. Building a page
+    takes about 2s an org, mostly its batting orders and next man up.
+  - It writes each page to `roster-pages/<view>-<org>.json`, with the
+    leaderboard's stamp. A Roster page reads it before it solves, so it
+    opens without a solve after a refresh, a restart or a woken machine.
+  - Moves still solve on demand.
 
 ## The page
 

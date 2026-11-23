@@ -1050,6 +1050,27 @@ def test_the_roster_carries_its_league_ranks_once_the_league_is_solved(client):
     assert gql(client, q, l=lid, o="46", v="active")["roster"]["ranks"] is None
 
 
+def test_the_league_solve_stores_each_org_s_roster_page(client, monkeypatch):
+    from web import service
+
+    monkeypatch.setattr(service, "_in_background", lambda fn, *args: fn(*args))
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    _seed_snapshot(lid)
+    teams = gql(client, """query($l: ID!) { leagueRosters(leagueId: $l) { teams { orgId war } } }""",
+                l=lid)["leagueRosters"]["teams"]
+    want = next(t["war"] for t in teams if t["orgId"] == "46")
+    # a restart: nothing in memory, and the page comes from disk, unsolved
+    service._roster_cache.clear()
+
+    def no_solve(*_):
+        raise AssertionError("solved again")
+
+    monkeypatch.setattr(service, "_roster_plan", no_solve)
+    got = gql(client, """query($l: ID!, $o: ID!) { roster(leagueId: $l, orgId: $o) {
+        orgId war lineups { spots { player { id } } } } }""", l=lid, o="46")["roster"]
+    assert got["orgId"] == "46" and got["war"] == pytest.approx(want, abs=0.01)
+
+
 def test_the_active_roster_and_its_moves(client):
     lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
     _seed_snapshot(lid)
