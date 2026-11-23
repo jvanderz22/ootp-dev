@@ -550,5 +550,13 @@ export function fieldingMatrix(p: RankedPlayer, position: string | null): Fieldi
     { key: 'OF', label: 'Outfield', cells: [v('ofRange'), v('ofArm'), v('ofError'), null], primary: main === 'OF' },
     { key: 'C', label: 'Catcher', cells: [v('cFraming'), v('cBlocking'), v('cArm')], primary: main === 'C' },
   ];
-  return groups.filter((g) => g.cells.some((c) => c != null));
+  return groups.filter((g) => g.cells.some((c) => c != null) && (g.key !== 'C' || canCatch(p, g, main)));
+}
+
+/** Non-catchers sit at 20-30 behind the plate; catchers (and the odd
+ *  backup) at 40 and up. */
+const CATCHER_FLOOR = 40;
+
+function canCatch(p: RankedPlayer, g: FieldingGroup, main: string | undefined): boolean {
+  return main === 'C' || p.position === 'C' || g.cells.some((c) => c != null && c >= CATCHER_FLOOR);
 }

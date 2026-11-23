@@ -78,8 +78,7 @@
   letter-spacing: 0.05em;
   color: var(--text-dim);
 }
-/* the number, its unit and its context on one line; a long context (the full
-   one is in the value build below) ends in an ellipsis */
+/* the number and its unit on one line; context lives in the tile's tooltip */
 .vt-num { display: flex; align-items: baseline; column-gap: 5px; min-width: 0; }
 .vt-num b, .vt-num i { flex: none; }
 .vt-num b {
@@ -91,16 +90,6 @@
 }
 .vt-num i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--text-dim); }
 .vt-sep { margin: 0 3px; font-weight: 400; color: var(--text-dim); }
-.vt small {
-  flex: 1 1 0;
-  min-width: 0;
-  margin-left: 3px;
-  font-size: 11px;
-  color: var(--text-dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 /* the first tile is the answer: give it the accent */
 .vt:first-child .vt-num b { color: var(--accent); }
 

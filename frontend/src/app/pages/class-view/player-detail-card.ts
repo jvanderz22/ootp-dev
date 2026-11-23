@@ -225,16 +225,18 @@ export class PlayerDetailCardComponent {
     const talentNote = b?.ledger.find(
       (l) => l.counted && l.label === (pitching ? 'pitching' : 'batting'),
     )?.note;
+    const roleStat = pitching ? ledgerStat(b, 'innings') : null;
     return {
       war: p.war,
-      talentNote: talentNote ?? null,
       score: p.modelScore,
       talent: pitching
         ? { value: p.era == null ? null : p.era.toFixed(2), label: 'ERA' }
         : { value: p.wrcPlus == null ? null : p.wrcPlus.toFixed(0), label: 'wRC+' },
       role,
-      roleStat: pitching ? ledgerStat(b, 'innings') : null,
-      roleTip,
+      /** the talent tile's head: "RF", "SP · 191 IP" */
+      roleLine: [role ?? (pitching ? 'Pitching' : 'Batting'), roleStat].filter(Boolean).join(' · '),
+      /** the talent behind the stat, and (pitchers) the other role's line */
+      tip: [talentNote, roleTip].filter(Boolean).join(' · '),
     };
   });
 

@@ -80,14 +80,9 @@
     <div class="verdict">
       @if (draftScale(); as d) {
         <!-- the draft board: its score first, then his peak and ceiling WAR -->
-        <div class="vt">
+        <div class="vt" [pTooltip]="d.pre != null ? 'Pre-dem ' + d.pre : ''" tooltipPosition="top">
           <span class="vt-head">Score</span>
-          <span class="vt-num"
-            ><b>{{ d.score }}</b>
-            @if (d.pre != null) {
-              <small>pre-dem {{ d.pre }}</small>
-            }</span
-          >
+          <span class="vt-num"><b>{{ d.score }}</b></span>
         </div>
         <div class="vt" pTooltip="Expected WAR a season at his peak" tooltipPosition="top">
           <span class="vt-head">Peak</span>
@@ -96,50 +91,48 @@
           >
         </div>
         @if (p.ceilingWar != null) {
-          <div class="vt" [pTooltip]="ceilingTitle" tooltipPosition="top">
+          <div class="vt" [pTooltip]="ceilingTitle + (d.ceiling != null ? ' · score ' + d.ceiling : '')"
+            tooltipPosition="top">
             <span class="vt-head">Ceiling</span>
             <span class="vt-num"
-              ><b>{{ p.ceilingWar | number: '1.2-2' }}</b><i>WAR</i>
-              @if (d.ceiling != null) {
-                <small>score {{ d.ceiling }}</small>
-              }</span
+              ><b>{{ p.ceilingWar | number: '1.2-2' }}</b><i>WAR</i></span
             >
           </div>
         }
       } @else {
-      <div class="vt">
-        <span class="vt-head">Value</span>
-        <span class="vt-num"
-          ><b>{{ v.war == null ? '—' : (v.war | number: '1.2-2') }}</b><i>WAR</i>
-          <small>score {{ v.score | number: '1.1-1' }}</small></span
-        >
-      </div>
-      @if (p.ceilingWar != null) {
-        <div class="vt" [pTooltip]="ceilingTitle" tooltipPosition="top">
-          <span class="vt-head">Ceiling</span>
+        <div class="vt" [pTooltip]="v.score == null ? '' : 'Score ' + (v.score | number: '1.1-1')"
+          tooltipPosition="top">
+          <span class="vt-head">Value</span>
           <span class="vt-num"
-            ><b>{{ p.ceilingWar | number: '1.2-2' }}</b><i>WAR</i></span
+            ><b>{{ v.war == null ? '—' : (v.war | number: '1.2-2') }}</b><i>WAR</i></span
           >
         </div>
+        @if (p.surplusWar != null) {
+          <div class="vt" pTooltip="Over the league's replacement at his spot" tooltipPosition="top">
+            <span class="vt-head">Surplus</span>
+            <span class="vt-num"
+              ><b>{{ p.surplusWar | number: '1.2-2' }}</b><i>WAR</i></span
+            >
+          </div>
+        }
+        @if (p.ceilingWar != null) {
+          <div class="vt" [pTooltip]="ceilingTitle" tooltipPosition="top">
+            <span class="vt-head">Ceiling</span>
+            <span class="vt-num"
+              ><b>{{ p.ceilingWar | number: '1.2-2' }}</b><i>WAR</i></span
+            >
+          </div>
+        }
       }
-      }
-      <div class="vt" [pTooltip]="v.talentNote ?? ''" tooltipPosition="top">
-        <span class="vt-head">{{ v.talent.label === 'ERA' ? 'Pitching' : 'Batting' }}</span>
+      <!-- where he's valued, and the talent he brings there -->
+      <div class="vt" [pTooltip]="v.tip" tooltipPosition="top">
+        <span class="vt-head">{{ v.roleLine }}</span>
         <span class="vt-num"
           ><b>{{ v.talent.value ?? '—' }}</b><i>{{ v.talent.label }}</i></span
         >
       </div>
-      <div class="vt" [pTooltip]="v.roleTip ?? ''" tooltipPosition="top">
-        <span class="vt-head">Valued at</span>
-        <span class="vt-num"
-          ><b>{{ v.role ?? '—' }}</b>
-          @if (v.roleStat) {
-            <small>{{ v.roleStat }}</small>
-          }</span
-        >
-      </div>
       <div class="vt">
-        <span class="vt-head">In-game OVR / POT</span>
+        <span class="vt-head">OVR / POT</span>
         <span class="vt-num"
           ><b>{{ p.inGameOverall ?? '—' }}<span class="vt-sep">/</span>{{ p.inGamePotential ?? '—' }}</b></span
         >
