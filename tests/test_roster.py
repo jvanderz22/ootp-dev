@@ -282,6 +282,20 @@ def test_a_lefty_heavy_lineup_carries_a_righty_bat_to_pinch_hit():
     assert got.war == pytest.approx(sum(w for _, w, _ in positions(got)))
 
 
+def test_a_righty_who_hits_lefties_starts_rather_than_waiting_to_pinch_hit():
+    # in a lefty-heavy lineup a starter bats against the lefties out of the
+    # pen too, so the righty with the glove starts at 2B against righties
+    # instead of sitting for a lefty bat to hit for him late
+    regulars = {p: hitter(f"{p} regular", [p], 2.0, vl=1.0) for p in FIELD if p != "2B"}
+    regulars["DH"] = hitter("DH regular", [], 2.0, vl=1.0)
+    lefty = hitter("lefty bat", ["2B"], vr=1.2, vl=0.1)
+    righty = hitter("righty glove", ["2B"], vr=0.5, vl=2.6, glove=0.9)
+    got = H.solve([x for x in team(**regulars, lefty=lefty, righty=righty) if x.name != "2B regular"])
+    assert dict(got.lineups["vR"])["2B"] is righty
+    assert got.mix["vR"]["vL"] > 0.5
+    assert H.start_war(righty, "2B", "vR", got.mix) > righty.war("2B", "vR")
+
+
 def test_the_opponent_brings_lefties_against_a_lefty_heavy_lineup():
     lineup = [(p, hitter(p, [p], 2.0, vl=-1.0)) for p in POSITIONS]
     balanced = [(p, hitter(p, [p], 2.0)) for p in POSITIONS]

@@ -2,7 +2,7 @@
 that make the most WAR across two lineups, vs RHP and vs LHP, with every
 position's rest days covered by a bench player who can play it.
 
-    maximize  sum_h w_h sum_{i,p} s[i,p,h] (1 - rest_p) war(i, p, h)
+    maximize  sum_h w_h sum_{i,p} s[i,p,h] (1 - rest_p) start(i, p, h)
               + sum_{i,p} b[i,p] rest_p war(i, p, blended)
               + sum_{i,p,h,r} ph[i,p,h,r] (rest_of_game(i, p, h, r) - pinch_h PINCH_MARGIN)
                               - out[i,p,h,r] rest_of_game(i, p, h, r)
@@ -33,11 +33,17 @@ MATCHUP of the time, else the league's share of lefties (`relievers`). That
 depends on the lineup, so the solve runs twice: on the league's mix, then on
 the mix against the lineups it picked.
 
+A starter's own PAs against the bullpen count the same way (`start_war`):
+RELIEF_SHARE of them at the relievers' hands, the rest at the starter's.
+Otherwise a regular who crushes lefties would only be paid for it off the
+bench, and the solve would sit him against righties to pinch hit him late.
+
 Batting order is set after the solve (`order`).
 """
 from dataclasses import dataclass, field
 
 from roster.inputs import HANDS, POSITIONS
+from roster.lineup import STARTER_INNINGS
 from roster.program import Program
 
 HITTERS = 13
@@ -78,6 +84,10 @@ GAMES = 162
 # yfmlb 2042), and how often the opponent gets the hand he wants (MATCHUP)
 LEFTY_RELIEVERS = 0.284
 MATCHUP = 0.7
+LEAGUE_MIX = {"vR": 1 - LEFTY_RELIEVERS, "vL": LEFTY_RELIEVERS}
+# the share of a starter's PAs against the bullpen: the innings after the
+# starting pitcher's
+RELIEF_SHARE = (9 - STARTER_INNINGS) / 9
 
 
 def rest(position) -> float:
@@ -86,6 +96,14 @@ def rest(position) -> float:
 
 def blended(hitter, position) -> float:
     return sum(HAND_WEIGHT[h] * hitter.war(position, h) for h in HANDS)
+
+
+def start_war(hitter, position, hand, mix) -> float:
+    """A full season starting at `position` in lineup `hand`: his PAs against
+    the starter at `hand`, RELIEF_SHARE of them against the relievers in
+    `mix[hand]`."""
+    late = sum(mix[hand][r] * (hitter.batting[r] - hitter.batting[hand]) for r in HANDS)
+    return hitter.war(position, hand) + RELIEF_SHARE * late
 
 
 def bat(hitter, hand) -> float:
@@ -108,10 +126,9 @@ def relievers(lineup) -> dict:
     """{hand: share of the relievers} that face `lineup` ([(position,
     Hitter)]): for each three in a row in the usual order, the hand that's
     worse for them MATCHUP of the time, else the league's mix."""
-    league = {"vR": 1 - LEFTY_RELIEVERS, "vL": LEFTY_RELIEVERS}
     players = [x for _, x in order(lineup, "vR")]
     if not players:
-        return league
+        return LEAGUE_MIX
     n = len(players)
     lefty = sum(sum(bat(players[(k + j) % n], "vL") - bat(players[(k + j) % n], "vR") for j in range(3)) < 0
                 for k in range(n)) / n
@@ -140,6 +157,11 @@ class Lineups:
     war: float              # season WAR from the 13, holes at 0, pinch hitting in
     # pinch hitting: {position: [(Hitter, pinch hits a game there, WAR)]}
     pinch: dict = field(default_factory=dict)
+    # {lineup hand: {reliever hand: share}} the solve priced the bullpen at
+    mix: dict = field(default_factory=lambda: {h: LEAGUE_MIX for h in HANDS})
+
+    def start_war(self, hitter, position, hand) -> float:
+        return start_war(hitter, position, hand, self.mix)
 
     @property
     def pinch_war(self) -> float:
@@ -160,8 +182,7 @@ def candidates(hitters) -> list:
 
 def solve(hitters, size=HITTERS) -> Lineups:
     pool = candidates(hitters)
-    league = {"vR": 1 - LEFTY_RELIEVERS, "vL": LEFTY_RELIEVERS}
-    first = _solve(pool, size, {h: league for h in HANDS})
+    first = _solve(pool, size, {h: LEAGUE_MIX for h in HANDS})
     return _solve(pool, size, {h: relievers(first.lineups[h]) for h in HANDS})
 
 
@@ -172,7 +193,7 @@ def _solve(pool, size, mix) -> Lineups:
         m.binary(("x", x.id))
         for p in x.fielding:
             for h in HANDS:
-                m.binary(("s", x.id, p, h), HAND_WEIGHT[h] * (1 - rest(p)) * x.war(p, h))
+                m.binary(("s", x.id, p, h), HAND_WEIGHT[h] * (1 - rest(p)) * start_war(x, p, h, mix))
             if rest(p) and p in x.covers:
                 m.var(("b", x.id, p), rest(p) * blended(x, p))
     for p in POSITIONS:
@@ -195,7 +216,7 @@ def _solve(pool, size, mix) -> Lineups:
                    **{k: BACKUP_CAP for k in regular}}, hi=0)
     _pinch(m, pool, mix)
     got, _ = m.solve()
-    return _read(pool, got)
+    return _read(pool, got, mix)
 
 
 def _pinch(m, pool, mix):
@@ -223,7 +244,7 @@ def _pinch(m, pool, mix):
         m.row({k: 1 for k in m.index if k[0] == "ph" and k[3] == h}, hi=MAX_PINCH)
 
 
-def _read(pool, got) -> Lineups:
+def _read(pool, got, mix) -> Lineups:
     on = lambda key: got.get(key, 0.0) > 0.5
     roster = [x for x in pool if on(("x", x.id))]
     lineups, war, holes = {}, 0.0, []
@@ -235,7 +256,7 @@ def _read(pool, got) -> Lineups:
                 holes.append(("start", p, h))
                 continue
             lineup.append((p, starter))
-            war += HAND_WEIGHT[h] * (1 - rest(p)) * starter.war(p, h)
+            war += HAND_WEIGHT[h] * (1 - rest(p)) * start_war(starter, p, h, mix)
         lineups[h] = order(lineup, h)
     backups = {}
     for p in POSITIONS:
@@ -263,7 +284,7 @@ def _read(pool, got) -> Lineups:
             e[2] += w
         pinch[p] = sorted((tuple(e) for e in merged.values()), key=lambda t: -t[2])
     war += sum(w for rows in pinch.values() for _, _, w in rows)
-    return Lineups(roster, lineups, backups, holes, war, pinch)
+    return Lineups(roster, lineups, backups, holes, war, pinch, mix)
 
 
 def order(lineup, hand) -> list:

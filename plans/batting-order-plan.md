@@ -172,6 +172,24 @@ The bench used to be valued only for rest days. Now the hitter program
   mix against the lineups it picked.
 - **It's linear,** so it fits the MILP: each lineup spot's starter is one
   binary, and the flows pair the pinch hitter with whoever starts there.
+- **Starters face the same relievers** (fixed 2026-11-23, your catch):
+  - A starter's PAs against the bullpen count at that mix, not at the
+    starting pitcher's hand. That's 38% of his PAs, the innings after the
+    starter's 5.6 (`start_war`).
+  - Before the fix, a righty who crushes lefties was only paid for it off
+    the bench. Moscow (WBF) sat Josef Rzehak (107/140 wRC+ vR/vL, a good
+    2B glove) against righties so he could pinch hit late. It started Omar
+    Bin Hatim, a first baseman, at 2B in his place, 0.03 WAR ahead.
+  - Now Rzehak starts at 2B and Bin Hatim drops off.
+  - Club hitting WAR is down a median 0.9 in yfmlb and 0.5 in WBF. Every
+    lineup now pays for the matchup relievers it draws.
+  - The best 26 changes for 23 of 32 yfmlb clubs and 76 of 100 WBF clubs,
+    most by a platoon or position swap.
+  - Pinch hitting falls to a median 0.33 WAR a club in yfmlb (from 0.51).
+  - San Diego drops the most, 2.9 WAR: its lefty-heavy vR lineup draws
+    lefty relievers. Chad Jackson now catches both ways, Danny Swanson
+    (101/62) drops off, and Bill Montelongo is back as C2.
+  - The tables and the San Diego notes below are from before the fix.
 
 Calibration against the simulator, eight yfmlb orgs at two a game:
 - Before the glove was scored, the solve credited about 70% of the
