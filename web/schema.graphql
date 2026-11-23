@@ -692,6 +692,8 @@ type Roster {
   offseason: Boolean!
   "active: the club's injured, longest out first"
   injured: [RosterInjury!]!
+  "best: its league ranks, once the league's rosters are solved (League → Roster WAR); never solved for this"
+  ranks: RosterRanks
 }
 
 type Query {

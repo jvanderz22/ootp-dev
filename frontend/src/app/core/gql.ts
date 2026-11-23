@@ -806,6 +806,7 @@ export const ROSTER = gql`
       carried
       offseason
       injured { days il player { ...RosterPlayerFields } }
+      ranks { war hitter starter reliever }
       war
       hitterWar
       pitcherWar

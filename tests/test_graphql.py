@@ -1017,6 +1017,21 @@ def test_league_rosters_ranks_every_org_and_keeps_the_solve(client, monkeypatch)
     assert gql(client, q, l=lid)["leagueRosters"]["teams"] == teams
 
 
+def test_the_roster_carries_its_league_ranks_once_the_league_is_solved(client):
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    _seed_snapshot(lid)
+    q = """query($l: ID!, $o: ID!, $v: String) { roster(leagueId: $l, orgId: $o, view: $v) {
+        war ranks { war hitter starter reliever } } }"""
+    # not solved yet: no ranks, and asking doesn't solve the league
+    assert gql(client, q, l=lid, o="46")["roster"]["ranks"] is None
+    teams = gql(client, """query($l: ID!) { leagueRosters(leagueId: $l) {
+        teams { orgId ranks { war hitter starter reliever } } } }""", l=lid)["leagueRosters"]["teams"]
+    want = next(t["ranks"] for t in teams if t["orgId"] == "46")
+    assert gql(client, q, l=lid, o="46")["roster"]["ranks"] == want
+    # ranks are of the best 26
+    assert gql(client, q, l=lid, o="46", v="active")["roster"]["ranks"] is None
+
+
 def test_the_active_roster_and_its_moves(client):
     lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
     _seed_snapshot(lid)

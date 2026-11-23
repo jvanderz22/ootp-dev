@@ -6,9 +6,9 @@ Roster page solves one org. This page solves all of them and compares them:
 - each org's WAR at every lineup position, weighted by who actually plays
   there.
 
-Status: steps 1-4 built 2026-11-22: the leaderboard, with the positions on
-it rather than a tab of their own (your call). Step 5 (ranks on the Roster
-page) is open.
+Status: all five steps built 2026-11-22: the leaderboard, with the
+positions on it rather than a tab of their own (your call), and the
+org's ranks in the Roster page header.
 - `roster/league.py`, `positions()` and the staff split; CLI `python -m
   roster --league yfmlb --all`. The GraphQL `leagueRosters` already carries
   each org's positions, for step 4.
@@ -144,6 +144,14 @@ The Roster header gets the org's league ranks once the league is solved,
 for example "#4 · Hit #2 · SP #9 · RP #15". Each rank links to Roster WAR.
 Nothing extra is solved for this: it's read from the league cache when
 that cache is there.
+
+Built 2026-11-22:
+- **Where it shows:** the Best 26 view only, since the ranks are of the
+  best 26. It reads "#1  Hit #1  SP #4  RP #2" beside the total, linking
+  to Roster WAR.
+- **When it shows:** only when the stored solve matches the current
+  snapshot and code (`service.league_ranks`). Until the League tab or a
+  refresh solves the league, the header has no ranks.
 
 ## Backend
 

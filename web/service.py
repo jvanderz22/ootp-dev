@@ -929,6 +929,33 @@ def _roster_code_version() -> str:
     return _roster_code[0]
 
 
+def _rosters_stamp(lg, meta) -> list:
+    """What a stored league solve is good for: the snapshot, the league and
+    the code."""
+    return [meta.get("version"), meta.get("fetched_at"), lg.get("league_url") or "",
+            _roster_code_version()]
+
+
+def league_ranks(league_id: str, org_id) -> "dict | None":
+    """An org's league ranks ({war, hitter, starter, reliever}) from the
+    stored league solve, or None when the league isn't solved for the current
+    snapshot and code. Never solves: the Roster page shouldn't wait ~10s on
+    every org for its header."""
+    lg, ctx = _league_ctx(league_id)
+    stamp = _rosters_stamp(lg, ctx.load_meta() or {})
+    hit = _league_rosters.get(league_id)
+    if hit is None or hit["stamp"] != stamp:
+        try:
+            hit = json.loads((ctx.snapshot_dir / _ROSTERS_FILE).read_text())
+        except (OSError, ValueError):
+            return None
+        if hit.get("stamp") != stamp:
+            return None
+        _league_rosters[league_id] = hit
+    team = next((t for t in hit["teams"] if t["org_id"] == str(org_id)), None)
+    return team["ranks"] if team else None
+
+
 def league_rosters(league_id: str, on_progress=None):
     """Every org's best 26 on current ratings, ranked: `{fetched_at, teams}`,
     or None before the first snapshot. While it solves, its running line is in
@@ -939,8 +966,7 @@ def league_rosters(league_id: str, on_progress=None):
     if not ctx.data_file.exists():
         return None
     meta = ctx.load_meta() or {}
-    stamp = [meta.get("version"), meta.get("fetched_at"), lg.get("league_url") or "",
-             _roster_code_version()]
+    stamp = _rosters_stamp(lg, meta)
     with _league_rosters_guard:
         lock = _league_rosters_locks.setdefault(league_id, threading.Lock())
     with lock:   # a second request waits for the first's solve

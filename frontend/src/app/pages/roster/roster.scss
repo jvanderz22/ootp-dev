@@ -12,6 +12,13 @@
 .total { display: flex; align-items: baseline; gap: 6px; }
 .war { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .unit { font-weight: 600; color: var(--text-dim); }
+/* the org's league ranks, to the Roster WAR leaderboard */
+.ranks {
+  display: inline-flex; align-items: baseline; gap: 10px;
+  font-size: 13px; color: var(--text-dim); text-decoration: none; font-variant-numeric: tabular-nums;
+}
+.ranks b { font-size: 15px; color: var(--text); }
+.ranks:hover span, .ranks:hover b { text-decoration: underline; }
 .notes {
   display: flex;
   flex-wrap: wrap;

@@ -656,6 +656,8 @@ export interface Roster {
   offseason: boolean;
   /** active: the club's injured, longest out first */
   injured: RosterInjury[];
+  /** best: its league ranks, once the league's rosters are solved */
+  ranks: RosterRanks | null;
   lineups: RosterLineup[];
   bench: RosterBench[];
   rotation: RosterArm[];

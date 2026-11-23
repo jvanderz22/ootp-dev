@@ -156,7 +156,10 @@ async def resolve_trade_list_players(_, __, league_id, list_id):
 
 @query.field("roster")
 async def resolve_roster(_, __, league_id, org_id, view="best"):
-    return await _off_loop(service.league_roster, league_id, org_id, view)
+    out = await _off_loop(service.league_roster, league_id, org_id, view)
+    if out is not None and (view or "best").lower() == "best":
+        out = {**out, "ranks": await _off_loop(service.league_ranks, league_id, out["org_id"])}
+    return out
 
 
 @query.field("rosterMoves")

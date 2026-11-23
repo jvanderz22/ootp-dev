@@ -95,6 +95,11 @@
       <span class="war">{{ r.war | number: '1.1-1' }}</span>
       <span class="unit">WAR</span>
     </div>
+    @if (r.ranks; as k) {
+      <a class="ranks" [routerLink]="['/league', leagueId(), 'league', 'roster-war']" title="League rank">
+        <b>#{{ k.war }}</b><span>Hit #{{ k.hitter }}</span><span>SP #{{ k.starter }}</span><span>RP #{{ k.reliever }}</span>
+      </a>
+    }
     @if (r.view === 'active' && r.offseason) {
       <span class="muted carried" title="Offseason">Best 26 of {{ r.carried }}</span>
     }

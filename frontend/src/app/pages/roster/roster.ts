@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DecimalPipe, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { DrawerModule } from 'primeng/drawer';
 
@@ -52,7 +52,7 @@ function lookup(name: string): RankedQuery {
  */
 @Component({
   selector: 'app-roster',
-  imports: [DecimalPipe, PercentPipe, NgTemplateOutlet, DrawerModule, PlayerDetailCardComponent, TabsComponent],
+  imports: [DecimalPipe, PercentPipe, NgTemplateOutlet, RouterLink, DrawerModule, PlayerDetailCardComponent, TabsComponent],
   host: { '(document:click)': 'closeTip()' },
   templateUrl: './roster.html',
   styleUrl: './roster.scss',
