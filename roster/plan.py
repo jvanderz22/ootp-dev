@@ -121,10 +121,18 @@ def covers(x) -> list:
 
 
 def backups(x, lineups) -> list:
-    """[(position, days)] he covers the starter's rest days at, most first."""
-    out = [(p, share * hitter_program.rest(p) * GAMES) for p, shares in lineups.backups.items()
-           for y, share in shares if y is x]
-    return sorted(out, key=lambda t: -t[1])
+    """[(position, days)] he covers the starter's rest days at, or plays
+    while its regular slides over to cover another's, most first."""
+    days = {}
+    for p, shares in lineups.backups.items():
+        for y, share in shares:
+            if y is x:
+                days[p] = days.get(p, 0.0) + share * hitter_program.rest(p) * GAMES
+    for p, rows in lineups.fills.items():
+        for y, games in rows:
+            if y is x:
+                days[p] = days.get(p, 0.0) + games * GAMES
+    return sorted(days.items(), key=lambda t: -t[1])
 
 
 def bench_role(x, lineups) -> str:
@@ -146,8 +154,7 @@ def bench_role(x, lineups) -> str:
 
 
 def backup_days(x, lineups) -> float:
-    return sum(share * hitter_program.rest(p) * GAMES for p, shares in lineups.backups.items()
-               for y, share in shares if y is x)
+    return sum(days for _, days in backups(x, lineups))
 
 
 PH = "PH"
@@ -181,6 +188,16 @@ def positions(lineups) -> list:
             e = played.setdefault(x.id, [x, 0.0, 0.0, set()])
             e[1] += share * rest
             e[2] += share * rest * hitter_program.blended(x, pos)
+        for x, games in lineups.fills.get(pos, ()):
+            e = played.setdefault(x.id, [x, 0.0, 0.0, set()])
+            e[1] += games
+            e[2] += games * hitter_program.blended(x, pos)
+        for x, q, p, share in lineups.slides:   # his games here on p's rest days
+            if q == pos:
+                games = share * hitter_program.rest(p)
+                e = played[x.id]
+                e[1] -= games
+                e[2] -= games * hitter_program.blended(x, pos)
         rows = sorted(played.values(), key=lambda e: -e[1])
         out.append((pos, sum(e[2] for e in rows),
                     [(x, share, war, next(iter(hands)) if len(hands) == 1 else None)

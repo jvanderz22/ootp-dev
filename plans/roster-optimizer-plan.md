@@ -78,6 +78,24 @@ What it reads, per player, from the value stage:
   second catcher. Capacity: one bench player's total backup days ≤ about
   a third of a season, so a utility man can cover the infield but not
   every position at once.
+- **Slides** (added 2026-11-23, your call):
+  - A position's rest days can also go to a vs-RHP regular who covers it.
+    He slides over, and a bench player plays his spot: one who covers it,
+    or anyone at DH. The bench player's days count toward his cap.
+  - Before, Berlin (WBF) showed "No backup CF". Lien Duong, its LF, covers
+    CF but starts against righties, and Takuma Akao (OF range 60) is too
+    far below average in CF to cover it. Now Duong slides to CF, Natividade
+    Codorniga plays LF, and the hole is gone.
+  - On prod's WBF snapshot, slides fill 18 of the 44 holes in the best 26s,
+    with clubs up a median 0.13 WAR. yfmlb clubs are up a median 0.12.
+  - Kansas City gains the most in yfmlb. Its 1B covers the outfield, so its
+    bench can carry two righty platoon bats.
+  - A few weak WBF clubs lose up to 0.8 WAR. They now pay to fill a hole,
+    which the hole penalty is there to make them do.
+  - Slides make the search slower, so the first pass (which only sets the
+    reliever mix) leaves them out.
+  - Hitter solves take about 2.2× as long: 14s for yfmlb's 32 clubs, the
+    slowest club 2.9s.
 - **Holes:** a slack variable per position at a large WAR penalty, so the
   program always solves and reports "no backup SS" instead of failing.
 

@@ -1,9 +1,12 @@
 """The hitter program (plans/roster-optimizer-plan.md, step 2): the 13 hitters
 that make the most WAR across two lineups, vs RHP and vs LHP, with every
-position's rest days covered by a bench player who can play it.
+position's rest days covered by a bench player who can play it, or by a
+regular who slides over while a bench player takes his spot.
 
     maximize  sum_h w_h sum_{i,p} s[i,p,h] (1 - rest_p) start(i, p, h)
               + sum_{i,p} b[i,p] rest_p war(i, p, blended)
+              + sum_{j,q,p} v[j,q,p] rest_p (war(j, p, blended) - war(j, q, blended))
+              + sum_{i,q} f[i,q] war(i, q, blended)
               + sum_{i,p,h,r} ph[i,p,h,r] (rest_of_game(i, p, h, r) - pinch_h PINCH_MARGIN)
                               - out[i,p,h,r] rest_of_game(i, p, h, r)
               - HOLE_WAR x (each unfilled start and rest day)
@@ -13,6 +16,13 @@ position's rest days covered by a bench player who can play it.
               one position a player a lineup, only on the 26
     b[i,p]    his share of p's rest days: only a player who covers p and
               isn't a vs-RHP regular, at most BACKUP_CAP of a season in all
+    v[j,q,p]  a slide: the share of p's rest days the vs-RHP regular at q,
+              who covers p, plays p instead
+    f[i,q]    the share of a season bench player i plays q while its
+              regular is away (one who covers q, or anyone at DH): it
+              balances sum_p rest_p v[., q, p], and counts toward his
+              BACKUP_CAP like b. Each p's rest days are b's, v's and the
+              hole's, summing to 1.
 
     ph[i,p,h,r]   his share of lineup h's games he pinch hits at p against a
                   reliever of hand r: only off lineup h, at a position he
@@ -152,13 +162,18 @@ def late(hitter, position, hand, reliever) -> float:
 class Lineups:
     roster: list            # the 13 Hitters
     lineups: dict           # {hand: [(position, Hitter)] in batting order}
-    backups: dict           # {position: [(Hitter, share of its rest days)]}
+    backups: dict           # {position: [(Hitter, share of its rest days)]}, sliding regulars in
     holes: list             # ("start", position, hand) / ("backup", position)
     war: float              # season WAR from the 13, holes at 0, pinch hitting in
     # pinch hitting: {position: [(Hitter, pinch hits a game there, WAR)]}
     pinch: dict = field(default_factory=dict)
     # {lineup hand: {reliever hand: share}} the solve priced the bullpen at
     mix: dict = field(default_factory=lambda: {h: LEAGUE_MIX for h in HANDS})
+    # slides: [(regular, from position, to position, share of its rest days)]
+    slides: list = field(default_factory=list)
+    # {position: [(bench Hitter, share of a season's games)]} he plays there
+    # while its regular slides over
+    fills: dict = field(default_factory=dict)
 
     def start_war(self, hitter, position, hand) -> float:
         return start_war(hitter, position, hand, self.mix)
@@ -182,12 +197,14 @@ def candidates(hitters) -> list:
 
 def solve(hitters, size=HITTERS) -> Lineups:
     pool = candidates(hitters)
-    first = _solve(pool, size, {h: LEAGUE_MIX for h in HANDS})
+    first = _solve(pool, size, {h: LEAGUE_MIX for h in HANDS}, slides=False)
     return _solve(pool, size, {h: relievers(first.lineups[h]) for h in HANDS})
 
 
-def _solve(pool, size, mix) -> Lineups:
-    """The program, relievers by hand `mix[h]` against lineup h."""
+def _solve(pool, size, mix, slides=True) -> Lineups:
+    """The program, relievers by hand `mix[h]` against lineup h. The first
+    pass, which only sets the mix, skips the slides: they make the search
+    two to three times slower."""
     m = Program()
     for x in pool:
         m.binary(("x", x.id))
@@ -196,27 +213,48 @@ def _solve(pool, size, mix) -> Lineups:
                 m.binary(("s", x.id, p, h), HAND_WEIGHT[h] * (1 - rest(p)) * start_war(x, p, h, mix))
             if rest(p) and p in x.covers:
                 m.var(("b", x.id, p), rest(p) * blended(x, p))
+    if slides:
+        _slides(m, pool)
     for p in POSITIONS:
         for h in HANDS:
             m.var(("hole", p, h), -HOLE_WAR * HAND_WEIGHT[h] * (1 - rest(p)))
             m.row({("hole", p, h): 1, **{("s", x.id, p, h): 1 for x in pool if p in x.fielding}}, 1, 1)
         if rest(p):
             m.var(("hole", p), -HOLE_WAR * rest(p))
-            m.row({("hole", p): 1, **{("b", x.id, p): 1 for x in pool if ("b", x.id, p) in m}}, 1, 1)
+            m.row({("hole", p): 1, **{("b", x.id, p): 1 for x in pool if ("b", x.id, p) in m},
+                   **{k: 1 for k in m.index if k[0] == "v" and k[3] == p}}, 1, 1)
     m.row({("x", x.id): 1 for x in pool}, min(size, len(pool)), min(size, len(pool)))
     for x in pool:
         for h in HANDS:
             m.row({("x", x.id): -1, **{("s", x.id, p, h): 1 for p in x.fielding}}, hi=0)
         regular = {("s", x.id, p, "vR"): 1 for p in x.fielding}
-        backs = [p for p in POSITIONS if ("b", x.id, p) in m]
-        for p in backs:
-            m.row({("b", x.id, p): 1, ("x", x.id): -1, **regular}, hi=0)
+        backs = {("b", x.id, p): rest(p) for p in POSITIONS if ("b", x.id, p) in m}
+        backs.update({("f", x.id, q): 1 for q in POSITIONS if ("f", x.id, q) in m})
+        for k in backs:
+            m.row({k: 1, ("x", x.id): -1, **regular}, hi=0)
         if backs:
-            m.row({**{("b", x.id, p): rest(p) for p in backs}, ("x", x.id): -BACKUP_CAP,
-                   **{k: BACKUP_CAP for k in regular}}, hi=0)
+            m.row({**backs, ("x", x.id): -BACKUP_CAP, **{k: BACKUP_CAP for k in regular}}, hi=0)
     _pinch(m, pool, mix)
     got, _ = m.solve()
     return _read(pool, got, mix)
+
+
+def _slides(m, pool):
+    """The slides (module docstring): on p's rest days the vs-RHP regular at
+    q moves to p (v), and a bench player takes q (f)."""
+    for q in POSITIONS:
+        fillers = [x for x in pool if q in x.fielding and (q == "DH" or q in x.covers)]
+        moves = [(x, p) for p in POSITIONS if rest(p) and p != q
+                 for x in pool if q in x.fielding and p in x.covers and p in x.fielding]
+        if not fillers or not moves:
+            continue
+        for x, p in moves:
+            m.var(("v", x.id, q, p), rest(p) * (blended(x, p) - blended(x, q)))
+            m.row({("v", x.id, q, p): 1, ("s", x.id, q, "vR"): -1}, hi=0)
+        for x in fillers:
+            m.var(("f", x.id, q), blended(x, q))
+        m.row({**{("v", x.id, q, p): rest(p) for x, p in moves},
+               **{("f", x.id, q): -1 for x in fillers}}, 0, 0)
 
 
 def _pinch(m, pool, mix):
@@ -258,15 +296,27 @@ def _read(pool, got, mix) -> Lineups:
             lineup.append((p, starter))
             war += HAND_WEIGHT[h] * (1 - rest(p)) * start_war(starter, p, h, mix)
         lineups[h] = order(lineup, h)
-    backups = {}
+    backups, slides, fills = {}, [], {}
     for p in POSITIONS:
         if not rest(p):
             continue
         shares = [(x, got[("b", x.id, p)]) for x in roster if got.get(("b", x.id, p), 0.0) > 1e-6]
-        backups[p] = sorted(shares, key=lambda t: -t[1])
         war += sum(share * rest(p) * blended(x, p) for x, share in shares)
+        for x in roster:
+            for q in POSITIONS:
+                share = got.get(("v", x.id, q, p), 0.0)
+                if share > 1e-6:
+                    slides.append((x, q, p, share))
+                    shares.append((x, share))
+                    war += share * rest(p) * (blended(x, p) - blended(x, q))
+        backups[p] = sorted(shares, key=lambda t: -t[1])
         if got.get(("hole", p), 0.0) > 1e-6:
             holes.append(("backup", p))
+    for q in POSITIONS:
+        rows = [(x, got[("f", x.id, q)]) for x in roster if got.get(("f", x.id, q), 0.0) > 1e-6]
+        if rows:
+            fills[q] = sorted(rows, key=lambda t: -t[1])
+            war += sum(games * blended(x, q) for x, games in rows)
     pinch = {}
     for h in HANDS:
         for p, starter in lineups[h]:
@@ -284,7 +334,7 @@ def _read(pool, got, mix) -> Lineups:
             e[2] += w
         pinch[p] = sorted((tuple(e) for e in merged.values()), key=lambda t: -t[2])
     war += sum(w for rows in pinch.values() for _, _, w in rows)
-    return Lineups(roster, lineups, backups, holes, war, pinch, mix)
+    return Lineups(roster, lineups, backups, holes, war, pinch, mix, slides, fills)
 
 
 def order(lineup, hand) -> list:

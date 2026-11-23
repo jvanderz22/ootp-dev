@@ -76,12 +76,19 @@ def test_the_bench_carries_a_second_catcher_over_a_better_bat():
 def test_backups_never_start_against_right_handers_and_keep_to_their_cap():
     got = H.solve(team())
     regulars = {x.id for _, x in got.lineups["vR"]}
+    sliding = {(x.id, p) for x, _, p, _ in got.slides}
     load = {}
     for p, shares in got.backups.items():
         for x, share in shares:
-            assert x.id not in regulars
             assert p in x.covers
+            if (x.id, p) in sliding:
+                continue
+            assert x.id not in regulars
             load[x.id] = load.get(x.id, 0.0) + share * H.rest(p)
+    for rows in got.fills.values():
+        for x, games in rows:
+            assert x.id not in regulars
+            load[x.id] = load.get(x.id, 0.0) + games
     assert all(days <= H.BACKUP_CAP + 1e-6 for days in load.values())
 
 
@@ -91,6 +98,21 @@ def test_a_position_nobody_else_covers_is_a_hole_not_a_failure():
                        UT2=hitter("UT2", ["3B"], 0.0, covers=no_ss)))
     assert ("backup", "SS") in got.holes
     assert H.rest("SS") * H.HOLE_WAR > 0
+
+
+def test_a_regular_who_covers_slides_over_and_the_bench_takes_his_spot():
+    # nobody on the bench plays SS, but the 3B regular does: on the SS's
+    # rest days he moves over and a utility man plays 3B
+    no_ss = [p for p in FIELD if p not in ("C", "SS")]
+    got = H.solve(team(**{"3B": hitter("3B regular", ["3B"], 2.0, covers=["SS"])},
+                       UT1=hitter("UT1", ["2B"], 0.0, covers=no_ss),
+                       UT2=hitter("UT2", ["3B"], 0.0, covers=no_ss)))
+    assert ("backup", "SS") not in got.holes
+    assert [(x.name, q, p) for x, q, p, _ in got.slides] == [("3B regular", "3B", "SS")]
+    assert [x.name for x, _ in got.backups["SS"]] == ["3B regular"]
+    assert sum(games for _, games in got.fills["3B"]) == pytest.approx(H.rest("SS"))
+    from roster.plan import positions
+    assert got.war == pytest.approx(sum(w for _, w, _ in positions(got)))
 
 
 def test_rest_days_go_to_the_better_backup():
