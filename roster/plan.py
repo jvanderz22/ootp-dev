@@ -97,8 +97,10 @@ def active(hitters, pitchers, pen, min_lefties=pitcher_program.MIN_LEFTIES, leag
 
 
 def injured(hitters, pitchers) -> list:
-    """The big-league club's injured, longest out first."""
-    hurt = [x for x in (*hitters, *pitchers) if x.status.injury_days and (x.status.active or x.status.on_il)]
+    """The big-league club's injured, longest out first: its active roster
+    and the MLB IL (a farmhand on a minor-league IL is left off)."""
+    hurt = [x for x in (*hitters, *pitchers) if x.status.injury_days
+            and (x.status.active or (x.status.on_il and x.level == "MLB"))]
     return sorted(hurt, key=lambda x: -x.status.injury_days)
 
 

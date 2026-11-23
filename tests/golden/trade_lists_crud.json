@@ -153,9 +153,11 @@
       "ofRange": 55,
       "turnDp": 35
      },
+     "greed": "N",
      "injuryProne": "Normal",
      "intelligence": "N",
      "leadership": "N",
+     "loyalty": "N",
      "pitching": {
       "armSlot": "Normal",
       "control": 20,
@@ -414,9 +416,11 @@
       "ofRange": 35,
       "turnDp": 20
      },
+     "greed": "N",
      "injuryProne": "Normal",
      "intelligence": "N",
      "leadership": "L",
+     "loyalty": "N",
      "pitching": {
       "armSlot": "Normal",
       "control": 30,
@@ -586,9 +590,11 @@
       "ofRange": 40,
       "turnDp": 25
      },
+     "greed": "N",
      "injuryProne": "Normal",
      "intelligence": "N",
      "leadership": "N",
+     "loyalty": "N",
      "pitching": {
       "armSlot": "Normal",
       "control": 25,

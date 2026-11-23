@@ -59,9 +59,11 @@
       "ofRange": 35,
       "turnDp": 20
      },
+     "greed": "N",
      "injuryProne": "Normal",
      "intelligence": "N",
      "leadership": "L",
+     "loyalty": "N",
      "pitching": {
       "armSlot": "Normal",
       "control": 30,
@@ -192,9 +194,11 @@
       "ofRange": 60,
       "turnDp": 60
      },
+     "greed": "N",
      "injuryProne": "Normal",
      "intelligence": "L",
      "leadership": "N",
+     "loyalty": "L",
      "pitching": {
       "armSlot": "Normal",
       "control": 35,
@@ -346,9 +350,11 @@
       "ofRange": 50,
       "turnDp": 20
      },
+     "greed": "N",
      "injuryProne": "Normal",
      "intelligence": "N",
      "leadership": "H",
+     "loyalty": "H",
      "pitching": {
       "armSlot": "Normal",
       "control": 35,
@@ -502,9 +508,11 @@
       "ofRange": 55,
       "turnDp": 35
      },
+     "greed": "N",
      "injuryProne": "Normal",
      "intelligence": "N",
      "leadership": "N",
+     "loyalty": "N",
      "pitching": {
       "armSlot": "Normal",
       "control": 20,
@@ -596,9 +604,11 @@
       "ofRange": 30,
       "turnDp": 20
      },
+     "greed": "N",
      "injuryProne": "Normal",
      "intelligence": "N",
      "leadership": "N",
+     "loyalty": "L",
      "pitching": {
       "armSlot": "Normal",
       "control": 35,

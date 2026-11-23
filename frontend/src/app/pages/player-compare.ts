@@ -17,6 +17,7 @@ import {
   RatingRow,
   battingSkillRows,
   fieldingRows,
+  bioRows,
   makeupRows,
   modifierGroup,
   otherComponents,
@@ -190,6 +191,7 @@ export class PlayerCompareComponent {
       rows: [
         numericRow('In-game OVR', A.inGameOverall, B.inGameOverall, 0),
         numericRow('In-game POT', A.inGamePotential, B.inGamePotential, 0),
+        ...align(bioRows(A), bioRows(B)).map((r) => textRow(r.label, r.a, r.b)),
         ...align(makeupRows(A), makeupRows(B)).map((r) => textRow(r.label, r.a, r.b)),
       ],
     });

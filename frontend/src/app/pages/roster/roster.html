@@ -39,14 +39,6 @@
   </table>
 </ng-template>
 
-<ng-template #gainTag let-l>
-  <span class="tags">
-    @if (l.gain >= 0.5) {
-      <span class="gain" title="Order's gain over best to worst by wRC+">+{{ l.gain | number: '1.0-0' }} runs</span>
-    }
-  </span>
-</ng-template>
-
 <ng-template #roleCell let-b>
   <span class="rl-wrap">
   <button
@@ -130,10 +122,7 @@
     <div class="hit-grid">
       @if (narrow()) {
         <section class="card">
-          <header class="sec-head">
-            <h3>Lineups</h3>
-            @for (l of lineups(); track l.hand) { <ng-container *ngTemplateOutlet="gainTag; context: { $implicit: l }" /> }
-          </header>
+          <header class="sec-head"><h3>Lineups</h3></header>
           <app-tabs level="sub" [items]="handTabs" [active]="hand()"
             (select)="hand.set($any($event))" label="Lineup" />
           @for (l of lineups(); track l.hand) {
@@ -143,10 +132,7 @@
       } @else {
         @for (l of lineups(); track l.hand) {
           <section class="card">
-            <header class="sec-head">
-              <h3>vs {{ l.hand === 'vR' ? 'RHP' : 'LHP' }}</h3>
-              <ng-container *ngTemplateOutlet="gainTag; context: { $implicit: l }" />
-            </header>
+            <header class="sec-head"><h3>vs {{ l.hand === 'vR' ? 'RHP' : 'LHP' }}</h3></header>
             <ng-container *ngTemplateOutlet="lineupTable; context: { $implicit: l }" />
           </section>
         }

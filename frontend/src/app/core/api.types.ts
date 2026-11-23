@@ -377,6 +377,8 @@ export interface PlayerRatings {
   workEthic: string | null;
   intelligence: string | null;
   leadership: string | null;
+  loyalty: string | null;
+  greed: string | null;
   adaptability: string | null;
   scoutingAccuracy: string | null;
   batting: Record<string, number | null>;

@@ -19,9 +19,10 @@ import {
   battingSkillRows,
   FIELDING_HEADS,
   fieldingMatrix,
-  gradeTone,
   hasModifiers,
   ledgerStat,
+  batsThrows,
+  bioRows,
   makeupRows,
   modifierGroup,
   otherComponents,
@@ -249,9 +250,16 @@ export class PlayerDetailCardComponent {
   );
 
   /** "Org · Team · Level" for live-league rows; empty in the draft-class view. */
+  /** "SP · Age 29 · S/L" */
+  protected readonly facts = computed(() => {
+    const p = this.player();
+    return [p.position, `Age ${p.age ?? '—'}`, batsThrows(p)].filter(Boolean).join(' · ');
+  });
+
+  /** His org and, in the minors, the club and level ("MLB" goes unsaid). */
   protected readonly orgLine = computed(() => {
     const p = this.player();
-    return [p.org, p.team && p.team !== p.org ? p.team : null, p.level]
+    return [p.org, p.team && p.team !== p.org ? p.team : null, p.level === 'MLB' ? null : p.level]
       .filter(Boolean)
       .join(' · ');
   });
@@ -294,12 +302,7 @@ export class PlayerDetailCardComponent {
   protected readonly showPitching = showPitching;
   protected readonly typeSeverity = typeSeverity;
 
-  /** p-tag severity for the scout-accuracy badge — no red, so it never reads
-   *  like the "drafted" tag. */
-  protected scoutSeverity(v: unknown): 'success' | 'warn' | 'secondary' {
-    const t = gradeTone(v);
-    return t === 'danger' ? 'warn' : t === 'warn' ? 'secondary' : 'success';
-  }
+  protected readonly bioRows = bioRows;
   protected readonly makeupRows = makeupRows;
   protected readonly battingSkillRows = battingSkillRows;
   protected readonly speedRows = speedRows;

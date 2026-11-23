@@ -4,19 +4,18 @@
     @if (showName()) {
       <span class="dh-name">{{ p.name }}</span>
     }
-    <p-tag [value]="p.type" [severity]="typeSeverity(p.type)" />
+    @if (p.type === 'Two-way') {
+      <p-tag [value]="p.type" [severity]="typeSeverity(p.type)" />
+    }
     @if (p.drafted) {
       <p-tag value="Drafted" severity="danger" />
     }
-    <span class="muted">{{ p.position }} · Age {{ p.age ?? '—' }}</span>
+    <span class="dh-facts">{{ facts() }}</span>
     @if (orgLine(); as ol) {
       <span class="muted">{{ ol }}</span>
     }
     @if (p.demand) {
       <span class="muted">Demand {{ p.demand }}</span>
-    }
-    @if (p.ratings?.scoutingAccuracy; as sct) {
-      <p-tag [value]="sct" [severity]="scoutSeverity(sct)" />
     }
     @if (p.statsPlusUrl; as spUrl) {
       <a class="splus-link" [href]="spUrl" target="_blank" rel="noopener noreferrer"
@@ -158,7 +157,7 @@
   <div class="detail-body">
     <div class="ratings">
       <section class="detail-section">
-        <h4>{{ isV2() ? 'Makeup' : 'Overview' }}</h4>
+        <h4>Bio</h4>
         <div class="stat-list">
           @if (!isV2()) {
             <div class="stat">
@@ -168,7 +167,7 @@
               <span>POT</span><b>{{ p.inGamePotential ?? '—' }}</b>
             </div>
           }
-          @for (m of makeupRows(p); track m[0]) {
+          @for (m of bioRows(p); track m[0]) {
             <div class="stat">
               <span>{{ m[0] }}</span
               ><b>{{ m[1] }}</b>
@@ -176,6 +175,20 @@
           }
         </div>
       </section>
+
+      @if (makeupRows(p).length) {
+        <section class="detail-section">
+          <h4>Makeup</h4>
+          <div class="stat-list">
+            @for (m of makeupRows(p); track m[0]) {
+              <div class="stat">
+                <span>{{ m[0] }}</span
+                ><b>{{ m[1] }}</b>
+              </div>
+            }
+          </div>
+        </section>
+      }
 
       @if (showBatting(p.type) && battingSkillRows(p).length) {
         <section class="detail-section">

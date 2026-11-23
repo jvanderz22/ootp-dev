@@ -10,9 +10,10 @@ import { TabItem, TabsComponent } from './tabs';
 /**
  * Org: one org's hub - its optimal 26 (Roster), its players on current
  * ratings, and its prospects. Any org, your own by default: another team's
- * roster shows what it needs. The picker switches org and keeps the sub-tab;
- * the star makes the shown org yours (the default for the Org tab and the
- * league's landing page).
+ * roster shows what it needs. The picker switches org and keeps the sub-tab.
+ * Until the league has a my org, a star sets the shown one (the default for
+ * the Org tab and the league's landing page); after that it's changed in the
+ * league's settings.
  */
 @Component({
   selector: 'app-org-shell',
@@ -34,18 +35,16 @@ import { TabItem, TabsComponent } from './tabs';
           <option [value]="o.id" [selected]="o.id === orgId()">{{ o.name }}</option>
         }
       </select>
-      @if (orgId()) {
+      @if (orgId() && league() && !league()!.myOrgId) {
         <button
           type="button"
           class="star"
-          [class.on]="isMine()"
           [disabled]="saving()"
-          [attr.aria-pressed]="isMine()"
-          [title]="isMine() ? 'Your org' : 'Make this your org'"
-          (click)="toggleMine()"
+          title="Make this your org"
+          (click)="setMine()"
         >
-          <i class="pi" [class.pi-star-fill]="isMine()" [class.pi-star]="!isMine()"></i>
-          <span class="lbl">{{ isMine() ? 'My org' : 'Set as my org' }}</span>
+          <i class="pi pi-star"></i>
+          <span class="lbl">Set as my org</span>
         </button>
       }
     </div>
@@ -55,7 +54,7 @@ import { TabItem, TabsComponent } from './tabs';
       <app-tabs level="sub" [items]="tabs()" label="Org" />
       <div class="view"><router-outlet /></div>
     } @else if (orgs().length) {
-      <p class="muted">Pick an org, then star it to make it yours.</p>
+      <p class="muted">Pick an org.</p>
     }
   `,
   styles: `
@@ -67,7 +66,6 @@ import { TabItem, TabsComponent } from './tabs';
     }
     .picker { min-width: 0; max-width: 320px; flex: 0 1 320px; font-weight: 600; }
     .star { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-    .star.on { color: var(--accent); border-color: var(--accent); }
     .star .pi { font-size: 13px; }
     .view { margin-top: 12px; }
     @media (max-width: 640px) {
@@ -90,11 +88,8 @@ export class OrgShellPage {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  private readonly league = computed(() =>
+  protected readonly league = computed(() =>
     this.leagues.leagues().find((lg) => lg.id === this.leagueId()),
-  );
-  protected readonly isMine = computed(
-    () => !!this.orgId() && this.league()?.myOrgId === this.orgId(),
   );
 
   protected readonly tabs = computed<TabItem[]>(() => {
@@ -131,11 +126,11 @@ export class OrgShellPage {
     void this.router.navigate(['/league', this.leagueId(), 'org', orgId, tab]);
   }
 
-  protected async toggleMine(): Promise<void> {
+  protected async setMine(): Promise<void> {
     this.saving.set(true);
     this.error.set(null);
     try {
-      await this.leagues.setMyOrg(this.leagueId(), this.isMine() ? null : this.orgId());
+      await this.leagues.setMyOrg(this.leagueId(), this.orgId());
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {

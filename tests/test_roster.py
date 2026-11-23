@@ -389,6 +389,19 @@ def test_the_active_view_leaves_off_the_injured_until_the_offseason(pen):
     assert got.offseason and "hurt SS" in {x.name for x in got.lineups.roster}
 
 
+def test_the_injured_are_the_big_league_clubs_only():
+    from roster.inputs import Status
+    from roster.plan import injured
+
+    active = _on(hitter("active", ["SS"]), injury_days=5)
+    mlb_il = hitter("MLB IL", ["2B"])
+    mlb_il.status = Status(injury_days=40, on_il=True)
+    farm_il = hitter("AAA IL", ["3B"])
+    farm_il.level = "AAA"
+    farm_il.status = Status(injury_days=60, on_il=True)
+    assert [x.name for x in injured([active, mlb_il, farm_il], [])] == ["MLB IL", "active"]
+
+
 def test_a_better_call_up_is_a_move_that_sends_a_regular_down(pen):
     from roster.moves import moves
     from roster.plan import active

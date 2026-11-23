@@ -104,18 +104,38 @@ export function showPitching(t: PlayerType): boolean {
 }
 
 // --------------------------------------------------- scouting attributes
+/** Bats / throws, e.g. "S/L" ("Switch" / "Left"); null when neither is known. */
+export function batsThrows(p: RankedPlayer): string | null {
+  const r = p.ratings;
+  const hand = (v: string | null | undefined) => (v ? v[0].toUpperCase() : '?');
+  return r && (r.batHand || r.throwHand) ? `${hand(r.batHand)}/${hand(r.throwHand)}` : null;
+}
+
+function given(rows: [string, string | null][]): [string, string][] {
+  return rows.filter(([, v]) => !!v) as [string, string][];
+}
+
+export function bioRows(p: RankedPlayer): [string, string][] {
+  const r = p.ratings;
+  if (!r) return [];
+  return given([
+    ['Bats / Throws', [r.batHand, r.throwHand].filter(Boolean).join(' / ') || null],
+    ['Durability', r.injuryProne],
+    ['Scouting', r.scoutingAccuracy],
+  ]);
+}
+
 export function makeupRows(p: RankedPlayer): [string, string][] {
   const r = p.ratings;
   if (!r) return [];
-  const rows: [string, string | null][] = [
-    ['Bats / Throws', [r.batHand, r.throwHand].filter(Boolean).join(' / ') || null],
-    ['Durability', r.injuryProne],
+  return given([
     ['Work ethic', r.workEthic],
     ['Intelligence', r.intelligence],
     ['Leadership', r.leadership],
+    ['Loyalty', r.loyalty],
+    ['Greed', r.greed],
     ['Adaptability', r.adaptability],
-  ];
-  return rows.filter(([, v]) => !!v) as [string, string][];
+  ]);
 }
 
 export function battingSkillRows(p: RankedPlayer): RatingRow[] {
