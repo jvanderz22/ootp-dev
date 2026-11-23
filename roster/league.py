@@ -1,6 +1,6 @@
-"""Every org's best 26 at once, for the league's Roster WAR page
-(plans/league-rosters-plan.md): each org's hitting, rotation and bullpen WAR,
-and its WAR at each lineup position, ranked against the league.
+"""Every org's best 26 (or active roster) at once, for the league's Roster
+WAR page (plans/league-rosters-plan.md): each org's hitting, rotation and
+bullpen WAR, and its WAR at each lineup position, ranked against the league.
 
 The same solve as one org's Roster page (roster/plan.py), less the next man
 up, with the snapshot read once for every org.
@@ -12,8 +12,8 @@ from pathlib import Path
 
 from roster import hitters as hitter_program
 from roster import pitchers as pitcher_program
-from roster.inputs import read
-from roster.plan import Plan, _player, holes, notes, positions
+from roster.inputs import has_status, read
+from roster.plan import NoStatus, Plan, _player, active, holes, notes, positions
 
 # the league ranks: each split's key in a summary, and its key in `ranks`
 SPLITS = {"war": "war", "hitter_war": "hitter", "starter_war": "starter", "reliever_war": "reliever"}
@@ -63,19 +63,36 @@ def ranked(teams) -> list:
     return sorted(teams, key=lambda t: t["ranks"]["war"])
 
 
-def solve(players_csv, orgs: dict, url=None, progress=None) -> list:
-    """`orgs` is {org id: name}. `progress(done, total)` after each org."""
+def solve(players_csv, orgs: dict, url=None, progress=None, view="best", league_date=None) -> list:
+    """`orgs` is {org id: name}. `progress(done, total)` after each org.
+    `view` as roster/plan.solve's: "best" or "active"."""
     rows = rows_by_org(players_csv, orgs)
+    if view == "active" and not has_status([r for rs in rows.values() for r in rs]):
+        raise NoStatus("Refresh from StatsPlus to pull active rosters.")
     pen = pitcher_program.Pen()
     teams = []
     for n, (org, name) in enumerate(orgs.items(), 1):
         hitters, pitchers = read(rows.get(int(org), []))
-        plan = Plan(hitters, pitchers, hitter_program.solve(hitters),
-                    pitcher_program.solve(pitchers, pen), pen)
+        if view == "active":
+            plan = active(hitters, pitchers, pen, league_date=league_date)
+        else:
+            plan = Plan(hitters, pitchers, hitter_program.solve(hitters),
+                        pitcher_program.solve(pitchers, pen), pen)
         teams.append(summary(org, name, plan, url))
         if progress:
             progress(n, len(orgs))
     return ranked(teams)
+
+
+def against(teams, best) -> list:
+    """Each active roster's WAR less its org's best 26, in total and by part
+    (`vs_best`)."""
+    by_org = {t["org_id"]: t for t in best}
+    for t in teams:
+        b = by_org.get(t["org_id"])
+        t["vs_best"] = None if b is None else {
+            name: round(t[key] - b[key], 2) for key, name in SPLITS.items()}
+    return teams
 
 
 _ROOT = Path(__file__).resolve().parent.parent

@@ -635,7 +635,12 @@ export interface RosterTeam {
   holes: string[];
   /** C 1B 2B 3B SS LF CF RF DH; they add up to hitterWar */
   positions: RosterPositionWar[];
+  /** active: its WAR less the org's best 26, in total and by part */
+  vsBest: RosterRanksWar | null;
 }
+
+/** WAR in total and by part. */
+export type RosterRanksWar = Record<keyof RosterRanks, number>;
 
 export interface LeagueRosters {
   fetchedAt: string | null;

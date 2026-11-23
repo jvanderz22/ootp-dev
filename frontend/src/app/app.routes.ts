@@ -85,6 +85,12 @@ export const routes: Routes = [
                   import('./pages/roster-war/roster-war').then((m) => m.RosterWarPage),
               },
               {
+                path: 'roster-war/active',
+                data: { view: 'active' },
+                loadComponent: () =>
+                  import('./pages/roster-war/roster-war').then((m) => m.RosterWarPage),
+              },
+              {
                 path: 'systems',
                 loadComponent: () =>
                   import('./pages/system-rankings/system-rankings').then(

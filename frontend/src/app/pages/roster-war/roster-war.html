@@ -10,8 +10,8 @@
   <span class="org-cell">
     <a [routerLink]="orgLink(t)" [title]="t.orgName">{{ narrow() ? t.orgShort : t.orgName }}</a>
     @if (t.holes.length) {
-      <span class="hole-wrap">
-        <button type="button" class="hole" [title]="narrow() ? '' : t.holes.join('\n')"
+      <span class="hole-wrap" (mouseenter)="hoverTip(t.orgId, true)" (mouseleave)="hoverTip(t.orgId, false)">
+        <button type="button" class="hole"
           [attr.aria-label]="t.holes.join(', ')" [attr.aria-expanded]="tipFor() === t.orgId"
           (click)="toggleTip(t.orgId, $event)">
           <i class="pi pi-exclamation-triangle"></i>
@@ -25,12 +25,8 @@
 </ng-template>
 
 @if (data(); as d) {
-  @if (narrow()) {
-    <app-tabs level="sub" class="views" [items]="viewTabs" [active]="view()"
-      (select)="setView($event)" label="Position" />
-  }
   <div class="head">
-    <span class="muted">Best 26</span>
+    <app-tabs level="sub" class="roster-tabs" [items]="rosterTabs()" label="Roster" />
     @if (!narrow()) {
       <span class="legend" aria-hidden="true">
         <span><i class="sw hit"></i>Hit</span>
@@ -39,6 +35,10 @@
       </span>
     }
   </div>
+  @if (narrow()) {
+    <app-tabs level="sub" class="views" [items]="viewTabs" [active]="view()"
+      (select)="setView($event)" label="Position" />
+  }
 
   <div class="scroll">
     @if (phonePosition(); as pos) {
@@ -49,7 +49,7 @@
         </thead>
         <tbody>
           @for (t of teams(); track t.orgId) {
-            <tr [class.mine]="t.orgId === myOrgId()" (click)="openOrg(t, $event)">
+            <tr [class.mine]="t.orgId === myOrgId()">
               <td class="n muted">{{ at(t, pos).rank }}</td>
               <td class="org">
                 <ng-container *ngTemplateOutlet="orgCell; context: { $implicit: t }" />
@@ -78,6 +78,17 @@
                   }
                 </button>
               </th>
+              @if (c.key === 'war' && rosterView === 'active') {
+                <th class="num delta-h" [attr.aria-sort]="ariaSort('delta')">
+                  <button type="button" class="sort" [class.on]="sort().key === 'delta'"
+                    title="vs best 26" (click)="setSort('delta')">
+                    Δ
+                    @if (sort().key === 'delta') {
+                      <i class="pi" [class.pi-arrow-down]="!sort().asc" [class.pi-arrow-up]="sort().asc"></i>
+                    }
+                  </button>
+                </th>
+              }
             }
             @if (!narrow()) {
               @for (p of positions; track p; let first = $first) {
@@ -95,22 +106,38 @@
           </tr>
         </thead>
         <tbody>
-          @for (t of teams(); track t.orgId) {
-            <tr [class.mine]="t.orgId === myOrgId()" (click)="openOrg(t, $event)">
-              <td class="n muted">{{ rank(t) }}</td>
+          @for (t of teams(); track t.orgId; let row = $index) {
+            <tr [class.mine]="t.orgId === myOrgId()">
+              <td class="n muted">{{ rank(t, row) }}</td>
               <td class="org"><ng-container *ngTemplateOutlet="orgCell; context: { $implicit: t }" /></td>
               @for (c of columns; track c.key) {
                 <td class="num" [class.strong]="c.key === 'war'">
                   {{ c.value(t) | number: '1.1-1' }}
-                  @if (!narrow() && sort().key !== c.key) { <span class="rk">{{ t.ranks[c.key] }}</span> }
+                  @if (!narrow()) { <span class="rk">{{ t.ranks[c.key] }}</span> }
                 </td>
+                @if (c.key === 'war' && rosterView === 'active') {
+                  <td class="num delta">
+                    @if (t.vsBest; as d) {
+                      <span class="d-wrap" (mouseenter)="hoverTip(t.orgId + ':d', true)"
+                        (mouseleave)="hoverTip(t.orgId + ':d', false)">
+                        <button type="button" class="dv" [class.short]="d.war <= -0.5"
+                          [attr.aria-label]="deltaTip(t)" [attr.aria-expanded]="tipFor() === t.orgId + ':d'"
+                          (click)="toggleTip(t.orgId + ':d', $event)">{{ signed(d.war) }}</button>
+                        @if (tipFor() === t.orgId + ':d') {
+                          <span class="tip right" role="tooltip">{{ deltaTip(t) }}</span>
+                        }
+                      </span>
+                    }
+                  </td>
+                }
               }
               @if (!narrow()) {
                 @for (p of positions; track p; let first = $first) {
                   <td class="pc" [class.first]="first">
-                    <span class="pc-wrap">
+                    <span class="pc-wrap" (mouseenter)="hoverTip(t.orgId + ':' + p, true)"
+                      (mouseleave)="hoverTip(t.orgId + ':' + p, false)">
                       <button type="button" class="pv" [style.background]="tint(at(t, p))"
-                        [title]="cellTip(at(t, p))" [attr.aria-expanded]="tipFor() === t.orgId + ':' + p"
+                        [attr.aria-expanded]="tipFor() === t.orgId + ':' + p"
                         (click)="toggleTip(t.orgId + ':' + p, $event)">
                         {{ at(t, p).war | number: '1.1-1' }}
                       </button>

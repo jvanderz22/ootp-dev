@@ -58,7 +58,6 @@
   white-space: nowrap;
   vertical-align: middle;
 }
-.lb tbody tr { cursor: pointer; }
 .lb tbody tr:hover td { background: var(--bg-elev-2); }
 .lb tr.mine td { background: var(--bg-elev); font-weight: 600; }
 .lb tr.mine td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
@@ -71,17 +70,20 @@
 .org a:hover { color: var(--accent); }
 .org-cell { display: inline-flex; align-items: center; gap: 6px; }
 
-/* a split's league rank, beside it */
+/* a split's league rank, beside it, in a fixed slot so the numbers line up;
+   the header steps in by the same slot to sit over the number */
 .rk {
   display: inline-block;
-  min-width: 1.6em;
+  width: 18px;
+  padding-left: 4px;
   color: var(--text-dim);
   font-size: 10px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   text-align: left;
   vertical-align: baseline;
-  padding-left: 3px;
 }
+.lb.wide th.num { padding-right: 26px; }
 
 .sort {
   display: inline-flex;
@@ -118,6 +120,23 @@
 }
 .pv:hover:not(:disabled) { outline: 1px solid var(--border); }
 .tip.right { left: auto; right: 0; text-align: left; }
+
+/* active: Δ, the active roster less its best 26; its parts on hover or tap */
+.lb.wide th.delta-h { padding-right: 8px; }
+.d-wrap { position: relative; display: inline-flex; }
+.dv {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+.dv:hover:not(:disabled) { background: none; color: var(--text); }
+.dv.short { color: var(--tone-weak); font-weight: 600; }
+
+.roster-tabs { flex: 0 1 auto; }
 .who {
   display: block;
   margin-top: 2px;

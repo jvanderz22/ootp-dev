@@ -505,14 +505,15 @@ export class ApiService {
     }
   }
 
-  /** Every org's best 26, ranked; null before the first snapshot. The first
-   *  call for a snapshot solves the league (~10s; progress under "rosters"). */
-  async leagueRosters(leagueId: string): Promise<LeagueRosters | null> {
+  /** Every org's best 26 (or active roster), ranked; null before the first
+   *  snapshot. The first call for a snapshot solves the league (~10s;
+   *  progress under "rosters"). */
+  async leagueRosters(leagueId: string, view: 'best' | 'active' = 'best'): Promise<LeagueRosters | null> {
     try {
       const res = await firstValueFrom(
         this.apollo.query<{ leagueRosters: LeagueRosters | null }>({
           query: LEAGUE_ROSTERS,
-          variables: { leagueId },
+          variables: { leagueId, view },
           fetchPolicy: 'network-only',
         }),
       );

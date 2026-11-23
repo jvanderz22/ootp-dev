@@ -40,11 +40,10 @@
 </ng-template>
 
 <ng-template #roleCell let-b>
-  <span class="rl-wrap">
+  <span class="rl-wrap" (mouseenter)="hoverTip(b.player.id, true)" (mouseleave)="hoverTip(b.player.id, false)">
   <button
     type="button"
     class="rl"
-    [title]="narrow() ? '' : coverage(b)"
     [attr.aria-expanded]="tipFor() === b.player.id"
     (click)="toggleTip(b.player.id, $event)"
   >

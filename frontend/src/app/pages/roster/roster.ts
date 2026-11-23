@@ -132,7 +132,15 @@ export class RosterPage {
 
   protected toggleTip(id: string, ev: Event): void {
     ev.stopPropagation();
-    this.tipFor.set(this.tipFor() === id ? null : id);
+    // desktop opens it on hover, so a click there leaves it open
+    this.tipFor.set(this.tipFor() === id && this.narrow() ? null : id);
+  }
+
+  /** Desktop: the tooltip follows the pointer. */
+  protected hoverTip(id: string, on: boolean): void {
+    if (this.narrow()) return;
+    if (on) this.tipFor.set(id);
+    else if (this.tipFor() === id) this.tipFor.set(null);
   }
 
   protected closeTip(): void {

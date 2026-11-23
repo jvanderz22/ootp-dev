@@ -56,9 +56,10 @@ them: show the number, name it in a word or two, and stop.
 - **Tabs carry a `short` label for phones** when the long one won't fit
   ("Prospects" → "Farm", "Best 26" → "Best"). Five top tabs must fit at
   390px with no sideways scroll.
-- **Tooltips work on touch.** Hover `title` on desktop, plus tap to open and
-  tap elsewhere to close (see the bench role and the leaderboard's ⚠). A
-  tooltip is a phrase or a short list, never a paragraph.
+- **Tooltips work on touch.** The same tip element opens on hover on desktop
+  (no native `title` beside it) and on tap on phones, closing on a tap
+  elsewhere (see the bench role and the leaderboard's ⚠ and position cells).
+  A tooltip is a phrase or a short list, never a paragraph.
 
 ## Phones (max-width 640px, `Viewport.narrow`)
 

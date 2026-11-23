@@ -876,8 +876,8 @@ export const ROSTER = gql`
 `;
 
 export const LEAGUE_ROSTERS = gql`
-  query LeagueRosters($leagueId: ID!) {
-    leagueRosters(leagueId: $leagueId) {
+  query LeagueRosters($leagueId: ID!, $view: String) {
+    leagueRosters(leagueId: $leagueId, view: $view) {
       fetchedAt
       teams {
         orgId
@@ -889,6 +889,7 @@ export const LEAGUE_ROSTERS = gql`
         relieverWar
         holes
         ranks { war hitter starter reliever }
+        vsBest { war hitter starter reliever }
         positions {
           position
           war

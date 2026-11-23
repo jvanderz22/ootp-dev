@@ -168,5 +168,5 @@ async def resolve_roster_moves(_, __, league_id, org_id):
 
 
 @query.field("leagueRosters")
-async def resolve_league_rosters(_, __, league_id):
-    return await _off_loop(service.league_rosters, league_id)
+async def resolve_league_rosters(_, __, league_id, view="best"):
+    return await _off_loop(service.league_rosters, league_id, None, view)

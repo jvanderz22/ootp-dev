@@ -42,16 +42,25 @@ const PARTS: { part: 'hit' | 'sp' | 'rp'; value: (t: RosterTeam) => number }[] =
   { part: 'rp', value: (t) => t.relieverWar },
 ];
 
+/** Active: the sort key for Δ, the active roster less the best 26. */
+const DELTA = 'delta';
+
 const above = (x: number) => Math.max(0, x);
+/** "+0.4", "−1.2" (a true minus), "0.0" */
+const signed = (x: number) => {
+  const v = Math.round(x * 10) / 10;
+  return v > 0 ? `+${v.toFixed(1)}` : v < 0 ? `−${(-v).toFixed(1)}` : '0.0';
+};
 const surname = (name: string) => name.split(' ').slice(1).join(' ') || name;
 
 /**
  * League → Roster WAR: every org's best 26 on current ratings, ranked
- * (plans/league-rosters-plan.md). Roster WAR and its split into hitters,
+ * (plans/league-rosters-plan.md); or, on the Active tab, its active roster,
+ * with Δ, what it leaves short of its best 26. Roster WAR and its split into hitters,
  * rotation and bullpen, each with its league rank; then the hitting by
  * lineup position, each cell tinted by its rank in that column, with who
  * plays it (and how much) on hover or tap. A stacked bar on one scale for
- * every org on a wide screen. A row opens that org's Roster page.
+ * every org on a wide screen. The org's name opens its Roster page.
  *
  * The first visit after a snapshot solves the league (~10s, usually done by
  * the refresh); its progress line shows meanwhile.
@@ -75,6 +84,14 @@ export class RosterWarPage implements OnDestroy {
   protected readonly narrow = inject(Viewport).narrow;
 
   protected readonly leagueId = routeParam(this.route, 'id');
+  protected readonly rosterView: 'best' | 'active' = this.route.snapshot.data['view'] ?? 'best';
+  protected readonly rosterTabs = computed<TabItem[]>(() => {
+    const base = ['/league', this.leagueId(), 'league', 'roster-war'];
+    return [
+      { label: 'Best 26', short: 'Best', link: base, exact: true },
+      { label: 'Active', link: [...base, 'active'] },
+    ];
+  });
   protected readonly columns = COLUMNS;
   protected readonly positions = POSITIONS;
   protected readonly viewTabs = VIEW_TABS;
@@ -144,7 +161,7 @@ export class RosterWarPage implements OnDestroy {
     };
     void poll();
     try {
-      const got = await this.api.leagueRosters(id);
+      const got = await this.api.leagueRosters(id, this.rosterView);
       if (id === this.leagueId()) this.data.set(got);
     } catch (e) {
       this.error.set((e as Error).message);
@@ -160,6 +177,7 @@ export class RosterWarPage implements OnDestroy {
   }
 
   private value(t: RosterTeam, key: string): number {
+    if (key === DELTA) return t.vsBest?.war ?? 0;
     const c = COLUMNS.find((c) => c.key === key);
     return c ? c.value(t) : this.at(t, key).war;
   }
@@ -185,8 +203,9 @@ export class RosterWarPage implements OnDestroy {
   }
 
   /** The # column: the org's rank in what it's sorted by. */
-  protected rank(t: RosterTeam): number {
+  protected rank(t: RosterTeam, row: number): number {
     const key = this.phonePosition() ?? this.sort().key;
+    if (key === DELTA) return row + 1;
     return POSITIONS.includes(key) ? this.at(t, key).rank : t.ranks[key as Part];
   }
 
@@ -213,6 +232,14 @@ export class RosterWarPage implements OnDestroy {
     return [`${cell.position} #${cell.rank}`, ...(rows.length ? rows : ['None'])].join('\n');
   }
 
+  /** Active: Δ by part, for its tooltip. */
+  protected deltaTip(t: RosterTeam): string {
+    const d = t.vsBest;
+    return d ? `Hit ${signed(d.hitter)} · SP ${signed(d.starter)} · RP ${signed(d.reliever)}` : '';
+  }
+
+  protected readonly signed = signed;
+
   protected segments(t: RosterTeam) {
     return PARTS.map((p) => ({ part: p.part, width: (above(p.value(t)) / this.scale()) * 100 }));
   }
@@ -221,19 +248,21 @@ export class RosterWarPage implements OnDestroy {
     return ['/league', this.leagueId(), 'org', t.orgId, 'roster'];
   }
 
-  /** A tap anywhere on the row opens the org, except on its link or a tip. */
-  protected openOrg(t: RosterTeam, ev: Event): void {
-    if ((ev.target as HTMLElement).closest('a, button')) return;
-    void this.router.navigate(this.orgLink(t));
-  }
-
   /** The open tooltip (tap; phones have no hover): an org's holes (its id),
    *  or one of its position cells ("id:SS"). */
   protected readonly tipFor = signal<string | null>(null);
 
   protected toggleTip(id: string, ev: Event): void {
     ev.stopPropagation();
-    this.tipFor.set(this.tipFor() === id ? null : id);
+    // desktop opens it on hover, so a click there leaves it open
+    this.tipFor.set(this.tipFor() === id && this.narrow() ? null : id);
+  }
+
+  /** Desktop: the tooltip follows the pointer. */
+  protected hoverTip(id: string, on: boolean): void {
+    if (this.narrow()) return;
+    if (on) this.tipFor.set(id);
+    else if (this.tipFor() === id) this.tipFor.set(null);
   }
 
   protected closeTip(): void {

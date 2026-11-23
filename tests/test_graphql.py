@@ -1017,6 +1017,24 @@ def test_league_rosters_ranks_every_org_and_keeps_the_solve(client, monkeypatch)
     assert gql(client, q, l=lid)["leagueRosters"]["teams"] == teams
 
 
+def test_league_rosters_active_ranks_the_active_rosters_against_their_best(client):
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    _seed_snapshot(lid)
+    q = """query($l: ID!, $v: String) { leagueRosters(leagueId: $l, view: $v) { teams {
+        orgId war hitterWar starterWar relieverWar ranks { war }
+        vsBest { war hitter starter reliever } } } }"""
+    best = {t["orgId"]: t for t in gql(client, q, l=lid, v="best")["leagueRosters"]["teams"]}
+    assert all(t["vsBest"] is None for t in best.values())
+    teams = gql(client, q, l=lid, v="active")["leagueRosters"]["teams"]
+    assert [t["ranks"]["war"] for t in teams] == list(range(1, len(teams) + 1))
+    for t in teams:
+        b = best[t["orgId"]]
+        assert t["vsBest"]["war"] == pytest.approx(t["war"] - b["war"], abs=0.01)
+        assert t["vsBest"]["hitter"] == pytest.approx(t["hitterWar"] - b["hitterWar"], abs=0.01)
+    resp = client.post("/graphql/", json={"query": q, "variables": {"l": lid, "v": "worst"}})
+    assert "isn't one of" in resp.json()["errors"][0]["message"]
+
+
 def test_the_roster_carries_its_league_ranks_once_the_league_is_solved(client):
     lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
     _seed_snapshot(lid)

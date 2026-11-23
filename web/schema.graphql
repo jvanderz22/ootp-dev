@@ -451,14 +451,14 @@ type OrgProspectSummary {
   topProspects: [RankedPlayer!]!
 }
 
-"Every org's best 26 on current ratings, ranked (the Roster WAR page)."
+"Every org's best 26 or active roster on current ratings, ranked (the Roster WAR page)."
 type LeagueRosters {
   fetchedAt: String
   "best WAR first"
   teams: [RosterTeam!]!
 }
 
-"One org's best 26, in total and by part."
+"One org's best 26 (or active roster), in total and by part."
 type RosterTeam {
   orgId: ID!
   orgName: String!
@@ -475,6 +475,16 @@ type RosterTeam {
   notes: [String!]!
   "C 1B 2B 3B SS LF CF RF DH, then PH (pinch hitting); they add up to hitterWar"
   positions: [RosterPositionWar!]!
+  "active only: its WAR less the org's best 26, in total and by part"
+  vsBest: RosterSplits
+}
+
+"WAR in total and by part."
+type RosterSplits {
+  war: Float!
+  hitter: Float!
+  starter: Float!
+  reliever: Float!
 }
 
 "An org's league rank (1 = best) in each part."
@@ -753,8 +763,8 @@ type Query {
   roster(leagueId: ID!, orgId: ID!, view: String = "best"): Roster
   "The moves that add the most WAR to an org's active roster; null before the first snapshot."
   rosterMoves(leagueId: ID!, orgId: ID!): RosterMoves
-  "Every org's best 26, best first; null before the first snapshot. Solved once a snapshot (~10s)."
-  leagueRosters(leagueId: ID!): LeagueRosters
+  "Every org's best 26 (view best) or active roster (view active), best first; null before the first snapshot. Solved once a snapshot (~10s)."
+  leagueRosters(leagueId: ID!, view: String = "best"): LeagueRosters
 }
 
 type Mutation {
