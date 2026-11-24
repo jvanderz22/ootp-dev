@@ -130,25 +130,32 @@ def _outcomes(event, outs, bases, batter_speed, runner_speed):
     return out
 
 
+@lru_cache(maxsize=4096)
+def _by_event(batter_speed, runner_speed) -> tuple:
+    """(T, R, A) per event, [event, ...]: transitions' terms for a PA that
+    is that event for sure. They depend only on the two runners' speeds, so
+    they're shared by both hands and every Game."""
+    T, R, A = np.zeros((len(EVENTS), 24, 24)), np.zeros((len(EVENTS), 24)), np.zeros((len(EVENTS), 24))
+    for e, event in enumerate(EVENTS):
+        for outs in range(3):
+            for bases in range(8):
+                s = outs * 8 + bases
+                for q, o, b, r in _outcomes(event, outs, bases, batter_speed, runner_speed):
+                    if o >= 3:
+                        A[e, s] += q
+                    else:
+                        T[e, s, o * 8 + b] += q
+                        R[e, s] += q * r
+    return T, R, A
+
+
 def transitions(events: dict, batter_speed, runner_speed):
     """(T, R, A) for one batter: T[s, s'] the chance of each base-out state
     after his PA from state s (outs * 8 + bases, under three outs), R[s] his
     expected runs, A[s] the chance the inning ends."""
-    T, R, A = np.zeros((24, 24)), np.zeros(24), np.zeros(24)
-    for outs in range(3):
-        for bases in range(8):
-            s = outs * 8 + bases
-            for event in EVENTS:
-                p = float(events.get(event, 0.0))
-                if p <= 0:
-                    continue
-                for q, o, b, r in _outcomes(event, outs, bases, batter_speed, runner_speed):
-                    if o >= 3:
-                        A[s] += p * q
-                    else:
-                        T[s, o * 8 + b] += p * q
-                        R[s] += p * q * r
-    return T, R, A
+    p = np.array([max(float(events.get(event, 0.0)), 0.0) for event in EVENTS])
+    T, R, A = _by_event(batter_speed, runner_speed)
+    return np.tensordot(p, T, 1), p @ R, p @ A
 
 
 class Game:
@@ -170,6 +177,8 @@ class Game:
         self.starter = starter
         self.matchup = MATCHUP if matchup is None else matchup
         self._t = {}
+        self._stacked = {}
+        self._scores = {}
 
     def _events(self, i, hand):
         events = self.hitters[i][0]
@@ -183,47 +192,106 @@ class Game:
             self._t[key] = transitions(self._events(i, hand), self.hitters[i][1], self.hitters[before][2])
         return self._t[key]
 
-    def innings(self, order, hand) -> tuple:
-        """(runs[L], ends[L, L']) for an inning against `hand` led off by
-        slot L: its expected runs, and the chance slot L' leads off the
+    def _stack(self, hand) -> tuple:
+        """(T, R, A) for every (hitter, hitter batting ahead) pair against
+        `hand`, stacked [i, before], for indexing by whole orders."""
+        if hand not in self._stacked:
+            n = len(self.hitters)
+            T, R, A = np.zeros((n, n, 24, 24)), np.zeros((n, n, 24)), np.zeros((n, n, 24))
+            for i in range(n):
+                for before in range(n):
+                    if before != i or n == 1:   # no one bats ahead of himself
+                        T[i, before], R[i, before], A[i, before] = self._step(i, before, hand)
+            self._stacked[hand] = T, R, A
+        return self._stacked[hand]
+
+    def innings(self, orders, hand) -> tuple:
+        """(runs[m, L], ends[m, L, L']) for an inning against `hand` led off
+        by slot L of each of the m `orders` (an [m, n] array of hitter
+        indexes): its expected runs, and the chance slot L' leads off the
         next."""
-        n = len(order)
+        m, n = orders.shape
         # an absorbing chain over (slot up, base-out state): slot k's batter
         # moves the state (T[k]) and hands the bat to slot k + 1, until three
         # outs. It cycles through the slots, so from leadoff slot L its runs
-        # and where it ends solve on one lap: x = b[L] + T[L] b[L+1] + ...
-        # + (T[L] ... T[L+n-1]) x. b carries the runs (column 0) and the
-        # chance the inning ends with slot j up next (column 1 + j).
-        Ts, B = np.zeros((n, 24, 24)), np.zeros((n, 24, 1 + n))
+        # and where it ends solve on one lap: x = acc[L] + lap[L] x, with
+        # lap[L] = T[L] ... T[L+n-1] and acc[L] = b[L] + T[L] b[L+1] + ...
+        # b carries the runs (column 0) and the chance the inning ends with
+        # slot j up next (column 1 + j). Each lap is a suffix of the order
+        # times a prefix (lap[L] = S[L] P[L]), so all n come from one pass
+        # each way rather than n products of n.
+        T, R, A = self._stack(hand)
+        before = np.roll(orders, 1, axis=1)
+        Ts = T[orders, before]                                   # [m, n, 24, 24]
+        B = np.zeros((m, n, 24, 1 + n))
+        B[:, :, :, 0] = R[orders, before]
         for k in range(n):
-            T, r, a = self._step(order[k], order[k - 1], hand)
-            Ts[k], B[k, :, 0], B[k, :, 1 + (k + 1) % n] = T, r, a
-        lap, acc = np.broadcast_to(np.eye(24), (n, 24, 24)), np.zeros((n, 24, 1 + n))
-        for j in range(n):
-            k = (np.arange(n) + j) % n          # the slot up j batters after each leadoff
-            acc = acc + lap @ B[k]
-            lap = lap @ Ts[k]
-        got = np.linalg.solve(np.eye(24) - lap, acc)[:, 0]   # bases empty, none out
-        runs, ends = got[:, 0], got[:, 1:]
-        return runs, ends
+            B[:, k, :, 1 + (k + 1) % n] = A[orders[:, k], before[:, k]]
+        # S[k] = T[k] ... T[n-1], Rs[k] = b[k] + T[k] b[k+1] + ... + T[k] ... T[n-2] b[n-1]
+        S, Rs = [None] * n, [None] * n
+        S[n - 1], Rs[n - 1] = Ts[:, n - 1], B[:, n - 1]
+        for k in range(n - 2, -1, -1):
+            S[k] = Ts[:, k] @ S[k + 1]
+            Rs[k] = B[:, k] + Ts[:, k] @ Rs[k + 1]
+        # P = T[0] ... T[L-1], Q = b[0] + T[0] b[1] + ... + T[0] ... T[L-2] b[L-1]
+        lap, acc = np.empty((m, n, 24, 24)), np.empty((m, n, 24, 1 + n))
+        lap[:, 0], acc[:, 0] = S[0], Rs[0]
+        P, Q = Ts[:, 0], B[:, 0]
+        for L in range(1, n):
+            lap[:, L] = S[L] @ P
+            acc[:, L] = Rs[L] + S[L] @ Q
+            if L < n - 1:
+                Q = Q + P @ B[:, L]
+                P = P @ Ts[:, L]
+        # bases empty, none out: row 0 of (I - lap)^-1 acc
+        e0 = np.zeros((24, 1))
+        e0[0] = 1.0
+        y = np.linalg.solve(np.swapaxes(np.eye(24) - lap, -1, -2), np.broadcast_to(e0, (m, n, 24, 1)))
+        got = np.swapaxes(y, -1, -2) @ acc                       # [m, n, 1, 1 + n]
+        return got[:, :, 0, 0], got[:, :, 0, 1:]
 
-    def runs(self, order) -> float:
-        """Expected runs a game for `order` (indexes into the hitters)."""
-        n = len(order)
-        tables = {h: self.innings(order, h) for h in HANDS}
+    def without_matchups(self) -> "Game":
+        """The same game with the opponent's bullpen at the usual mix
+        (matchup=0), sharing this one's transitions."""
+        out = Game(self.hitters, self.starter, matchup=0.0)
+        out._t, out._stacked = self._t, self._stacked
+        return out
+
+    def runs_many(self, orders) -> np.ndarray:
+        """Expected runs a game for each of `orders` (indexes into the
+        hitters), every order the same length."""
+        orders = np.asarray(orders, dtype=np.intp).reshape(len(orders), -1)
+        m, n = orders.shape
+        tables = {h: self.innings(orders, h) for h in HANDS}
         # the bullpen's innings: by leadoff, the matchup hand or the usual mix
         worst = np.where(tables["vL"][0] < tables["vR"][0], 0, 1)   # 0: a lefty holds them better
         w_left = self.matchup * (worst == 0) + (1 - self.matchup) * LEFTY_RELIEVERS
         pen_runs = w_left * tables["vL"][0] + (1 - w_left) * tables["vR"][0]
-        pen_ends = w_left[:, None] * tables["vL"][1] + (1 - w_left)[:, None] * tables["vR"][1]
+        pen_ends = w_left[..., None] * tables["vL"][1] + (1 - w_left)[..., None] * tables["vR"][1]
         start_runs, start_ends = tables[self.starter]
-        lead, total = np.zeros(n), 0.0
-        lead[0] = 1.0
+        lead, total = np.zeros((m, n)), np.zeros(m)
+        lead[:, 0] = 1.0
         for inning in range(INNINGS):
             f = min(max(STARTER_INNINGS - inning, 0.0), 1.0)   # the starter's share of it
-            total += lead @ (f * start_runs + (1 - f) * pen_runs)
-            lead = lead @ (f * start_ends + (1 - f) * pen_ends)
-        return float(total)
+            total += np.einsum("ml,ml->m", lead, f * start_runs + (1 - f) * pen_runs)
+            lead = np.einsum("ml,mlk->mk", lead, f * start_ends + (1 - f) * pen_ends)
+        return total
+
+    def runs(self, order) -> float:
+        """Expected runs a game for `order` (indexes into the hitters)."""
+        return float(self.score([tuple(order)])[0])
+
+    # orders scored in one batch: bounds the stacked arrays (~25 MB at 9)
+    BATCH = 256
+
+    def score(self, orders) -> list:
+        """runs_many for `orders` (tuples), each order scored once per
+        Game: the search comes back to the same orders."""
+        new = list(dict.fromkeys(o for o in orders if o not in self._scores))
+        for at in range(0, len(new), self.BATCH):
+            chunk = new[at:at + self.BATCH]
+            self._scores.update(zip(chunk, self.runs_many(chunk).tolist()))
+        return [self._scores[o] for o in orders]
 
 
 def search(game, starts) -> tuple:
@@ -244,7 +312,8 @@ def search(game, starts) -> tuple:
                     moved = order[:]
                     moved.insert(j, moved.pop(i))
                     tries += [swapped, moved]
-            scored = max(((game.runs(t), t) for t in {tuple(t) for t in tries}), key=lambda x: x[0])
+            tries = list({tuple(t) for t in tries})
+            scored = max(zip(game.score(tries), tries), key=lambda x: x[0])
             if scored[0] <= runs + 1e-9:
                 break
             runs, order = scored[0], list(scored[1])
@@ -285,4 +354,4 @@ def best(lineup, hand) -> dict:
         order, runs = search(game, [usual, by_wrc])
     return {"order": [lineup[i] for i in order], "runs": runs,
             "usual": game.runs(usual), "by_wrc": game.runs(by_wrc),
-            "exposure": Game(hitters, hand, matchup=0.0).runs(order) - runs}
+            "exposure": game.without_matchups().runs(order) - runs}

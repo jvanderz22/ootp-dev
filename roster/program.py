@@ -4,9 +4,13 @@ import warnings
 
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
-from scipy.sparse import lil_matrix
+from scipy.sparse import coo_matrix
 
 TIME_LIMIT = 60.0
+# HiGHS's presolve finds nothing to cut in these programs (rows and columns
+# come through it whole) and costs the hitter program a fifth of its time
+# (2026-11-23, both leagues: the same WAR to 1e-9 without it)
+PRESOLVE = False
 
 
 class Program:
@@ -40,16 +44,19 @@ class Program:
 
     def solve(self) -> tuple:
         """({var: value}, the objective) at the maximum."""
-        a = lil_matrix((len(self.rows), len(self.cost)))
+        rows, cols, data = [], [], []
         lo, hi = np.empty(len(self.rows)), np.empty(len(self.rows))
+        index = self.index
         for r, (coefs, l, h) in enumerate(self.rows):
-            for k, c in coefs.items():
-                a[r, self.index[k]] = c
+            rows.extend([r] * len(coefs))
+            cols.extend(index[k] for k in coefs)
+            data.extend(coefs.values())
             lo[r], hi[r] = l, h
+        a = coo_matrix((data, (rows, cols)), shape=(len(self.rows), len(self.cost)))
         out = milp(-np.asarray(self.cost), integrality=np.asarray(self.integral),
                    bounds=Bounds(self.lb, self.ub),
                    constraints=[LinearConstraint(a.tocsr(), lo, hi)] if self.rows else None,
-                   options={"time_limit": TIME_LIMIT, "mip_rel_gap": 1e-7})
+                   options={"time_limit": TIME_LIMIT, "mip_rel_gap": 1e-7, "presolve": PRESOLVE})
         if out.x is None:
             raise RuntimeError(f"roster program failed: {out.message}")
         if out.status != 0:
