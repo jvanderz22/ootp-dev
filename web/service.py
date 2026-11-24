@@ -1103,34 +1103,16 @@ def _is_org(row: dict) -> bool:
 def _snapshot_membership(ctx):
     """`(org_ids, team_ids)` that roster at least one player in the stored
     snapshot - so the grouping pickers only offer clubs you can actually pick."""
-    orgs, teams = set(), set()
-    try:
-        with open(ctx.data_file, newline="") as f:
-            for r in csv.DictReader(f):
-                if r.get("snap_org_id"):
-                    orgs.add(r["snap_org_id"])
-                if r.get("snap_team_id"):
-                    teams.add(r["snap_team_id"])
-    except FileNotFoundError:
-        pass
-    return orgs, teams
+    summary = league_snapshot.snapshot_summary(ctx)
+    return set(summary.get("org_ids", ())), set(summary.get("team_ids", ()))
 
 
 def _snapshot_org_leagues(ctx) -> dict:
     """`{org_id: set(in-game league id strings)}` from the stored snapshot - which
     OOTP league(s) each parent org fields players in. Empty when the snapshot
     predates the `snap_league_id` column (a refresh adds it)."""
-    out = {}
-    try:
-        with open(ctx.data_file, newline="") as f:
-            for r in csv.DictReader(f):
-                oid = (r.get("snap_org_id") or "").strip()
-                lid = (r.get("snap_league_id") or "").strip()
-                if oid and lid:
-                    out.setdefault(oid, set()).add(lid)
-    except FileNotFoundError:
-        pass
-    return out
+    summary = league_snapshot.snapshot_summary(ctx)
+    return {o: set(ls) for o, ls in summary.get("org_leagues", {}).items()}
 
 
 def _allowed_org_ids(league: dict, ctx):
@@ -1157,17 +1139,7 @@ def _level_sort_key(level):
 def _snapshot_team_levels(ctx) -> dict:
     """`{team_id: level}` - the most common `Lev` among a roster team's players
     in the snapshot. Drives the level label + ordering of the by-org team picker."""
-    counts = {}
-    try:
-        with open(ctx.data_file, newline="") as f:
-            for r in csv.DictReader(f):
-                tid = (r.get("snap_team_id") or "").strip()
-                lev = (r.get("Lev") or "").strip()
-                if tid and lev:
-                    counts.setdefault(tid, Counter())[lev] += 1
-    except FileNotFoundError:
-        pass
-    return {tid: c.most_common(1)[0][0] for tid, c in counts.items()}
+    return league_snapshot.snapshot_summary(ctx).get("team_levels", {})
 
 
 def list_league_teams(league_id: str) -> list:
@@ -1193,18 +1165,8 @@ def list_league_levels(league_id: str) -> list:
     """Distinct `Lev` values present in the snapshot's ranked pool, ordered
     MLB-first - the option set for the level filter."""
     _, ctx = _league_ctx(league_id)
-    present = set()
-    try:
-        with open(ctx.data_file, newline="") as f:
-            for r in csv.DictReader(f):
-                if r.get("is_amateur") == "1":
-                    continue
-                lev = (r.get("Lev") or "").strip()
-                if lev:
-                    present.add(lev)
-    except FileNotFoundError:
-        return []
-    return sorted(present, key=_level_sort_key)
+    levels = league_snapshot.snapshot_summary(ctx).get("levels", ())
+    return sorted(levels, key=_level_sort_key)
 
 
 def list_league_orgs(league_id: str) -> list:
@@ -1406,27 +1368,11 @@ def list_league_game_leagues(league_id: str) -> list:
     if not ctx.data_file.exists():
         return []
     names = _team_display_names(ctx)
-    by_league: dict = {}
-    try:
-        with open(ctx.data_file, newline="") as f:
-            for r in csv.DictReader(f):
-                if r.get("is_amateur") == "1":
-                    continue
-                lid = (r.get("snap_league_id") or "").strip()
-                if not lid:
-                    continue
-                bucket = by_league.setdefault(lid, {"orgs": {}, "players": 0})
-                bucket["players"] += 1
-                oid = (r.get("snap_org_id") or "").strip()
-                if oid:
-                    bucket["orgs"].setdefault(
-                        oid, names.get(oid) or (r.get("ORG") or "").strip() or oid
-                    )
-    except FileNotFoundError:
-        return []
+    by_league = league_snapshot.snapshot_summary(ctx).get("game_leagues", {})
     out = []
     for lid, bucket in by_league.items():
-        org_names = sorted(bucket["orgs"].values())
+        # teams.csv's "City Nickname" over the plain ORG the snapshot wrote
+        org_names = sorted(names.get(oid) or fallback for oid, fallback in bucket["orgs"].items())
         out.append({
             "id": int(lid),
             "org_count": len(bucket["orgs"]),

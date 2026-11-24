@@ -63,7 +63,9 @@ CREATE TABLE league_snapshots (
   last_checked_at TEXT,
   league_date TEXT,
   player_count INTEGER,
-  total_row_count INTEGER
+  total_row_count INTEGER,
+  summary_key TEXT,
+  summary TEXT
 );
 
 CREATE TABLE refresh_jobs (
@@ -342,8 +344,17 @@ def _migration_10(conn):
         conn.execute("ALTER TABLE leagues ADD COLUMN my_org_id TEXT NOT NULL DEFAULT ''")
 
 
+def _migration_11(conn):
+    # the league pickers' digest of players.csv (league_snapshot.snapshot_summary)
+    # and the file stamp it was built from. A database created since has them
+    have = {r[1] for r in conn.execute("PRAGMA table_info(league_snapshots)")}
+    for column in ("summary_key", "summary"):
+        if column not in have:
+            conn.execute(f"ALTER TABLE league_snapshots ADD COLUMN {column} TEXT")
+
+
 # index i holds the step that takes the schema from version i to i + 1
-_MIGRATIONS = [_migration_1, _migration_2, _migration_3, _migration_4, _migration_5, _migration_6, _migration_7, _migration_8, _migration_9, _migration_10]
+_MIGRATIONS = [_migration_1, _migration_2, _migration_3, _migration_4, _migration_5, _migration_6, _migration_7, _migration_8, _migration_9, _migration_10, _migration_11]
 
 _conns: "dict[tuple, sqlite3.Connection]" = {}
 _conns_lock = threading.Lock()

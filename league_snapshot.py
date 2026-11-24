@@ -29,6 +29,7 @@ import csv
 import gzip
 import io
 import json
+import threading
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -543,6 +544,104 @@ def join_rows(ratings_csv: str, players_csv: str, teams_csv: str) -> list[dict]:
 STALE_AFTER = timedelta(days=1)
 
 
+# ------------------------------------------------------------ snapshot summary
+# The league pickers (orgs, teams, levels, in-game leagues) only need a few
+# columns of players.csv, but parsing the whole ~5MB file costs ~0.3s a pass and
+# the league view asked for several passes per load. One pass is boiled down to
+# the snapshot row's `summary` column, keyed by the CSV's mtime + size so any
+# rewrite (a refresh, a test fixture) invalidates it, and held in memory on top -
+# the row is what survives a Fly machine stopping and starting.
+
+_SUMMARY_FORMAT = 1
+_summary_cache: dict = {}
+_summary_lock = threading.Lock()
+
+
+def _summary_key(ctx) -> str:
+    st = ctx.data_file.stat()
+    return f"{_SUMMARY_FORMAT}:{st.st_mtime_ns}:{st.st_size}"
+
+
+def _build_summary(ctx) -> dict:
+    orgs, teams, levels = set(), set(), set()
+    team_levels: dict = {}
+    org_leagues: dict = {}
+    game_leagues: dict = {}
+    with open(ctx.data_file, newline="") as f:
+        for r in csv.DictReader(f):
+            oid = (r.get("snap_org_id") or "").strip()
+            tid = (r.get("snap_team_id") or "").strip()
+            lid = (r.get("snap_league_id") or "").strip()
+            lev = (r.get("Lev") or "").strip()
+            if oid:
+                orgs.add(oid)
+            if tid:
+                teams.add(tid)
+                if lev:
+                    counts = team_levels.setdefault(tid, {})
+                    counts[lev] = counts.get(lev, 0) + 1
+            if oid and lid:
+                org_leagues.setdefault(oid, set()).add(lid)
+            if r.get("is_amateur") == "1":
+                continue
+            if lev:
+                levels.add(lev)
+            if lid:
+                bucket = game_leagues.setdefault(lid, {"players": 0, "orgs": {}})
+                bucket["players"] += 1
+                if oid:
+                    bucket["orgs"].setdefault(oid, (r.get("ORG") or "").strip() or oid)
+    return {
+        "org_ids": sorted(orgs),
+        "team_ids": sorted(teams),
+        # the most common level among each roster team's players (first seen
+        # wins a tie, as Counter.most_common did)
+        "team_levels": {t: max(c, key=c.get) for t, c in team_levels.items()},
+        "org_leagues": {o: sorted(ls) for o, ls in org_leagues.items()},
+        "levels": sorted(levels),
+        "game_leagues": game_leagues,
+    }
+
+
+def snapshot_summary(ctx) -> dict:
+    """The picker-facing digest of `ctx.data_file` (see above); empty before
+    the league's first snapshot."""
+    try:
+        key = _summary_key(ctx)
+    except FileNotFoundError:
+        return {}
+    cached = _summary_cache.get(ctx.league_id)
+    if cached and cached[0] == key:
+        return cached[1]
+    with _summary_lock:
+        cached = _summary_cache.get(ctx.league_id)
+        if cached and cached[0] == key:
+            return cached[1]
+        summary = None
+        row = db.query_one(
+            "SELECT summary_key, summary FROM league_snapshots WHERE league_id = ?",
+            (ctx.league_id,),
+        )
+        if row and row["summary_key"] == key and row["summary"]:
+            try:
+                summary = json.loads(row["summary"])
+            except ValueError:
+                pass
+        if summary is None:
+            try:
+                summary = _build_summary(ctx)
+            except FileNotFoundError:
+                return {}
+            # a no-op before the league's snapshot row exists (test fixtures
+            # that write players.csv by hand); the memory copy still holds
+            db.execute(
+                "UPDATE league_snapshots SET summary_key = ?, summary = ? WHERE league_id = ?",
+                (key, json.dumps(summary), ctx.league_id),
+            )
+        _summary_cache[ctx.league_id] = (key, summary)
+        return summary
+
+
 def build_snapshot(
     ctx: LeagueSnapshotContext,
     ratings_csv: str,
@@ -578,6 +677,7 @@ def build_snapshot(
         "league_date = excluded.league_date",
         (ctx.league_id, now, now, ranked_pool, len(rows), league_date),
     )
+    snapshot_summary(ctx)
     return ctx
 
 
