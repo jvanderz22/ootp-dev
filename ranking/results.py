@@ -25,8 +25,9 @@ class RankedResult(ScoredPlayer):
     sp_era: float = None
     rp_era: float = None
     ip: float = None
-    # v2 on current ratings: the WAR the league's replacement takes off (his
-    # spot's price), so his WAR on StatsPlus's scale is his value plus this;
+    # v2 on current ratings: the WAR his spot takes off (its price, and a
+    # part-time bat's playing time), so his everyday WAR on StatsPlus's scale
+    # is his value plus this;
     # None where the profile values him over StatsPlus's replacement
     replacement: float = None
     # his potential ratings' WAR in a full-time role (ranking.profiles.CEILING);

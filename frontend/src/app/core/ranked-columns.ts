@@ -192,7 +192,7 @@ const meta = (k: MetaKey) => (p: RankedPlayerRow) => p.ratings?.[k] ?? null;
 export const LEADING_COLUMNS: ColumnDef[] = [
   {
     field: 'rank',
-    header: '#',
+    header: 'Rank',
     numeric: true,
     descFirst: false,
     group: 'Player',
@@ -725,7 +725,7 @@ const warCol = (
   fmt: fmtNum2,
 });
 
-const WAR_COLUMN = warCol('war', 'WAR', 'v2 WAR on StatsPlus’s scale, before the demand step', 'Model');
+const WAR_COLUMN = warCol('war', 'WAR', 'Everyday WAR, before demand', 'Model');
 
 /** What the rank is on for current ratings: his WAR above the league's own
  *  replacement for his spot (blank where the two are the same). */
@@ -733,7 +733,7 @@ const surplusCol = (group: ColGroup) =>
   warCol(
     'surplusWar',
     'Surplus WAR',
-    'WAR above what the league gives away free at his spot (WAR minus the spot’s price) - what the rank is on',
+    'WAR above what the league gives away free at his spot - what the rank is on',
     group,
   );
 

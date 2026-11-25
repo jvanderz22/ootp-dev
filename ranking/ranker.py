@@ -43,11 +43,19 @@ def v2_pipeline(profile, league=None):
 PIPELINES = {"v2": v2_pipeline, "legacy": legacy_pipeline}
 
 
+# what his spot takes off his everyday WAR: its price, and a part-time bat's
+# playing time (ranking/stages/value.py's `_spot`)
+SPOT_LINES = ("league replacement", "playing time")
+
+
 def _league_replacement(ledger):
-    """The WAR his counted "league replacement" lines take off, or None
-    without one (ranking/value.py)."""
-    lines = [line for line in ledger.lines if line.label == "league replacement" and ledger.counted(line)]
-    return round(-sum(line.delta for line in lines) / value.DISPLAY_SCALE, 3) if lines else None
+    """The WAR his spot's counted lines take off (SPOT_LINES), so his
+    everyday WAR is his value plus this, or None without a league
+    replacement (ranking/value.py)."""
+    if not any(line.label == "league replacement" and ledger.counted(line) for line in ledger.lines):
+        return None
+    lines = [line for line in ledger.lines if line.label in SPOT_LINES and ledger.counted(line)]
+    return round(-sum(line.delta for line in lines) / value.DISPLAY_SCALE, 3)
 
 
 def _war(companion):

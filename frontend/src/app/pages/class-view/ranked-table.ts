@@ -221,7 +221,7 @@ export class RankedTableComponent {
   protected readonly showExpander = computed(() => !this.isNarrow());
   protected readonly colCount = computed(
     () =>
-      this.columns().length + (this.showCmpCol() ? 1 : 0) + (this.showExpander() ? 1 : 0),
+      this.columns().length + 1 + (this.showCmpCol() ? 1 : 0) + (this.showExpander() ? 1 : 0),
   );
   protected readonly tableExpandedKeys = computed(() =>
     this.isNarrow() ? {} : this.expandedKeys(),

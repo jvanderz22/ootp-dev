@@ -206,17 +206,21 @@
       justify-content: center;
       gap: 2px;
     }
+    ::ng-deep th.row-num,
+    ::ng-deep td.row-num {
+      left: 46px;
+    }
     ::ng-deep th.sticky-rank,
     ::ng-deep td.sticky-rank {
-      left: 46px;
+      left: 82px;
     }
     ::ng-deep th.sticky-name,
     ::ng-deep td.sticky-name {
-      left: 90px;
+      left: 130px;
     }
     ::ng-deep th.sticky-pos,
     ::ng-deep td.sticky-pos {
-      left: 250px;
+      left: 290px;
     }
   }
   ::ng-deep .star-btn {
@@ -245,6 +249,8 @@
   /* ---- leading columns frozen against the left edge on horizontal scroll --- */
   ::ng-deep th.cmp-col,
   ::ng-deep td.cmp-col,
+  ::ng-deep th.row-num,
+  ::ng-deep td.row-num,
   ::ng-deep th.sticky-rank,
   ::ng-deep td.sticky-rank,
   ::ng-deep th.sticky-name,
@@ -255,6 +261,7 @@
     z-index: 2;
   }
   ::ng-deep th.cmp-col,
+  ::ng-deep th.row-num,
   ::ng-deep th.sticky-rank,
   ::ng-deep th.sticky-name,
   ::ng-deep th.sticky-pos {
@@ -262,28 +269,38 @@
     background: var(--bg-elev);
   }
   ::ng-deep td.cmp-col,
+  ::ng-deep td.row-num,
   ::ng-deep td.sticky-rank,
   ::ng-deep td.sticky-name,
   ::ng-deep td.sticky-pos {
     background: var(--bg);
   }
+  ::ng-deep td.row-num {
+    color: var(--text-dim);
+  }
   ::ng-deep th.cmp-col,
   ::ng-deep td.cmp-col { left: 0; }
+  ::ng-deep th.row-num,
+  ::ng-deep td.row-num {
+    left: 28px;
+    width: 36px;
+    min-width: 36px;
+  }
   ::ng-deep th.sticky-rank,
   ::ng-deep td.sticky-rank {
-    left: 28px;
-    width: 44px;
-    min-width: 44px;
+    left: 64px;
+    width: 48px;
+    min-width: 48px;
   }
   ::ng-deep th.sticky-name,
   ::ng-deep td.sticky-name {
-    left: 72px;
+    left: 112px;
     width: 160px;
     min-width: 160px;
   }
   ::ng-deep th.sticky-pos,
   ::ng-deep td.sticky-pos {
-    left: 232px;
+    left: 272px;
     width: 44px;
     min-width: 44px;
     box-shadow: inset -1px 0 0 var(--border);
@@ -295,6 +312,8 @@
   @media (max-width: 640px) {
     ::ng-deep th.cmp-col,
     ::ng-deep td.cmp-col,
+    ::ng-deep th.row-num,
+    ::ng-deep td.row-num,
     ::ng-deep th.sticky-rank,
     ::ng-deep td.sticky-rank,
     ::ng-deep th.sticky-pos,

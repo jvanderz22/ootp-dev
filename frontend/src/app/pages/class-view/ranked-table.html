@@ -142,6 +142,7 @@
     <ng-template #header>
       <tr class="grp-row">
         @if (showCmpCol()) { <th class="cmp-col"></th> }
+        <th class="row-num"></th>
         @for (g of headerGroups(); track $index) {
           <th class="grp" [attr.colspan]="g.span">{{ g.label }}</th>
         }
@@ -153,6 +154,7 @@
             {{ isNarrow() ? '' : '⇄' }}
           </th>
         }
+        <th class="num row-num">#</th>
         @for (c of columns(); track c.field) {
           <th
             class="sortable"
@@ -178,7 +180,7 @@
       </tr>
     </ng-template>
 
-    <ng-template #body let-p>
+    <ng-template #body let-p let-i="rowIndex">
       <tr
         class="body-row"
         [class.drafted]="p.drafted"
@@ -208,6 +210,7 @@
             }
           </td>
         }
+        <td class="num row-num">{{ i + 1 }}</td>
         @for (c of columns(); track c.field) {
           @if (c.tag) {
             <td><p-tag [value]="p.type" [severity]="typeSeverity(p.type)" /></td>

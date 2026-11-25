@@ -376,7 +376,7 @@ export interface ValueBuild {
   ceiling: number | null;
   /** his WAR: the sum of those groups */
   war: number;
-  /** current ratings: the league's replacement for his spot, taken off his
+  /** current ratings: his spot (playing time, the league's price), taken off his
    *  WAR below the total, and what's left - his surplus WAR, the rank's
    *  value (null where the ranking has no league replacement) */
   replacement: ValueStep[];
@@ -457,7 +457,9 @@ export function valueBuild(b: ScoreBreakdown | null): ValueBuild | null {
   if (!b?.ledger?.length) return null;
   const isBaseline = (l: LedgerLine) =>
     l.stage === 'model' && l.side == null && l.label === 'replacement level';
-  const isReplacement = (l: LedgerLine) => l.stage === 'model' && l.label === 'league replacement';
+  // his spot: its price, and a part-time bat's playing time
+  const isReplacement = (l: LedgerLine) =>
+    l.stage === 'model' && (l.label === 'league replacement' || l.label === 'playing time');
   const counted = b.ledger.filter((l) => l.counted && !isBaseline(l));
   // his WAR first, then the league's replacement below its total, then demand
   const ordered = [

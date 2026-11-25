@@ -254,10 +254,9 @@ def test_current_ratings_carry_his_full_time_war(ranked):
         alone = full_time[r.id]
         assert r.full_time_war == pytest.approx((alone.pre_demand_score - value.DISPLAY_OFFSET) / value.DISPLAY_SCALE, abs=0.006)
         assert r.full_time_role == alone.role
-        if r.replacement is not None and r.role == alone.role and not [
-            line for line in r.ledger.lines if line.label == "playing time" and r.ledger.counted(line)
-        ] and r.role not in ("RP",):
-            # an everyday bat or a starter: the roster takes only its price
+        if r.replacement is not None and r.role == alone.role and r.role not in ("RP",):
+            # a bat or a starter: his spot takes its price and any part-time
+            # playing time, so adding them back is his everyday WAR
             war = (r.pre_demand_score - value.DISPLAY_OFFSET) / value.DISPLAY_SCALE + r.replacement
             assert r.full_time_war == pytest.approx(war, abs=0.02), r.name
     assert get_ranker("potential").rank([GamePlayer(dict(r)) for r in rows])[0].full_time_war is None

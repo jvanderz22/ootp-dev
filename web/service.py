@@ -291,8 +291,9 @@ _WAR_PARTS = {
 def _war_fields(payload) -> dict:
     """A v2 row's value and its parts in WAR (all None for legacy, whose
     points aren't WAR), before the demand step. On current ratings the model
-    ranks on `surplus_war`, his WAR above the league's own replacement; `war`
-    adds that replacement back, his WAR on StatsPlus's scale (ranking/value.py).
+    ranks on `surplus_war`, his WAR above the league's own replacement at his
+    spot; `war` adds the spot back (its price and a part-time bat's playing
+    time), his everyday WAR on StatsPlus's scale (ranking/value.py).
     Elsewhere they're the same and `surplus_war` is None."""
     if payload["pre_demand_score"] is None:
         return {"war": None, "surplus_war": None, **dict.fromkeys(_WAR_PARTS)}

@@ -190,16 +190,16 @@ export class PlayerDetailCardComponent {
   });
 
   /** Current ratings: his WAR in a full-time role, beside his value - shown
-   *  where the roster gives him a different job: a part-time bat, a bullpen
-   *  slot's leverage, or the pen over the rotation (or back). */
+   *  where the roster gives him a different job: a bullpen slot's leverage,
+   *  or the pen over the rotation (or back). A part-time bat's value is
+   *  already everyday; his spot takes the playing time off below it. */
   protected readonly fullTime = computed(() => {
     const p = this.player();
     const b = this.breakdown();
     const war = this.build()?.war ?? p.war;
     if (p.fullTimeWar == null || war == null || !b) return null;
-    const partTime = b.ledger.some((l) => l.counted && l.label === 'playing time');
     const pen = p.role === 'RP' && Math.abs(p.fullTimeWar - war) >= 0.05;
-    if (!partTime && !pen && p.fullTimeRole === p.role) return null;
+    if (!pen && p.fullTimeRole === p.role) return null;
     return { war: p.fullTimeWar, label: 'Full-time', note: p.fullTimeRole ?? '', title: 'Not counted' };
   });
 
