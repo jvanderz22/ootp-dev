@@ -474,7 +474,7 @@ export class ApiService {
 
   /** One org's 26 on current ratings: `best` (the whole org, the injured left off) or
    *  `active` (the active roster); null before the first snapshot. */
-  async roster(leagueId: string, orgId: string, view: 'best' | 'active' = 'best'): Promise<Roster | null> {
+  async roster(leagueId: string, orgId: string, view: 'forty' | 'best' | 'active' = 'forty'): Promise<Roster | null> {
     try {
       const res = await firstValueFrom(
         this.apollo.query<{ roster: Roster | null }>({

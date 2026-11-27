@@ -39,7 +39,7 @@ export const leagueLanding: CanActivateFn = async (route) => {
   }
   const league = (await leagues.ensureLoaded()).find((lg) => lg.id === id);
   return router.createUrlTree(
-    league?.myOrgId ? [...base, 'org', league.myOrgId, 'roster'] : [...base, 'players'],
+    league?.myOrgId ? [...base, 'org', league.myOrgId, '40-man'] : [...base, 'players'],
   );
 };
 
@@ -50,7 +50,7 @@ export const orgLanding: CanActivateFn = async (route) => {
   const id = route.parent?.paramMap.get('id') ?? '';
   const league = (await leagues.ensureLoaded()).find((lg) => lg.id === id);
   return league?.myOrgId
-    ? router.createUrlTree(['/league', id, 'org', league.myOrgId, 'roster'])
+    ? router.createUrlTree(['/league', id, 'org', league.myOrgId, '40-man'])
     : true;
 };
 

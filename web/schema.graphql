@@ -623,9 +623,11 @@ type RosterArm {
   player: RosterPlayer!
   war: Float!
   stamina: Int
-  "bullpen only: the spot's leverage, his share of left-handed batters, his ERA vs LHB / RHB"
+  "bullpen only: the spot's leverage and his share of left-handed batters"
   leverage: Float
   lhbShare: Float
+  "his ERA in the role (a reliever's at the spot's share of lefties), and vs LHB / RHB"
+  era: Float
   eraVl: Float
   eraVr: Float
 }
@@ -662,6 +664,19 @@ type RosterRotationOption {
   net: Float!
   "who takes his bullpen spot, when promoted"
   backfill: RosterPlayer
+  "his ERA as a starter, and vs LHB / RHB"
+  era: Float
+  eraVl: Float
+  eraVr: Float
+}
+
+"A reliever off the 26 in a middle-relief spot: his WAR and ERA there, and his ERA vs LHB / RHB."
+type RosterNextArm {
+  player: RosterPlayer!
+  war: Float!
+  era: Float
+  eraVl: Float
+  eraVr: Float
 }
 
 type RosterNextUp {
@@ -669,7 +684,7 @@ type RosterNextUp {
   "the next three starters, best first"
   rotation: [RosterRotationOption!]!
   "the best ten relievers off the 26, in a middle-relief spot"
-  bullpen: [RosterPick!]!
+  bullpen: [RosterNextArm!]!
 }
 
 """
@@ -759,7 +774,7 @@ type Query {
   tradeLists(leagueId: ID!): [TradeList!]!
   "A trade list's entries resolved against the current snapshot for live scores."
   tradeListPlayers(leagueId: ID!, listId: ID!): RankedPlayerPage!
-  "One org's 26 on current ratings, view best (the whole org, the injured left off) or active (the active roster as it stands); null before the league's first snapshot."
+  "One org's 26 on current ratings, view forty (the best 26 of its 40-man roster), best (the whole org, the injured left off) or active (the active roster as it stands); null before the league's first snapshot."
   roster(leagueId: ID!, orgId: ID!, view: String = "best"): Roster
   "The moves that add the most WAR to an org's active roster; null before the first snapshot."
   rosterMoves(leagueId: ID!, orgId: ID!): RosterMoves

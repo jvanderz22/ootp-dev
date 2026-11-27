@@ -428,6 +428,20 @@ def test_the_best_26_leaves_off_the_injured_as_the_active_view_does(pen):
     assert "hurt SS" in {x.name for x in got.lineups.roster}
 
 
+def test_the_40_man_view_takes_its_26_and_call_ups_off_the_40_man(pen):
+    from roster.plan import bullpen_next, forty, hitters_next
+
+    bats = [_on(x) for x in team()]
+    arms = [_on(p) for p in staff()[:13]]
+    star = _on(hitter("star SS", ["SS"], 4.0), active=False, on_40=False)
+    spare = _on(hitter("40-man SS", ["SS"], 0.5), active=False)
+    arm = _on(staff()[-1], active=False, on_40=False)
+    got = forty(bats + [star, spare], arms + [arm], pen)
+    assert got.view == "forty" and "star SS" not in {x.name for x in got.lineups.roster}
+    called = {pick[0].name for _, b, c in hitters_next(got) for pick in (b, c) if pick}
+    assert "star SS" not in called and arm.name not in {p.name for p, _ in bullpen_next(got)}
+
+
 def test_the_injured_are_the_big_league_clubs_only():
     from roster.inputs import Status
     from roster.plan import injured

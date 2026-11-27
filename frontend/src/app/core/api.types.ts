@@ -554,6 +554,8 @@ export interface RosterArm {
   stamina: number | null;
   leverage: number | null;
   lhbShare: number | null;
+  /** ERA in the role (a reliever's at the spot's share of lefties) */
+  era: number | null;
   eraVl: number | null;
   eraVr: number | null;
   player: RosterPlayer;
@@ -586,12 +588,25 @@ export interface RosterRotationOption {
   /** what the move adds to the staff over leaving the spot empty */
   net: number;
   backfill: RosterPlayer | null;
+  /** his ERA as a starter, and vs LHB / RHB */
+  era: number | null;
+  eraVl: number | null;
+  eraVr: number | null;
+}
+
+/** A reliever off the 26 in a middle-relief spot. */
+export interface RosterNextArm {
+  player: RosterPlayer;
+  war: number;
+  era: number | null;
+  eraVl: number | null;
+  eraVr: number | null;
 }
 
 export interface RosterNextUp {
   hitters: RosterNextHitter[];
   rotation: RosterRotationOption[];
-  bullpen: RosterPick[];
+  bullpen: RosterNextArm[];
 }
 
 /** An org's league rank (1 = best) in each part of its 26. */
@@ -657,7 +672,7 @@ export interface Roster {
   notes: string[];
   hitters: number;
   pitchers: number;
-  view: 'best' | 'active';
+  view: 'forty' | 'best' | 'active';
   /** active: the players on the MLB roster (over 26 in the offseason) */
   carried: number | null;
   offseason: boolean;

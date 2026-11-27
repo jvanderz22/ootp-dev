@@ -15,7 +15,7 @@ ROSTER = 26
 OUT_DAYS = 15
 # in the offseason, back by opening day (about April 1) is available
 OPENING_DAY = (4, 1)
-VIEWS = ("best", "active")
+VIEWS = ("forty", "best", "active")
 
 
 class NoStatus(ValueError):
@@ -68,17 +68,20 @@ class Plan:
 
 
 def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES, view="best", league_date=None) -> Plan:
-    """`view` "best": the org's best 26. "active": the active roster,
-    deployed as the solve would; the org's other available players are the
-    call-ups. Both leave off those out over OUT_DAYS (in the offseason:
-    past opening day)."""
+    """`view` "best": the org's best 26. "forty": the best 26 of its 40-man
+    roster, the call-ups off it too. "active": the active roster, deployed
+    as the solve would; the org's other available players are the call-ups.
+    All leave off those out over OUT_DAYS (in the offseason: past opening
+    day)."""
     rows = org_rows(players_csv, org)
     hitters, pitchers = read(rows)
     pen = pitcher_program.Pen()
+    if view in ("active", "forty") and not has_status(rows):
+        raise NoStatus("Refresh from StatsPlus to pull active rosters.")
     if view == "active":
-        if not has_status(rows):
-            raise NoStatus("Refresh from StatsPlus to pull active rosters.")
         return active(hitters, pitchers, pen, min_lefties, league_date)
+    if view == "forty":
+        return forty(hitters, pitchers, pen, min_lefties, league_date)
     return best(hitters, pitchers, pen, min_lefties, league_date)
 
 
@@ -98,6 +101,15 @@ def best(hitters, pitchers, pen, min_lefties=pitcher_program.MIN_LEFTIES, league
     return Plan(bats, arms, hitter_program.solve(bats),
                 pitcher_program.solve(arms, pen, min_lefties=min_lefties), pen,
                 min_lefties=min_lefties, hurt=injured(hitters, pitchers))
+
+
+def forty(hitters, pitchers, pen, min_lefties=pitcher_program.MIN_LEFTIES, league_date=None) -> Plan:
+    """The best 26 of the 40-man roster (the active roster is on it), with
+    the club's injured as the org's."""
+    on = lambda x: x.status.on_40 or x.status.active
+    plan = best([x for x in hitters if on(x)], [p for p in pitchers if on(p)], pen, min_lefties, league_date)
+    plan.view, plan.hurt = "forty", injured(hitters, pitchers)
+    return plan
 
 
 def active(hitters, pitchers, pen, min_lefties=pitcher_program.MIN_LEFTIES, league_date=None) -> Plan:
@@ -230,8 +242,12 @@ def positions(lineups) -> list:
 
 
 pen_role = pitcher_program.pen_role
+# the page's shape: a stored page (web/service.py) from another is rebuilt
+PAGE_VERSION = 2
 # call-ups listed for the bullpen
 PEN_CALL_UPS = 10
+# the bullpen spot a call-up is valued at: middle relief
+NEXT_PEN_SPOT = 5
 
 
 def on_roster(plan) -> set:
@@ -262,8 +278,8 @@ def hitters_next(plan) -> list:
 def bullpen_next(plan) -> list:
     """[(reliever, WAR)]: the best arms off the 26, in a middle-relief spot."""
     on = on_roster(plan)
-    left = sorted((p for p in plan.pitchers if p.id not in on), key=lambda p: -plan.pen.usual(p, 5))
-    return [(p, plan.pen.usual(p, 5)) for p in left[:PEN_CALL_UPS]]
+    left = sorted((p for p in plan.pitchers if p.id not in on), key=lambda p: -plan.pen.usual(p, NEXT_PEN_SPOT))
+    return [(p, plan.pen.usual(p, NEXT_PEN_SPOT)) for p in left[:PEN_CALL_UPS]]
 
 
 def holes(plan) -> list:
@@ -290,6 +306,22 @@ def _player(x, url=None) -> dict:
 
 def _next(pick, url) -> dict:
     return {"player": _player(pick[0], url), "war": round(pick[1], 2)} if pick else None
+
+
+def _starter_eras(p) -> dict:
+    """His ERA as a starter, overall and vs LHB / RHB (None where he can't start)."""
+    e = p.starter_era
+    return {"era": _round(e.get("all")), "era_vl": _round(e.get("LHB")), "era_vr": _round(e.get("RHB"))}
+
+
+def _relief_eras(p, lefties) -> dict:
+    """His relief ERA at `lefties` share of left-handed batters, and vs LHB / RHB."""
+    return {"era": round(pitcher_program.Pen.era(p, lefties), 2),
+            "era_vl": round(p.era["LHB"], 2), "era_vr": round(p.era["RHB"], 2)}
+
+
+def _round(x):
+    return None if x is None else round(x, 2)
 
 
 def _lineup(lineups, hand, url) -> dict:
@@ -324,11 +356,11 @@ def payload(plan, url=None) -> dict:
                    "backups": [{"position": p, "days": round(d)} for p, d in backups(x, lineups) if round(d)]}
                   for x in lineups.roster if x.id not in regulars],
         "rotation": [{"role": f"SP{n}", "player": _player(p, url), "stamina": p.stamina,
-                      "war": round(pitcher_program.starter(p), 2)}
+                      "war": round(pitcher_program.starter(p), 2), **_starter_eras(p)}
                      for n, p in enumerate(staff.rotation, 1)],
         "bullpen": [{"role": pen_role(k), "spot": k, "player": _player(p, url),
                      "leverage": round(pen.leverage[k - 1], 2), "lhb_share": round(lefties, 3),
-                     "era_vl": round(p.era["LHB"], 2), "era_vr": round(p.era["RHB"], 2),
+                     **_relief_eras(p, lefties),
                      "war": round(pen.war(p, k, lefties), 2)}
                     for k, p, lefties in staff.bullpen],
         "next_up": {
@@ -338,9 +370,11 @@ def payload(plan, url=None) -> dict:
             "rotation": [{"order": n,
                           "player": _player(o.player, url), "promoted": o.promoted, "pen_role": o.pen_role,
                           "war": round(pitcher_program.starter(o.player), 2), "net": round(o.net, 2),
+                          **_starter_eras(o.player),
                           "backfill": _player(o.backfill, url) if o.backfill else None}
                          for n, o in enumerate(pitcher_program.rotation_next(plan.pitchers, plan.staff, plan.pen), 1)],
-            "bullpen": [_next(t, url) for t in bullpen_next(plan)],
+            "bullpen": [{**_next(t, url), **_relief_eras(t[0], pitcher_program.LHB_SHARE[pitcher_program.group(NEXT_PEN_SPOT)])}
+                        for t in bullpen_next(plan)],
         },
         "notes": notes(plan),
         "hitters": len(plan.hitters),

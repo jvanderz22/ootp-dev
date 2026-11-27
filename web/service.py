@@ -874,8 +874,9 @@ def _roster_cached(key, build):
 
 
 def league_roster(league_id: str, org_id: str, view: str = "best"):
-    """One org's 26 on current ratings (roster/plan.py): "best", the best 26
-    from the whole org, or "active", the active roster as it stands. None
+    """One org's 26 on current ratings (roster/plan.py): "forty", the best 26
+    of its 40-man roster, "best", the best 26 from the whole org, or
+    "active", the active roster as it stands. None
     when the league has no snapshot yet."""
     from roster import plan as roster_plan
 
@@ -915,11 +916,14 @@ def _roster_page_path(ctx, view: str, org: str):
 
 
 def _stored_roster_page(ctx, view: str, org: str, stamp) -> "dict | None":
+    from roster import plan as roster_plan
+
     try:
         hit = json.loads(_roster_page_path(ctx, view, org).read_text())
     except (OSError, ValueError):
         return None
-    return hit["page"] if hit.get("stamp") == stamp else None
+    fresh = hit.get("stamp") == stamp and hit.get("version") == roster_plan.PAGE_VERSION
+    return hit["page"] if fresh else None
 
 
 def _write_roster_pages(ctx, view: str, stamp, plans: dict, url) -> None:
@@ -938,7 +942,7 @@ def _write_roster_pages(ctx, view: str, stamp, plans: dict, url) -> None:
                 continue
             path = _roster_page_path(ctx, view, org)
             tmp = path.with_suffix(".tmp")
-            tmp.write_text(json.dumps({"stamp": stamp, "page": page}))
+            tmp.write_text(json.dumps({"stamp": stamp, "version": roster_plan.PAGE_VERSION, "page": page}))
             tmp.replace(path)
 
 

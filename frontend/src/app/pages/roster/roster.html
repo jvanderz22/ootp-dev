@@ -185,7 +185,8 @@
           <thead>
             <tr>
               <th class="role">Role</th><th>Player</th><th class="hand">T</th>
-              <th class="num">Stam</th><th class="num">WAR</th>
+              <th class="num">Stam</th><th class="num">ERA</th><th class="num wide">vR/vL</th>
+              <th class="num">WAR</th>
             </tr>
           </thead>
           <tbody>
@@ -193,10 +194,12 @@
               <tr>
                 <td class="role">{{ a.role }}</td>
                 <td class="player">
-                  <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: a.player }" />
+                  <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: a.player, sub: narrow() ? subLine(eraSplit(a)) : null }" />
                 </td>
                 <td class="hand muted">{{ a.player.throws }}</td>
                 <td class="num muted">{{ a.stamina }}</td>
+                <td class="num">{{ a.era | number: '1.2-2' }}</td>
+                <td class="num muted wide">{{ eraSplit(a) }}</td>
                 <td class="num strong">{{ a.war | number: '1.1-1' }}</td>
               </tr>
             }
@@ -211,7 +214,7 @@
             <tr>
               <th class="role">Role</th><th>Player</th><th class="hand">T</th>
               <th class="num wide">LI</th><th class="num wide">LHB</th>
-              <th class="num">ERA <span class="muted">vR/vL</span></th><th class="num">WAR</th>
+              <th class="num">ERA</th><th class="num wide">vR/vL</th><th class="num">WAR</th>
             </tr>
           </thead>
           <tbody>
@@ -224,7 +227,8 @@
                 <td class="hand muted">{{ a.player.throws }}</td>
                 <td class="num muted wide">{{ a.leverage | number: '1.2-2' }}</td>
                 <td class="num muted wide">{{ a.lhbShare | percent: '1.0-0' }}</td>
-                <td class="num">{{ a.eraVr | number: '1.2-2' }}/{{ a.eraVl | number: '1.2-2' }}</td>
+                <td class="num">{{ a.era | number: '1.2-2' }}</td>
+                <td class="num muted wide">{{ eraSplit(a) }}</td>
                 <td class="num strong">{{ a.war | number: '1.1-1' }}</td>
               </tr>
             }
@@ -266,6 +270,7 @@
             <thead>
               <tr>
                 <th class="n">#</th><th>Player</th><th class="wide">Pen</th>
+                <th class="num">ERA</th><th class="num wide">vR/vL</th>
                 <th class="num">WAR</th><th class="num">Net</th>
               </tr>
             </thead>
@@ -274,9 +279,11 @@
                 <tr>
                   <td class="n muted">{{ o.order }}</td>
                   <td class="player">
-                    <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: o.player, sub: narrow() ? o.penRole : null }" />
+                    <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: o.player, sub: narrow() ? subLine(o.penRole, eraSplit(o)) : null }" />
                   </td>
                   <td class="wide muted">{{ o.penRole ?? '' }}</td>
+                  <td class="num">{{ o.era | number: '1.2-2' }}</td>
+                  <td class="num muted wide">{{ eraSplit(o) }}</td>
                   <td class="num">{{ o.war | number: '1.1-1' }}</td>
                   <td class="num net">{{ o.net >= 0 ? '+' : '' }}{{ o.net | number: '1.1-1' }}</td>
                 </tr>
@@ -290,13 +297,21 @@
         <h4>Bullpen</h4>
         @if (r.nextUp.bullpen.length) {
           <table class="rt">
+            <thead>
+              <tr>
+                <th>Player</th><th class="hand">T</th>
+                <th class="num">ERA</th><th class="num wide">vR/vL</th><th class="num">WAR</th>
+              </tr>
+            </thead>
             <tbody>
               @for (n of r.nextUp.bullpen; track n.player.id) {
                 <tr>
                   <td class="player">
-                    <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: n.player }" />
+                    <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: n.player, sub: narrow() ? subLine(eraSplit(n)) : null }" />
                   </td>
                   <td class="hand muted">{{ n.player.throws }}</td>
+                  <td class="num">{{ n.era | number: '1.2-2' }}</td>
+                  <td class="num muted wide">{{ eraSplit(n) }}</td>
                   <td class="num">{{ n.war | number: '1.1-1' }}</td>
                 </tr>
               }

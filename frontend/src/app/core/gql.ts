@@ -842,6 +842,9 @@ export const ROSTER = gql`
         role
         war
         stamina
+        era
+        eraVl
+        eraVr
         player { ...RosterPlayerFields }
       }
       bullpen {
@@ -850,6 +853,7 @@ export const ROSTER = gql`
         war
         leverage
         lhbShare
+        era
         eraVl
         eraVr
         player { ...RosterPlayerFields }
@@ -866,10 +870,13 @@ export const ROSTER = gql`
           penRole
           war
           net
+          era
+          eraVl
+          eraVr
           player { ...RosterPlayerFields }
           backfill { ...RosterPlayerFields }
         }
-        bullpen { war player { ...RosterPlayerFields } }
+        bullpen { war era eraVl eraVr player { ...RosterPlayerFields } }
       }
     }
   }

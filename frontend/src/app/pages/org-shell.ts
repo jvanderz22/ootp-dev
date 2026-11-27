@@ -95,8 +95,9 @@ export class OrgShellPage {
   protected readonly tabs = computed<TabItem[]>(() => {
     const base = ['/league', this.leagueId(), 'org', this.orgId()];
     return [
-      { label: 'Best 26', short: 'Best', link: [...base, 'roster'] },
+      { label: '40 Man', short: '40', link: [...base, '40-man'] },
       { label: 'Active', link: [...base, 'active'] },
+      { label: 'Org', link: [...base, 'roster'] },
       { label: 'Moves', link: [...base, 'moves'] },
       { label: 'Players', link: [...base, 'players'] },
       { label: 'Prospects', short: 'Farm', link: [...base, 'prospects'] },

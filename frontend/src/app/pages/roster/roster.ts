@@ -67,7 +67,7 @@ export class RosterPage {
   protected readonly leagueId = routeParam(this.route, 'id');
   protected readonly orgId = routeParam(this.route, 'orgId');
   /** Best 26 (the whole org, the injured left off) or Active (the active roster), by route */
-  protected readonly view: 'best' | 'active' = this.route.snapshot.data['view'] ?? 'best';
+  protected readonly view: 'forty' | 'best' | 'active' = this.route.snapshot.data['view'] ?? 'best';
 
   protected readonly roster = signal<Roster | null>(null);
   protected readonly loading = signal(false);
@@ -114,7 +114,17 @@ export class RosterPage {
 
   /** A reliever's leverage and lefty share, under his name on a phone. */
   protected penLine(a: RosterArm): string {
-    return `LI ${(a.leverage ?? 0).toFixed(2)} · ${Math.round((a.lhbShare ?? 0) * 100)}% LHB`;
+    return `LI ${(a.leverage ?? 0).toFixed(2)} · ${Math.round((a.lhbShare ?? 0) * 100)}% LHB · ${this.eraSplit(a)}`;
+  }
+
+  /** ERA vR/vL, "3.63/4.16"; empty without one. */
+  protected eraSplit(a: { eraVr: number | null; eraVl: number | null }): string {
+    return a.eraVr == null || a.eraVl == null ? '' : `${a.eraVr.toFixed(2)}/${a.eraVl.toFixed(2)}`;
+  }
+
+  /** A phone's line under the name: its parts that are there, joined. */
+  protected subLine(...parts: (string | null | undefined)[]): string | null {
+    return parts.filter(Boolean).join(' · ') || null;
   }
 
   /** A bench role's tooltip: the positions he covers, then the rest days he

@@ -94,6 +94,11 @@ class Pen:
         c, d = self.terms(p, k)
         return c - d * lefties
 
+    @staticmethod
+    def era(p, lefties) -> float:
+        """His relief ERA at `lefties` share of left-handed batters."""
+        return p.era["RHB"] + lefties * (p.era["LHB"] - p.era["RHB"])
+
     def usual(self, p, k=1) -> float:
         """His WAR at spot k at the group's share, for ordering candidates."""
         return self.war(p, k, LHB_SHARE[group(k)])

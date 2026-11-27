@@ -46,7 +46,12 @@ export const routes: Routes = [
             path: 'org/:orgId',
             loadComponent: () => import('./pages/org-shell').then((m) => m.OrgShellPage),
             children: [
-              { path: '', pathMatch: 'full', redirectTo: 'roster' },
+              { path: '', pathMatch: 'full', redirectTo: '40-man' },
+              {
+                path: '40-man',
+                data: { view: 'forty' },
+                loadComponent: () => import('./pages/roster/roster').then((m) => m.RosterPage),
+              },
               {
                 path: 'roster',
                 data: { view: 'best' },

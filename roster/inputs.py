@@ -15,7 +15,8 @@ fills, the bullpen's left-handed pockets - so they're left out here:
               fields within COVER_RUNS of average)
     pitcher   starter WAR (innings by stamina, his `sp` matchups in, 0 when
               he can't start) and his relief ERA against LHB and RHB, plus
-              his Control floor (pitchers.py applies it above replacement)
+              his Control floor (pitchers.py applies it above replacement),
+              and his ERA as a starter, overall and by hand, for the page
 
 They're read off the value stage run on the full-time profile (no league
 replacement), so a player is valued here exactly as the card values him.
@@ -107,6 +108,8 @@ class Pitcher:
     era: dict                   # relief ERA {"LHB" | "RHB": ...}
     floor: float = 1.0          # his Control floor (ranking/value.py control_floor)
     status: Status = field(default_factory=Status)
+    # his ERA as a starter {"all" | "LHB" | "RHB": ...}, empty when he can't start
+    starter_era: dict = field(default_factory=dict)
 
 
 def org_rows(snapshot, org) -> list:
@@ -239,6 +242,9 @@ def _pitcher(stage, state):
     parts = (get_runtime_components(player.id) or {}).get("pitching", {}).get("value", {})
     blended = parts.get("reliever_era", state.rp_era)
     era = {"LHB": parts.get("rp_era_vl", blended), "RHB": parts.get("rp_era_vr", blended)}
+    starter = parts.get("starter_era")
+    starter_era = {} if starter is None else {
+        "all": starter, "LHB": parts.get("sp_era_vl", starter), "RHB": parts.get("sp_era_vr", starter)}
     return Pitcher(str(player.id), player.name, player.level, player.age, RatingsView.throws(player),
                    stage.ratings.stamina(player), parts.get("starter_war", 0.0), era,
-                   value.control_floor(stage.ratings.control(player)))
+                   value.control_floor(stage.ratings.control(player)), starter_era=starter_era)
