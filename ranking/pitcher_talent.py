@@ -39,11 +39,11 @@ slider arms split big, a good changeup evens it out. The value layer uses it
 for relief matchups.
 """
 import json
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
+from ranking import artifacts
 from ranking.hitter_talent import ARTIFACTS_DIR, HIGH, LOW, outcomes, runs_per_pa
 
 ARTIFACT = "pitcher_talent_v1"
@@ -178,6 +178,6 @@ def era_from(events: dict, weights: dict, scale: float):
     return scale * 27 * runs_per_pa(events, weights) / (events["k"] + events["out"])
 
 
-@lru_cache(maxsize=None)
-def load(name: str = ARTIFACT) -> PitcherTalent:
-    return PitcherTalent.from_file(ARTIFACTS_DIR / f"{name}.json")
+def load(name: str = ARTIFACT, league: str = None) -> PitcherTalent:
+    """`league`'s own fit when it has one, else the default (ranking/artifacts.py)."""
+    return artifacts.load(name, league, PitcherTalent.from_file)

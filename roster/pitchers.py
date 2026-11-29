@@ -70,9 +70,11 @@ class Staff:
 class Pen:
     """The value of a reliever at each bullpen spot."""
 
-    def __init__(self, model=None, replacement=None):
-        model = model or value.load()
-        replacement = replacement or value.replacement()
+    def __init__(self, model=None, replacement=None, league=None):
+        """`league`: whose value model and spots (the default league's where
+        it has none of its own)."""
+        model = model or value.load(league=league)
+        replacement = replacement or value.replacement(league)
         self.leverage = replacement.bullpen
         rp = model.pitcher["rp"]
         self.league_era, self.weight = model.pitcher["league_era"], rp["statsplus_leverage_weight"]

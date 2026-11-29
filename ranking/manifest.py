@@ -9,11 +9,12 @@ TRAINING_DATA_DIR = Path("training_data")
 
 ROOT = Path(__file__).resolve().parent.parent
 # Everything that decides a score: the scoring packages' code (the fitting
-# scripts aside), the fitted artifacts and the legacy grids. A stored run made
+# scripts aside), the fitted artifacts (every league's own fits too) and the
+# legacy grids. A stored run made
 # with a different version is stale and gets re-scored on its next read, so a
 # deploy that changes the model shows up without reprocessing anything.
 MODEL_PACKAGES = ("attribute_models", "modifiers", "models", "rankers", "ranking", "scoring", "utils")
-MODEL_DATA = ("ranking/artifacts/*.json", "training_data/*.csv")
+MODEL_DATA = ("ranking/artifacts/*.json", "ranking/artifacts/leagues/*/*.json", "training_data/*.csv")
 
 
 @lru_cache(maxsize=None)

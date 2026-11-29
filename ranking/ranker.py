@@ -37,7 +37,7 @@ def legacy_pipeline(profile, league=None):
 # rankers (with a ledger) for comparison.
 def v2_pipeline(profile, league=None):
     companions = [Companion(key, p, league) for key, p in profile.companions]
-    return [Talent(profile), *companions, Value(profile, league=league)], [Demand(offset=DISPLAY_OFFSET)]
+    return [Talent(profile, league), *companions, Value(profile, league=league)], [Demand(offset=DISPLAY_OFFSET)]
 
 
 PIPELINES = {"v2": v2_pipeline, "legacy": legacy_pipeline}

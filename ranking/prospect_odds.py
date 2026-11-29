@@ -37,14 +37,13 @@ The legacy modifiers the odds replace are the draft odds'; the lines they keep
 upside) stay on top, as on the draft board.
 """
 import json
-from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
 from typing import NamedTuple
 
-from ranking import development, draft_odds, playing_time
-from ranking.hitter_talent import ARTIFACTS_DIR
+from ranking import artifacts, development, draft_odds, playing_time
 
 ARTIFACT = "prospect_odds_v1"
 REPLACES = draft_odds.REPLACES
@@ -221,7 +220,18 @@ class ProspectOdds:
         return lines, (expected + upside) * factor, parts
 
 
-@lru_cache(maxsize=None)
-def load(name: str = ARTIFACT) -> ProspectOdds:
-    artifact = json.loads((ARTIFACTS_DIR / f"{name}.json").read_text())
-    return ProspectOdds(artifact, draft_odds.load(artifact["bridge"]["draft_odds"]))
+_loaded = {}
+
+
+def load(name: str = ARTIFACT, league: str = None) -> ProspectOdds:
+    """`league`'s own fit when it has one, else the default (ranking/artifacts.py);
+    its bridge reads the same league's draft odds. Once per file and bridge."""
+    path, own = artifacts.resolve(name, league)
+    artifact = json.loads(Path(path).read_text())
+    bridge = draft_odds.load(artifact["bridge"]["draft_odds"], league)
+    key = (path, id(bridge))
+    if key not in _loaded:
+        model = ProspectOdds(artifact, bridge)
+        model.league = own
+        _loaded[key] = model
+    return _loaded[key]

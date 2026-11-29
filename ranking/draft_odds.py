@@ -36,13 +36,11 @@ import json
 import re
 from collections import Counter
 from datetime import date
-from functools import lru_cache
 
 import numpy as np
 from scipy import special, stats
 
-from ranking import development, playing_time
-from ranking.hitter_talent import ARTIFACTS_DIR
+from ranking import artifacts, development, playing_time
 
 ARTIFACT = "draft_odds_v1"
 # (lowest bottom of his range, factor), checked from the top; below the last
@@ -501,7 +499,7 @@ class DraftOdds:
                 "regular": float(1 - card_cdf(self.regular[group], c)), "outgrows": q}
 
 
-@lru_cache(maxsize=None)
-def load(name: str = ARTIFACT) -> DraftOdds:
-    return DraftOdds.from_file(ARTIFACTS_DIR / f"{name}.json")
+def load(name: str = ARTIFACT, league: str = None) -> DraftOdds:
+    """`league`'s own fit when it has one, else the default (ranking/artifacts.py)."""
+    return artifacts.load(name, league, DraftOdds.from_file)
 

@@ -67,7 +67,8 @@ class Plan:
         return self.carried > ROSTER
 
 
-def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES, view="best", league_date=None) -> Plan:
+def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES, view="best", league_date=None,
+          league=None) -> Plan:
     """`view` "best": the org's best 26. "forty": the best 26 of its 40-man
     roster, the call-ups off it too. "active": the active roster, deployed
     as the solve would; the org's other available players are the call-ups.
@@ -75,7 +76,7 @@ def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES, view="best"
     day)."""
     rows = org_rows(players_csv, org)
     hitters, pitchers = read(rows)
-    pen = pitcher_program.Pen()
+    pen = pitcher_program.Pen(league=league)
     if view in ("active", "forty") and not has_status(rows):
         raise NoStatus("Refresh from StatsPlus to pull active rosters.")
     if view == "active":

@@ -48,7 +48,7 @@ class Companion(BatchStage):
     def __init__(self, key, profile, league=None):
         self.key = key
         self.profile = profile
-        self.stages = [Talent(profile), Value(profile, league=league)]
+        self.stages = [Talent(profile, league), Value(profile, league=league)]
 
     @property
     def artifacts(self) -> dict:

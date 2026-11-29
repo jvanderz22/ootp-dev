@@ -28,7 +28,9 @@ replacement, with a ledger line saying so.
 """
 import numpy as np
 
-from ranking import development, draft_odds, fielding_talent, hitter_talent, pitcher_talent, prospect_odds, value
+from ranking import (
+    artifacts, development, draft_odds, fielding_talent, hitter_talent, pitcher_talent, prospect_odds, value,
+)
 from ranking.ledger import BATTING, DEVELOPMENT, MODEL, MODIFIERS, PITCHING, TWO_WAY, Ledger
 from ranking.modifiers import in_war
 from ranking.profiles import modifier_name
@@ -70,7 +72,7 @@ class Value(BatchStage):
 
     def __init__(self, profile, model=None, league=None, replacement=None):
         self.ratings = RatingsView(profile.ratings)
-        self.model = model or value.load()
+        self.model = model or value.load(league=league)
         # the league's spots and their prices (value.Replacement); None values
         # him over StatsPlus's replacement, as the potential and draft boards do
         self.league = league
@@ -78,14 +80,17 @@ class Value(BatchStage):
         if replacement is None and profile.league_replacement:
             replacement = value.replacement(league)
         self.replacement = replacement if profile.league_replacement else None
-        self.hitting_model = hitter_talent.load()
-        self.fielding_model = fielding_talent.load()
-        self.pitching_model = pitcher_talent.load()
+        self.hitting_model = hitter_talent.load(league=league)
+        self.fielding_model = fielding_talent.load(league=league)
+        self.pitching_model = pitcher_talent.load(league=league)
         # the draft or prospect odds (ranking/draft_odds.py,
         # ranking/prospect_odds.py) replace the development factors and the
         # modifiers they cover, wherever the profile has them
         self.prospects = profile.odds == "prospect"
-        self.odds = {"draft": draft_odds.load, "prospect": prospect_odds.load}[profile.odds]() if profile.odds else None
+        self.odds = (
+            {"draft": draft_odds.load, "prospect": prospect_odds.load}[profile.odds](league=league)
+            if profile.odds else None
+        )
         # the draft year his draft age is read on (`prepare`); None reads the
         # export's Age
         self.draft_year = None
@@ -105,13 +110,16 @@ class Value(BatchStage):
 
     @property
     def artifacts(self) -> dict:
-        out = {self.name: self.model.version}
+        def label(model):
+            return artifacts.label(model.version, getattr(model, "league", None))
+
+        out = {self.name: label(self.model)}
         if self.league_replacement:
-            out["replacement"] = f"{value.REPLACEMENT_ARTIFACT}:{self.league or value.DEFAULT_LEAGUE}"
+            out["replacement"] = f"{value.REPLACEMENT_ARTIFACT}:{self.league or artifacts.DEFAULT_LEAGUE}"
         if self.odds:
-            out["prospect_odds" if self.prospects else "draft_odds"] = self.odds.version
+            out["prospect_odds" if self.prospects else "draft_odds"] = label(self.odds)
             if self.prospects:
-                out["draft_odds"] = self.odds.draft.version
+                out["draft_odds"] = label(self.odds.draft)
         return out
 
     def _spot(self, side, spots, spot) -> list:

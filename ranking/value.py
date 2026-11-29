@@ -94,6 +94,7 @@ from pathlib import Path
 import numpy as np
 
 from ranking.fielding_talent import DH
+from ranking import artifacts
 from ranking.hitter_talent import ARTIFACTS_DIR
 
 ARTIFACT = "value_v1"
@@ -115,8 +116,8 @@ ROTATION, BULLPEN = 5, 8
 # side at FULL_TILT_SPLIT, by bullpen spot - about twice what the league's
 # managers got in the late innings, more where the matchups can be picked
 RELIEF_TILT = (0.024, 0.024, 0.08, 0.08, 0.14, 0.14, 0.14, 0.14)
-# the league the talent and value artifacts are fit on, for a class with none
-DEFAULT_LEAGUE = "yfmlb"
+# the league the default artifacts are fit on (ranking/artifacts.py)
+DEFAULT_LEAGUE = artifacts.DEFAULT_LEAGUE
 # legacy modifiers the hitter platoons (ranking/stages/value.py) replace
 PLATOON_REPLACES = ("BatterHandednessModifier",)
 
@@ -247,9 +248,9 @@ class ValueModel:
         }
 
 
-@lru_cache(maxsize=None)
-def load(name: str = ARTIFACT) -> ValueModel:
-    return ValueModel.from_file(ARTIFACTS_DIR / f"{name}.json")
+def load(name: str = ARTIFACT, league: str = None) -> ValueModel:
+    """`league`'s own fit when it has one, else the default (ranking/artifacts.py)."""
+    return artifacts.load(name, league, ValueModel.from_file)
 
 
 def spot_slots(teams) -> dict:

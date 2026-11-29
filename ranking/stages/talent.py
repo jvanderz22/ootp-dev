@@ -12,7 +12,7 @@ from typing import NamedTuple
 import numpy as np
 
 from models.game_players import SPLIT_SIDES
-from ranking import fielding_talent, hitter_talent, pitcher_talent, running_talent
+from ranking import artifacts, fielding_talent, hitter_talent, pitcher_talent, running_talent
 from ranking.ratings import RatingsView
 from ranking.stages.base import BatchStage
 from scoring.runtime_components import write_runtime_component
@@ -30,13 +30,13 @@ class FittedBatting(NamedTuple):
 class HitterTalent:
     name = "hitter-talent"
 
-    def __init__(self, profile, model=None):
+    def __init__(self, profile, model=None, league=None):
         self.ratings = RatingsView(profile.ratings)
-        self.model = model or hitter_talent.load()
+        self.model = model or hitter_talent.load(league=league)
 
     @property
     def artifact(self) -> str:
-        return self.model.version
+        return artifacts.label(self.model.version, getattr(self.model, "league", None))
 
     def score(self, players) -> list:
         """A FittedBatting per player, or None where the ratings aren't there."""
@@ -121,13 +121,13 @@ class FittedPitching(NamedTuple):
 class PitcherTalent:
     name = "pitcher-talent"
 
-    def __init__(self, profile, model=None):
+    def __init__(self, profile, model=None, league=None):
         self.ratings = RatingsView(profile.ratings)
-        self.model = model or pitcher_talent.load()
+        self.model = model or pitcher_talent.load(league=league)
 
     @property
     def artifact(self) -> str:
-        return self.model.version
+        return artifacts.label(self.model.version, getattr(self.model, "league", None))
 
     def score(self, players) -> list:
         """A FittedPitching per player, or None where the ratings aren't there."""
@@ -244,13 +244,13 @@ class FittedFielding(NamedTuple):
 class FieldingTalent:
     name = "fielding-talent"
 
-    def __init__(self, profile, model=None):
+    def __init__(self, profile, model=None, league=None):
         self.ratings = RatingsView(profile.ratings)
-        self.model = model or fielding_talent.load()
+        self.model = model or fielding_talent.load(league=league)
 
     @property
     def artifact(self) -> str:
-        return self.model.version
+        return artifacts.label(self.model.version, getattr(self.model, "league", None))
 
     def score(self, players) -> list:
         """A FittedFielding per player (every player has fielding ratings)."""
@@ -278,13 +278,13 @@ class FittedRunning(NamedTuple):
 class RunningTalent:
     name = "running-talent"
 
-    def __init__(self, profile, model=None):
+    def __init__(self, profile, model=None, league=None):
         self.ratings = RatingsView(profile.ratings)
-        self.model = model or running_talent.load()
+        self.model = model or running_talent.load(league=league)
 
     @property
     def artifact(self) -> str:
-        return self.model.version
+        return artifacts.label(self.model.version, getattr(self.model, "league", None))
 
     def score(self, players) -> list:
         if not players:
@@ -302,12 +302,14 @@ class Talent(BatchStage):
 
     name = "talent"
 
-    def __init__(self, profile):
+    def __init__(self, profile, league=None):
+        """`league`: whose fitted models score (its own where it has them,
+        the default league's elsewhere - ranking/artifacts.py)."""
         self.models = {
-            "batting": HitterTalent(profile),
-            "fielding": FieldingTalent(profile),
-            "running": RunningTalent(profile),
-            "pitching": PitcherTalent(profile),
+            "batting": HitterTalent(profile, league=league),
+            "fielding": FieldingTalent(profile, league=league),
+            "running": RunningTalent(profile, league=league),
+            "pitching": PitcherTalent(profile, league=league),
         }
 
     @property

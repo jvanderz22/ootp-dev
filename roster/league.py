@@ -63,14 +63,14 @@ def ranked(teams) -> list:
 
 
 def solve(players_csv, orgs: dict, url=None, progress=None, view="best", league_date=None,
-          on_plan=None) -> list:
+          on_plan=None, league=None) -> list:
     """`orgs` is {org id: name}. `progress(done, total)` after each org, and
     `on_plan(org, plan)` with each org's Plan (for its Roster page).
     `view` as roster/plan.solve's: "best" or "active"."""
     rows = rows_by_org(players_csv, orgs)
     if view == "active" and not has_status([r for rs in rows.values() for r in rs]):
         raise NoStatus("Refresh from StatsPlus to pull active rosters.")
-    pen = pitcher_program.Pen()
+    pen = pitcher_program.Pen(league=league)
     teams = []
     for n, (org, name) in enumerate(orgs.items(), 1):
         hitters, pitchers = read(rows.get(int(org), []))

@@ -232,6 +232,13 @@ the environment tier, which doesn't fit tables.
    scores identically to `league=None`; a league file is picked up; the
    manifest names the league; adding a league file changes
    `model_version()`.
+   **Done (2026-11-29).** `ranking/artifacts.py` resolves and caches; every
+   `load(name, league)` goes through it; the talent and value stages, the
+   companion, the roster solves (`Pen`), the card's L/R and
+   `eval_rankings.py --league` pass the league. A default run's manifest is
+   unchanged; a league's own fit is named `<version>@<league>`. The goldens
+   didn't move. One read stays on the default: `roster/lineup.average_events`,
+   the 50s stand-in for a hitter with no reads, deep in the lineup math.
 2. **Data script and settings line.** `scripts/pull_league_data.sh`; pin
    prod's WBF classes to `wbf` if they aren't; the models line on the league
    settings page.

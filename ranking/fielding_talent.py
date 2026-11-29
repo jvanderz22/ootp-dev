@@ -36,11 +36,11 @@ positions a player can cover - one in the middle infield (SS over 2B), one in
 the outfield (CF over RF over LF), and 3B - sized by you (UTILITY_WAR).
 """
 import json
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
+from ranking import artifacts
 from ranking.hitter_talent import ARTIFACTS_DIR
 
 ARTIFACT = "fielding_talent_v2"
@@ -188,9 +188,9 @@ def utility(covers: set, best: str) -> tuple:
     return war, credited
 
 
-@lru_cache(maxsize=None)
-def load(name: str = ARTIFACT) -> FieldingTalent:
-    return FieldingTalent.from_file(ARTIFACTS_DIR / f"{name}.json")
+def load(name: str = ARTIFACT, league: str = None) -> FieldingTalent:
+    """`league`'s own fit when it has one, else the default (ranking/artifacts.py)."""
+    return artifacts.load(name, league, FieldingTalent.from_file)
 
 
 def lefty(players) -> np.ndarray:

@@ -891,7 +891,8 @@ def _roster_plan(ctx, org: str, view: str, meta: dict):
     from roster import plan as roster_plan
 
     try:
-        return roster_plan.solve(ctx.data_file, int(org), view=view, league_date=meta.get("league_date"))
+        return roster_plan.solve(ctx.data_file, int(org), view=view, league_date=meta.get("league_date"),
+                                 league=ctx.league_id)
     except roster_plan.NoStatus as exc:
         raise InvalidInput(str(exc)) from exc
 
@@ -1131,7 +1132,8 @@ def solve_league_rosters(league_id: str, view: str = "best", on_progress=None):
         try:
             teams = league_program.solve(ctx.data_file, orgs, url, progress, view=view,
                                          league_date=meta.get("league_date"),
-                                         on_plan=lambda org, plan: plans.__setitem__(str(org), plan))
+                                         on_plan=lambda org, plan: plans.__setitem__(str(org), plan),
+                                         league=ctx.league_id)
         except roster_plan.NoStatus as exc:
             raise InvalidInput(str(exc)) from exc
         finally:
@@ -1577,7 +1579,7 @@ def player_splits(source: dict, player_id):
     if row is None:
         return None
     row["G/F"] = league_snapshot.coerce_gf(row.get("G/F"))
-    scored = score_splits(GamePlayer(row))
+    scored = score_splits(GamePlayer(row), league_id)
     if scored is None:
         return None
     return {"combined": scored["combined"], "vs_l": scored["vL"], "vs_r": scored["vR"]}

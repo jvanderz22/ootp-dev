@@ -160,10 +160,15 @@ def _legacy_rank(method, players):
     return get_ranker_for_method(method).rank(players, batch_size=max(len(players), 1))
 
 
+# the league being judged (--league): v2 scores it on its own fitted models
+# where it has them (ranking/artifacts.py)
+_LEAGUE = None
+
+
 def _v2_rank(method, players):
     from ranking import get_ranker
 
-    return get_ranker(method).rank(players, batch_size=max(len(players), 1))
+    return get_ranker(method, league=_LEAGUE).rank(players, batch_size=max(len(players), 1))
 
 
 ENGINES = {"legacy": _legacy_rank, "v2": _v2_rank}
@@ -822,6 +827,8 @@ def main(argv=None):
         p.error("--parity compares two engines: give --against-engine")
     if args.explain and args.against:
         p.error("--explain compares engines in this checkout: use --against-engine")
+    global _LEAGUE
+    _LEAGUE = args.league
     data_root = Path(args.data_dir) if args.data_dir else ROOT
     args.snapshot = args.snapshot or str(data_root / "league_snapshots" / args.league / "players.csv")
     if args.datasets_dir:

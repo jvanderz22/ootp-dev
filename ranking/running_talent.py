@@ -11,12 +11,12 @@ PA, under optimal managing (decided 2026-11-08).
 Tables are fit at MLB by ranking.fitting.running_talent.
 """
 import json
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
-from ranking.hitter_talent import ARTIFACTS_DIR, HIGH, LOW
+from ranking import artifacts
+from ranking.hitter_talent import HIGH, LOW
 
 ARTIFACT = "running_talent_v1"
 RATINGS = ("speed", "steal", "running_ability")
@@ -53,6 +53,6 @@ class RunningTalent:
         return self.extra_base_runs(ratings) + self.steal_runs(ratings)
 
 
-@lru_cache(maxsize=None)
-def load(name: str = ARTIFACT) -> RunningTalent:
-    return RunningTalent.from_file(ARTIFACTS_DIR / f"{name}.json")
+def load(name: str = ARTIFACT, league: str = None) -> RunningTalent:
+    """`league`'s own fit when it has one, else the default (ranking/artifacts.py)."""
+    return artifacts.load(name, league, RunningTalent.from_file)

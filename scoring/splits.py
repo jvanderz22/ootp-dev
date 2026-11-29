@@ -30,19 +30,20 @@ def _ratings(player: GamePlayer) -> dict:
     }
 
 
-def _wrc_plus(player: GamePlayer) -> dict:
+def _wrc_plus(player: GamePlayer, league=None) -> dict:
     """{"combined" | "vL" | "vR": wRC+}, or {} without a fit on his splits."""
-    stage = HitterTalent(CURRENT)
+    stage = HitterTalent(CURRENT, league=league)
     (fit,) = stage.score([player])
     if fit is None or not fit.platoon:
         return {}
     vs_lhp = stage.model.platoon_mix[fit.bats]
     raw = {"vL": fit.wrc_vl, "vR": fit.wrc_vr}
     raw["combined"] = vs_lhp * raw["vL"] + (1 - vs_lhp) * raw["vR"]
-    return {side: round(float(value.load().calibrated("wrc_plus", w))) for side, w in raw.items()}
+    model = value.load(league=league)
+    return {side: round(float(model.calibrated("wrc_plus", w))) for side, w in raw.items()}
 
 
-def score_splits(player: GamePlayer):
+def score_splits(player: GamePlayer, league=None):
     """`{"combined", "vL", "vR"}` -> the ratings on that side plus v2's wRC+
     there, or None when the player's row carries no split ratings."""
     variants = {side: player.with_split(side) for side in SPLIT_SIDES}
@@ -52,5 +53,5 @@ def score_splits(player: GamePlayer):
     # a private scope: the talent stages' breakdown writes must not leak into a
     # concurrent ranking run's (or the shared fallback) store
     with runtime_components_scope():
-        wrc = _wrc_plus(player)
+        wrc = _wrc_plus(player, league)
     return {side: {**_ratings(p), "wrc_plus": wrc.get(side)} for side, p in variants.items()}

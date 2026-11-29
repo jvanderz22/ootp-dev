@@ -28,12 +28,13 @@ Everything is a lookup table per rating (20-80) in a committed artifact, fit by
 `ranking.fitting.hitter_talent`; nothing trains at runtime.
 """
 import json
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
-ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
+from ranking import artifacts
+from ranking.artifacts import ARTIFACTS_DIR
+
 ARTIFACT = "hitter_talent_v1"
 
 # component -> the rating that drives it
@@ -158,6 +159,6 @@ class HitterTalent:
         return 100 * runs_per_pa(events, self.weights) / self.mlb_runs_per_pa
 
 
-@lru_cache(maxsize=None)
-def load(name: str = ARTIFACT) -> HitterTalent:
-    return HitterTalent.from_file(ARTIFACTS_DIR / f"{name}.json")
+def load(name: str = ARTIFACT, league: str = None) -> HitterTalent:
+    """`league`'s own fit when it has one, else the default (ranking/artifacts.py)."""
+    return artifacts.load(name, league, HitterTalent.from_file)
