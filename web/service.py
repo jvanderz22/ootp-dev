@@ -967,10 +967,11 @@ def roster_moves(league_id: str, org_id: str):
     return _roster_cached(("moves", league_id, org, meta.get("fetched_at")), build)
 
 
-# Every org's best 26, or its active roster (roster/league.py): ~10s a league,
-# so solved once per snapshot and code version, kept here (by league and view)
-# and in the snapshot's rosters.json / rosters-active.json (a restart or a
-# woken machine reads it back); the refresh warms both.
+# Every org's best 26, or its active roster (roster/league.py): ~50s a view on
+# a full league, so solved on a button press (Roster WAR), once per snapshot
+# and code version, kept here (by league and view) and in the snapshot's
+# rosters.json / rosters-active.json (a restart or a woken machine reads it
+# back).
 _league_rosters: dict = {}
 _league_rosters_locks: dict = {}
 _league_rosters_guard = threading.Lock()
@@ -1012,18 +1013,56 @@ def league_ranks(league_id: str, org_id) -> "dict | None":
     return team["ranks"] if team else None
 
 
-def league_rosters(league_id: str, on_progress=None, view: str = "best"):
+def _rosters_view(view) -> str:
+    view = (view or "best").lower()
+    if view not in _ROSTERS_FILES:
+        raise InvalidInput(f"View {view!r} isn't one of {', '.join(_ROSTERS_FILES)}.")
+    return view
+
+
+def _read_rosters(ctx, view: str) -> "dict | None":
+    try:
+        return json.loads((ctx.snapshot_dir / _ROSTERS_FILES[view]).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def league_rosters(league_id: str, view: str = "best"):
     """Every org's best 26 ("best") or active roster ("active", each with
     `vs_best`, its WAR less the org's best 26) on current ratings, ranked:
-    `{fetched_at, teams}`, or None before the first snapshot. While it
+    `{fetched_at, teams, stale}`, or None before the first snapshot. Never
+    solves (that's `solve_league_rosters`, on a button press): with no solve
+    for this snapshot it's the last one on the same code, `stale`, or no
+    teams."""
+    view = _rosters_view(view)
+    lg, ctx = _league_ctx(league_id)
+    if not ctx.data_file.exists():
+        return None
+    stamp = _rosters_stamp(lg, ctx.load_meta() or {})
+    hit = _league_rosters.get((league_id, view))
+    if hit is not None and hit["stamp"] == stamp:
+        return {**hit, "stale": False}
+    out = _read_rosters(ctx, view)
+    if out and out.get("stamp") == stamp:
+        _league_rosters[(league_id, view)] = out
+        return {**out, "stale": False}
+    # an older snapshot's solve reads fine; an older code's may not
+    if out and (out.get("stamp") or [])[2:] == stamp[2:]:
+        return {**out, "stale": True}
+    return {"fetched_at": None, "teams": [], "stale": True}
+
+
+def solve_league_rosters(league_id: str, view: str = "best", on_progress=None):
+    """Solve every org's best 26 or active roster for the current snapshot
+    (~50s a view on a full league; active solves best first), store it in the
+    snapshot's rosters.json / rosters-active.json and write each org's Roster
+    page; then `league_rosters`. A no-op when it's already solved. While it
     solves, its running line is in `leagueScoringProgress(method: "rosters")`
     (and passed to `on_progress`)."""
     from roster import league as league_program
     from roster import plan as roster_plan
 
-    view = (view or "best").lower()
-    if view not in _ROSTERS_FILES:
-        raise InvalidInput(f"View {view!r} isn't one of {', '.join(_ROSTERS_FILES)}.")
+    view = _rosters_view(view)
     lg, ctx = _league_ctx(league_id)
     if not ctx.data_file.exists():
         return None
@@ -1032,54 +1071,52 @@ def league_rosters(league_id: str, on_progress=None, view: str = "best"):
     key = (league_id, view)
     with _league_rosters_guard:
         lock = _league_rosters_locks.setdefault(key, threading.Lock())
-    with lock:   # a second request waits for the first's solve
-        hit = _league_rosters.get(key)
-        if hit is not None and hit["stamp"] == stamp:
-            return hit
-        path = ctx.snapshot_dir / _ROSTERS_FILES[view]
+    with lock:   # a second press waits for the first's solve
+        current = league_rosters(league_id, view)
+        if not current["stale"]:
+            return current
+        if view == "active":
+            best = solve_league_rosters(league_id, "best", on_progress)
+        else:
+            best = None
+        orgs = {o["id"]: o["name"] for o in list_league_orgs(league_id)}
+        what = "active rosters" if view == "active" else "rosters"
+        pkey = (league_id, "rosters")
+
+        def progress(done, total):
+            line = f"Solving {what} — {done} of {total} orgs"
+            _scoring_progress[pkey] = line
+            if on_progress:
+                on_progress(line)
+
+        _scoring_progress[pkey] = f"Solving {what}…"
+        url = lambda pid: statsplus_player_url(lg.get("league_url") or "", pid)
+        plans = {}
         try:
-            out = json.loads(path.read_text())
-        except (OSError, ValueError):
-            out = None
-        if not out or out.get("stamp") != stamp:
-            best = league_rosters(league_id, on_progress) if view == "active" else None
-            orgs = {o["id"]: o["name"] for o in list_league_orgs(league_id)}
-            what = "active rosters" if view == "active" else "rosters"
-            pkey = (league_id, "rosters")
-
-            def progress(done, total):
-                line = f"Solving {what} — {done} of {total} orgs"
-                _scoring_progress[pkey] = line
-                if on_progress:
-                    on_progress(line)
-
-            _scoring_progress[pkey] = f"Solving {what}…"
-            url = lambda pid: statsplus_player_url(lg.get("league_url") or "", pid)
-            plans = {}
-            try:
-                teams = league_program.solve(ctx.data_file, orgs, url, progress, view=view,
-                                             league_date=meta.get("league_date"),
-                                             on_plan=lambda org, plan: plans.__setitem__(str(org), plan))
-            except roster_plan.NoStatus as exc:
-                raise InvalidInput(str(exc)) from exc
-            finally:
-                _scoring_progress.pop(pkey, None)
-            if best is not None:
-                teams = league_program.against(teams, best["teams"])
-            # "Padres" for a phone; the club name when the nickname isn't one
-            # on its own ("Diablos Rojos", not "de CDMX")
-            short = {r["ID"]: next((x for x in (r.get("Nickname"), r.get("Name"))
-                                    if x and x.strip()[:1].isupper()), "").strip()
-                     for r in _read_teams_csv(ctx)}
-            for t in teams:
-                t["org_short"] = short.get(t["org_id"]) or t["org_name"]
-            out = {"stamp": stamp, "fetched_at": meta.get("fetched_at"), "teams": teams}
-            tmp = path.with_suffix(".tmp")
-            tmp.write_text(json.dumps(out))
-            tmp.replace(path)
-            _in_background(_write_roster_pages, ctx, view, stamp, plans, url)
+            teams = league_program.solve(ctx.data_file, orgs, url, progress, view=view,
+                                         league_date=meta.get("league_date"),
+                                         on_plan=lambda org, plan: plans.__setitem__(str(org), plan))
+        except roster_plan.NoStatus as exc:
+            raise InvalidInput(str(exc)) from exc
+        finally:
+            _scoring_progress.pop(pkey, None)
+        if best is not None:
+            teams = league_program.against(teams, best["teams"])
+        # "Padres" for a phone; the club name when the nickname isn't one
+        # on its own ("Diablos Rojos", not "de CDMX")
+        short = {r["ID"]: next((x for x in (r.get("Nickname"), r.get("Name"))
+                                if x and x.strip()[:1].isupper()), "").strip()
+                 for r in _read_teams_csv(ctx)}
+        for t in teams:
+            t["org_short"] = short.get(t["org_id"]) or t["org_name"]
+        out = {"stamp": stamp, "fetched_at": meta.get("fetched_at"), "teams": teams}
+        path = ctx.snapshot_dir / _ROSTERS_FILES[view]
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(out))
+        tmp.replace(path)
+        _in_background(_write_roster_pages, ctx, view, stamp, plans, url)
         _league_rosters[key] = out
-        return out
+        return {**out, "stale": False}
 
 
 def _read_teams_csv(ctx) -> list:
@@ -1948,13 +1985,8 @@ def _refresh_league_snapshot_sync(league_id: str):
             league_snapshot.ranked_rows(ctx, method, progress=_progress)
         except Exception:  # a transient scorer failure shouldn't fail the refresh
             pass
-    # and every org's best 26 and active roster, for the Roster WAR page
-    _set_refresh_progress(league_id, "Solving rosters…")
-    for view in _ROSTERS_FILES:
-        try:
-            league_rosters(league_id, lambda line: _set_refresh_progress(league_id, line), view)
-        except Exception as exc:  # the page solves on demand instead
-            print(f"[league refresh {league_id}] {view} rosters: {exc}", flush=True)
+    # the league's roster solve (Roster WAR) waits for its button: ~100s of
+    # CPU a refresh otherwise
     return league_snapshot_payload(league_id)
 
 

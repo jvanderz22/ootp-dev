@@ -1,3 +1,4 @@
+import anyio
 from ariadne import MutationType
 
 from web import service
@@ -98,6 +99,13 @@ async def resolve_refresh_league_snapshot(_, __, league_id):
     """Starts a background refresh and returns its status right away; the client
     polls `leagueRefreshStatus` for progress."""
     return await service.refresh_league_snapshot(league_id)
+
+
+@mutation.field("solveLeagueRosters")
+async def resolve_solve_league_rosters(_, __, league_id, view="best"):
+    """Solves the league's rosters on a worker thread (~50s a view); the
+    client polls `leagueScoringProgress(method: "rosters")` meanwhile."""
+    return await anyio.to_thread.run_sync(service.solve_league_rosters, league_id, view)
 
 
 @mutation.field("checkLeagueSnapshotFreshness")

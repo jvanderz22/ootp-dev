@@ -62,8 +62,9 @@ const surname = (name: string) => name.split(' ').slice(1).join(' ') || name;
  * plays it (and how much) on hover or tap. A stacked bar on one scale for
  * every org on a wide screen. The org's name opens its Roster page.
  *
- * The first visit after a snapshot solves the league (~10s, usually done by
- * the refresh); its progress line shows meanwhile.
+ * The league solves on the Solve button (~50s a view, so not on every
+ * refresh): until then the last solve shows, stale, or nothing. A solve in
+ * flight (another tab, or before a reload) is picked up on load.
  *
  * Phones: tabs for the parts or one position at a time; nicknames, no bar
  * and no split ranks; a position's players sit under the org.
@@ -98,6 +99,7 @@ export class RosterWarPage implements OnDestroy {
 
   protected readonly data = signal<LeagueRosters | null>(null);
   protected readonly loading = signal(false);
+  protected readonly solving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly progress = signal<string | null>(null);
 
@@ -148,8 +150,28 @@ export class RosterWarPage implements OnDestroy {
     const id = this.leagueId();
     this.loading.set(true);
     this.error.set(null);
+    try {
+      const got = await this.api.leagueRosters(id, this.rosterView);
+      if (id !== this.leagueId()) return;
+      this.data.set(got);
+      // a solve already running: wait on it with its progress line
+      if (got?.stale && !this.solving()) {
+        const line = await this.api.leagueScoringProgress(id, 'rosters').catch(() => null);
+        if (line && id === this.leagueId()) void this.solve();
+      }
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  protected async solve(): Promise<void> {
+    const id = this.leagueId();
+    if (this.solving()) return;
+    this.solving.set(true);
+    this.error.set(null);
     let settled = false;
-    // a solve in flight: poll its running line
     const poll = async () => {
       await sleep(POLL_GRACE_MS);
       while (!settled && !this.destroyed) {
@@ -161,14 +183,14 @@ export class RosterWarPage implements OnDestroy {
     };
     void poll();
     try {
-      const got = await this.api.leagueRosters(id, this.rosterView);
+      const got = await this.api.solveLeagueRosters(id, this.rosterView);
       if (id === this.leagueId()) this.data.set(got);
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {
       settled = true;
       this.progress.set(null);
-      this.loading.set(false);
+      this.solving.set(false);
     }
   }
 

@@ -882,29 +882,42 @@ export const ROSTER = gql`
   }
 `;
 
-export const LEAGUE_ROSTERS = gql`
-  query LeagueRosters($leagueId: ID!, $view: String) {
-    leagueRosters(leagueId: $leagueId, view: $view) {
-      fetchedAt
-      teams {
-        orgId
-        orgName
-        orgShort
+const LEAGUE_ROSTERS_FIELDS = gql`
+  fragment LeagueRostersFields on LeagueRosters {
+    fetchedAt
+    stale
+    teams {
+      orgId
+      orgName
+      orgShort
+      war
+      hitterWar
+      starterWar
+      relieverWar
+      holes
+      ranks { war hitter starter reliever }
+      vsBest { war hitter starter reliever }
+      positions {
+        position
         war
-        hitterWar
-        starterWar
-        relieverWar
-        holes
-        ranks { war hitter starter reliever }
-        vsBest { war hitter starter reliever }
-        positions {
-          position
-          war
-          rank
-          players { share war hand player { id name level } }
-        }
+        rank
+        players { share war hand player { id name level } }
       }
     }
+  }
+`;
+
+export const LEAGUE_ROSTERS = gql`
+  ${LEAGUE_ROSTERS_FIELDS}
+  query LeagueRosters($leagueId: ID!, $view: String) {
+    leagueRosters(leagueId: $leagueId, view: $view) { ...LeagueRostersFields }
+  }
+`;
+
+export const SOLVE_LEAGUE_ROSTERS = gql`
+  ${LEAGUE_ROSTERS_FIELDS}
+  mutation SolveLeagueRosters($leagueId: ID!, $view: String) {
+    solveLeagueRosters(leagueId: $leagueId, view: $view) { ...LeagueRostersFields }
   }
 `;
 

@@ -1,7 +1,4 @@
 @if (error()) { <p class="error">{{ error() }}</p> }
-@if (!data() && loading()) {
-  <p class="solving muted"><span class="spin" aria-hidden="true"></span>{{ progress() ?? 'Solving every org…' }}</p>
-}
 @if (!loading() && !data() && !error() && !store.refreshing()) {
   <p class="muted">No snapshot yet — refresh from StatsPlus.</p>
 }
@@ -27,7 +24,15 @@
 @if (data(); as d) {
   <div class="head">
     <app-tabs level="sub" class="roster-tabs" [items]="rosterTabs()" label="Roster" />
-    @if (!narrow()) {
+    @if (solving()) {
+      <span class="solving muted"><span class="spin" aria-hidden="true"></span>{{ progress() ?? 'Solving…' }}</span>
+    } @else if (d.stale) {
+      <span class="solve">
+        @if (d.teams.length) { <span class="muted">Stale</span> }
+        <button type="button" class="primary sm" (click)="solve()">Solve</button>
+      </span>
+    }
+    @if (!narrow() && d.teams.length) {
       <span class="legend" aria-hidden="true">
         <span><i class="sw hit"></i>Hit</span>
         <span><i class="sw sp"></i>SP</span>
@@ -35,15 +40,16 @@
       </span>
     }
   </div>
-  @if (narrow()) {
+  @if (narrow() && d.teams.length) {
     <app-tabs level="sub" class="views" [items]="viewTabs" [active]="view()"
       (select)="setView($event)" label="Position" />
   }
 
+  @if (d.teams.length) {
   <div class="scroll">
     @if (phonePosition(); as pos) {
       <!-- a phone, one position: who plays it under each org -->
-      <table class="lb" [class.stale]="loading()">
+      <table class="lb" [class.stale]="solving()">
         <thead>
           <tr><th class="n">#</th><th class="org">Org</th><th class="num">{{ pos }}</th></tr>
         </thead>
@@ -63,7 +69,7 @@
         </tbody>
       </table>
     } @else {
-      <table class="lb" [class.stale]="loading()" [class.wide]="!narrow()">
+      <table class="lb" [class.stale]="solving()" [class.wide]="!narrow()">
         <thead>
           <tr>
             <th class="n">#</th>
@@ -161,4 +167,5 @@
       </table>
     }
   </div>
+  }
 }

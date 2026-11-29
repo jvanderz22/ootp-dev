@@ -35,6 +35,7 @@ import {
   ROSTER,
   ROSTER_MOVES,
   LEAGUE_ROSTERS,
+  SOLVE_LEAGUE_ROSTERS,
   REPROCESS_DRAFT_CLASS,
   SAVE_CUSTOM_ORDER,
   SET_CLASS_LEAGUE,
@@ -506,8 +507,7 @@ export class ApiService {
   }
 
   /** Every org's best 26 (or active roster), ranked; null before the first
-   *  snapshot. The first call for a snapshot solves the league (~10s;
-   *  progress under "rosters"). */
+   *  snapshot. Never solves: `stale` until `solveLeagueRosters`. */
   async leagueRosters(leagueId: string, view: 'best' | 'active' = 'best'): Promise<LeagueRosters | null> {
     try {
       const res = await firstValueFrom(
@@ -518,6 +518,22 @@ export class ApiService {
         }),
       );
       return res.data!.leagueRosters;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
+  /** Solve every org's best 26 (or active roster) for the current snapshot
+   *  (~50s a view; progress under "rosters"). */
+  async solveLeagueRosters(leagueId: string, view: 'best' | 'active' = 'best'): Promise<LeagueRosters | null> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.mutate<{ solveLeagueRosters: LeagueRosters | null }>({
+          mutation: SOLVE_LEAGUE_ROSTERS,
+          variables: { leagueId, view },
+        }),
+      );
+      return res.data!.solveLeagueRosters;
     } catch (e) {
       unwrap(e);
     }

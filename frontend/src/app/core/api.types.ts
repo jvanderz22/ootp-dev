@@ -658,9 +658,12 @@ export interface RosterTeam {
 export type RosterRanksWar = Record<keyof RosterRanks, number>;
 
 export interface LeagueRosters {
+  /** the snapshot it was solved on */
   fetchedAt: string | null;
-  /** best WAR first */
+  /** best WAR first; none before the league's first solve */
   teams: RosterTeam[];
+  /** not solved for the current snapshot: the last solve, or no teams */
+  stale: boolean;
 }
 
 export interface Roster {

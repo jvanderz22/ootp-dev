@@ -985,18 +985,32 @@ def test_roster_rejects_an_unknown_org(client):
     assert "isn't in the league" in resp.json()["errors"][0]["message"]
 
 
+_SOLVE_ROSTERS = """mutation($l: ID!, $v: String) { solveLeagueRosters(leagueId: $l, view: $v) {
+    stale teams { orgId } } }"""
+
+
+def _solve_rosters(client, lid, view="best"):
+    got = gql(client, _SOLVE_ROSTERS, l=lid, v=view)["solveLeagueRosters"]
+    assert got["stale"] is False and got["teams"]
+    return got
+
+
 def test_league_rosters_ranks_every_org_and_keeps_the_solve(client, monkeypatch):
     from web import service
     from roster import league as league_program
 
     lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
-    q = """query($l: ID!) { leagueRosters(leagueId: $l) { fetchedAt teams {
+    q = """query($l: ID!) { leagueRosters(leagueId: $l) { fetchedAt stale teams {
         orgId orgName orgShort war hitterWar starterWar relieverWar holes notes
         ranks { war hitter starter reliever }
         positions { position war rank players { share war hand player { id } } } } } }"""
     assert gql(client, q, l=lid)["leagueRosters"] is None   # no snapshot yet
     _seed_snapshot(lid)
+    # asking doesn't solve: that waits for the button
+    assert gql(client, q, l=lid)["leagueRosters"] == {"fetchedAt": None, "stale": True, "teams": []}
+    _solve_rosters(client, lid)
     got = gql(client, q, l=lid)["leagueRosters"]
+    assert got["stale"] is False
     teams = got["teams"]
     assert got["fetchedAt"] and {t["orgId"] for t in teams} >= {"46", "52"}
     assert [t["ranks"]["war"] for t in teams] == list(range(1, len(teams) + 1))
@@ -1015,6 +1029,26 @@ def test_league_rosters_ranks_every_org_and_keeps_the_solve(client, monkeypatch)
     service._league_rosters.clear()
     monkeypatch.setattr(league_program, "solve", lambda *a, **k: pytest.fail("re-solved"))
     assert gql(client, q, l=lid)["leagueRosters"]["teams"] == teams
+    # and a second press is a no-op
+    _solve_rosters(client, lid)
+
+
+def test_league_rosters_keep_the_last_solve_stale_after_a_new_snapshot(client, monkeypatch):
+    from league_snapshot import LeagueSnapshotContext
+
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    _seed_snapshot(lid)
+    _solve_rosters(client, lid)
+    q = """query($l: ID!) { leagueRosters(leagueId: $l) { fetchedAt stale teams { orgId } } }"""
+    solved = gql(client, q, l=lid)["leagueRosters"]
+    load_meta = LeagueSnapshotContext.load_meta
+    monkeypatch.setattr(LeagueSnapshotContext, "load_meta",
+                        lambda self: {**(load_meta(self) or {}), "fetched_at": "2099-01-01T00:00:00Z"})
+    got = gql(client, q, l=lid)["leagueRosters"]
+    assert got == {**solved, "stale": True}
+    # the button solves it for the new snapshot
+    _solve_rosters(client, lid)
+    assert gql(client, q, l=lid)["leagueRosters"]["fetchedAt"] == "2099-01-01T00:00:00Z"
 
 
 def test_league_rosters_active_ranks_the_active_rosters_against_their_best(client):
@@ -1023,6 +1057,7 @@ def test_league_rosters_active_ranks_the_active_rosters_against_their_best(clien
     q = """query($l: ID!, $v: String) { leagueRosters(leagueId: $l, view: $v) { teams {
         orgId war hitterWar starterWar relieverWar ranks { war }
         vsBest { war hitter starter reliever } } } }"""
+    _solve_rosters(client, lid, "active")   # solves the best 26 too
     best = {t["orgId"]: t for t in gql(client, q, l=lid, v="best")["leagueRosters"]["teams"]}
     assert all(t["vsBest"] is None for t in best.values())
     teams = gql(client, q, l=lid, v="active")["leagueRosters"]["teams"]
@@ -1033,6 +1068,8 @@ def test_league_rosters_active_ranks_the_active_rosters_against_their_best(clien
         assert t["vsBest"]["hitter"] == pytest.approx(t["hitterWar"] - b["hitterWar"], abs=0.01)
     resp = client.post("/graphql/", json={"query": q, "variables": {"l": lid, "v": "worst"}})
     assert "isn't one of" in resp.json()["errors"][0]["message"]
+    resp = client.post("/graphql/", json={"query": _SOLVE_ROSTERS, "variables": {"l": lid, "v": "worst"}})
+    assert "isn't one of" in resp.json()["errors"][0]["message"]
 
 
 def test_the_roster_carries_its_league_ranks_once_the_league_is_solved(client):
@@ -1042,6 +1079,7 @@ def test_the_roster_carries_its_league_ranks_once_the_league_is_solved(client):
         war ranks { war hitter starter reliever } } }"""
     # not solved yet: no ranks, and asking doesn't solve the league
     assert gql(client, q, l=lid, o="46")["roster"]["ranks"] is None
+    _solve_rosters(client, lid)
     teams = gql(client, """query($l: ID!) { leagueRosters(leagueId: $l) {
         teams { orgId ranks { war hitter starter reliever } } } }""", l=lid)["leagueRosters"]["teams"]
     want = next(t["ranks"] for t in teams if t["orgId"] == "46")
@@ -1056,6 +1094,7 @@ def test_the_league_solve_stores_each_org_s_roster_page(client, monkeypatch):
     monkeypatch.setattr(service, "_in_background", lambda fn, *args: fn(*args))
     lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
     _seed_snapshot(lid)
+    _solve_rosters(client, lid)
     teams = gql(client, """query($l: ID!) { leagueRosters(leagueId: $l) { teams { orgId war } } }""",
                 l=lid)["leagueRosters"]["teams"]
     want = next(t["war"] for t in teams if t["orgId"] == "46")

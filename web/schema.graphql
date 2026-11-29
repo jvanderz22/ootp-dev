@@ -453,9 +453,12 @@ type OrgProspectSummary {
 
 "Every org's best 26 or active roster on current ratings, ranked (the Roster WAR page)."
 type LeagueRosters {
+  "the snapshot it was solved on"
   fetchedAt: String
-  "best WAR first"
+  "best WAR first; none before the league's first solve"
   teams: [RosterTeam!]!
+  "not solved for the current snapshot: the last solve, or no teams"
+  stale: Boolean!
 }
 
 "One org's best 26 (or active roster), in total and by part."
@@ -778,7 +781,7 @@ type Query {
   roster(leagueId: ID!, orgId: ID!, view: String = "best"): Roster
   "The moves that add the most WAR to an org's active roster; null before the first snapshot."
   rosterMoves(leagueId: ID!, orgId: ID!): RosterMoves
-  "Every org's best 26 (view best) or active roster (view active), best first; null before the first snapshot. Solved once a snapshot (~10s)."
+  "Every org's best 26 (view best) or active roster (view active), best first; null before the first snapshot. Never solves: see solveLeagueRosters."
   leagueRosters(leagueId: ID!, view: String = "best"): LeagueRosters
 }
 
@@ -818,6 +821,8 @@ type Mutation {
   "Start a background snapshot refresh; returns immediately with `state: running`."
   refreshLeagueSnapshot(leagueId: ID!): LeagueRefreshStatus!
   checkLeagueSnapshotFreshness(leagueId: ID!): LeagueFreshness!
+  "Solve every org's best 26 (or active roster) for the current snapshot (~50s a view); a no-op once solved. Progress under leagueScoringProgress(method: \"rosters\")."
+  solveLeagueRosters(leagueId: ID!, view: String = "best"): LeagueRosters
   createTradeList(leagueId: ID!, name: String!): TradeList!
   renameTradeList(leagueId: ID!, listId: ID!, name: String!): TradeList!
   deleteTradeList(leagueId: ID!, listId: ID!): String!
