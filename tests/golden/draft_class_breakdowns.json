@@ -1,30 +1,7 @@
 {
  "draft_class": {
   "90000": {
-   "batting": {
-    "battingModel": null,
-    "bestPositionScore": null,
-    "modifiers": {
-     "modifiers": [
-      {
-       "name": "ScoutingAccuracyModifier",
-       "value": 1.0
-      },
-      {
-       "name": "DraftSecondaryPersonalityModifier",
-       "value": 0.85
-      },
-      {
-       "name": "BatterHitProfileModifier",
-       "value": 0.9
-      }
-     ],
-     "total": 0.77
-    },
-    "positionModel": null,
-    "runningModel": null,
-    "utilityBonus": null
-   },
+   "batting": null,
    "legacy": [],
    "pitching": {
     "modifiers": {
@@ -55,7 +32,7 @@
      "score": null
     }
    },
-   "playerType": "Two-way",
+   "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [
      {
@@ -102,7 +79,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 21,
+    "preRank": 20,
     "preScore": 70.38
    }
   },
@@ -137,7 +114,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 17,
-    "preScore": 72.93
+    "preScore": 72.62
    }
   },
   "90003": {
@@ -293,7 +270,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 144,
-    "preScore": 50.35
+    "preScore": 50.34
    }
   },
   "90007": {
@@ -331,7 +308,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 38,
+    "preRank": 37,
     "preScore": 64.99
    }
   },
@@ -511,7 +488,7 @@
      }
     ],
     "preRank": 57,
-    "preScore": 60.6
+    "preScore": 60.44
    }
   },
   "90012": {
@@ -550,7 +527,7 @@
      }
     ],
     "preRank": 66,
-    "preScore": 58.41
+    "preScore": 58.3
    }
   },
   "90013": {
@@ -588,7 +565,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 26,
+    "preRank": 24,
     "preScore": 69.39
    }
   },
@@ -710,7 +687,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 2,
+    "preRank": 1,
     "preScore": 80.67
    }
   },
@@ -744,8 +721,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 101,
-    "preScore": 53.25
+    "preRank": 102,
+    "preScore": 53.14
    }
   },
   "90018": {
@@ -1013,7 +990,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 41,
-    "preScore": 64.09
+    "preScore": 63.84
    }
   },
   "90025": {
@@ -1090,7 +1067,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 50,
+    "preRank": 48,
     "preScore": 61.96
    }
   },
@@ -1270,7 +1247,7 @@
      }
     ],
     "preRank": 141,
-    "preScore": 50.51
+    "preScore": 50.5
    }
   },
   "90031": {
@@ -1308,7 +1285,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 72,
+    "preRank": 71,
     "preScore": 57.22
    }
   },
@@ -1370,7 +1347,7 @@
    "playerType": "Two-way",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 111,
+    "preRank": 110,
     "preScore": 52.37
    }
   },
@@ -1405,7 +1382,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 39,
-    "preScore": 64.8
+    "preScore": 64.64
    }
   },
   "90034": {
@@ -1517,7 +1494,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 140,
-    "preScore": 50.58
+    "preScore": 50.55
    }
   },
   "90037": {
@@ -1584,8 +1561,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 76,
-    "preScore": 56.32
+    "preRank": 77,
+    "preScore": 56.2
    }
   },
   "90039": {
@@ -1697,7 +1674,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 8,
-    "preScore": 76.48
+    "preScore": 76.14
    }
   },
   "90042": {
@@ -1730,8 +1707,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 103,
-    "preScore": 53.07
+    "preRank": 104,
+    "preScore": 53.04
    }
   },
   "90043": {
@@ -1765,7 +1742,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 3,
-    "preScore": 80.3
+    "preScore": 79.97
    }
   },
   "90044": {
@@ -1838,7 +1815,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 132,
-    "preScore": 51.06
+    "preScore": 51.07
    }
   },
   "90046": {
@@ -1872,7 +1849,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 25,
-    "preScore": 69.51
+    "preScore": 69.27
    }
   },
   "90047": {
@@ -1906,7 +1883,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 9,
-    "preScore": 75.98
+    "preScore": 75.67
    }
   },
   "90048": {
@@ -1979,7 +1956,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 35,
-    "preScore": 66.56
+    "preScore": 66.44
    }
   },
   "90050": {
@@ -2084,8 +2061,8 @@
       "value": 0.96
      }
     ],
-    "preRank": 63,
-    "preScore": 58.57
+    "preRank": 64,
+    "preScore": 58.45
    }
   },
   "90052": {
@@ -2120,11 +2097,11 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.79
+      "value": 0.4
      }
     ],
-    "preRank": 88,
-    "preScore": 54.5
+    "preRank": 90,
+    "preScore": 54.36
    }
   },
   "90053": {
@@ -2157,8 +2134,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 1,
-    "preScore": 80.7
+    "preRank": 2,
+    "preScore": 80.19
    }
   },
   "90054": {
@@ -2196,7 +2173,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 89,
+    "preRank": 88,
     "preScore": 54.5
    }
   },
@@ -2319,7 +2296,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 86,
-    "preScore": 54.74
+    "preScore": 54.55
    }
   },
   "90058": {
@@ -2414,8 +2391,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 54,
-    "preScore": 60.73
+    "preRank": 56,
+    "preScore": 60.58
    }
   },
   "90060": {
@@ -2448,7 +2425,7 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 138,
+    "preRank": 137,
     "preScore": 50.78
    }
   },
@@ -2549,8 +2526,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 34,
-    "preScore": 66.66
+    "preRank": 36,
+    "preScore": 66.33
    }
   },
   "90063": {
@@ -2588,7 +2565,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 55,
+    "preRank": 54,
     "preScore": 60.67
    }
   },
@@ -2627,7 +2604,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 15,
+    "preRank": 14,
     "preScore": 73.68
    }
   },
@@ -2661,8 +2638,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 24,
-    "preScore": 69.59
+    "preRank": 26,
+    "preScore": 69.23
    }
   },
   "90066": {
@@ -2700,7 +2677,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 51,
+    "preRank": 50,
     "preScore": 61.84
    }
   },
@@ -2734,8 +2711,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 79,
-    "preScore": 55.77
+    "preRank": 80,
+    "preScore": 55.68
    }
   },
   "90068": {
@@ -2769,7 +2746,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 65,
-    "preScore": 58.43
+    "preScore": 58.34
    }
   },
   "90069": {
@@ -2803,7 +2780,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 62,
-    "preScore": 59.15
+    "preScore": 59.02
    }
   },
   "90070": {
@@ -2903,8 +2880,8 @@
       "value": 0.96
      }
     ],
-    "preRank": 48,
-    "preScore": 62.05
+    "preRank": 49,
+    "preScore": 61.88
    }
   },
   "90072": {
@@ -2972,7 +2949,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 136,
-    "preScore": 50.84
+    "preScore": 50.83
    }
   },
   "90074": {
@@ -3005,8 +2982,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 49,
-    "preScore": 62.0
+    "preRank": 51,
+    "preScore": 61.81
    }
   },
   "90075": {
@@ -3044,7 +3021,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 36,
+    "preRank": 34,
     "preScore": 66.55
    }
   },
@@ -3060,14 +3037,14 @@
       },
       {
        "name": "DraftSecondaryPersonalityModifier",
-       "value": 1.06
+       "value": 1.07
       },
       {
        "name": "BatterHitProfileModifier",
        "value": 0.99
       }
      ],
-     "total": 1.05
+     "total": 1.06
     },
     "positionModel": null,
     "runningModel": null,
@@ -3079,7 +3056,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 91,
-    "preScore": 54.32
+    "preScore": 54.25
    }
   },
   "90077": {
@@ -3118,7 +3095,7 @@
      }
     ],
     "preRank": 98,
-    "preScore": 53.66
+    "preScore": 53.65
    }
   },
   "90078": {
@@ -3152,7 +3129,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 7,
-    "preScore": 76.8
+    "preScore": 76.46
    }
   },
   "90079": {
@@ -3186,7 +3163,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 67,
-    "preScore": 57.93
+    "preScore": 57.83
    }
   },
   "90080": {
@@ -3225,7 +3202,7 @@
      }
     ],
     "preRank": 115,
-    "preScore": 51.86
+    "preScore": 51.87
    }
   },
   "90081": {
@@ -3263,7 +3240,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 90,
+    "preRank": 89,
     "preScore": 54.44
    }
   },
@@ -3370,7 +3347,7 @@
      }
     ],
     "preRank": 134,
-    "preScore": 50.95
+    "preScore": 50.96
    }
   },
   "90084": {
@@ -3525,7 +3502,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 56,
+    "preRank": 55,
     "preScore": 60.66
    }
   },
@@ -3560,7 +3537,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 23,
-    "preScore": 69.7
+    "preScore": 69.44
    }
   },
   "90089": {
@@ -3594,7 +3571,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 149,
-    "preScore": 50.19
+    "preScore": 50.2
    }
   },
   "90090": {
@@ -3628,7 +3605,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 68,
-    "preScore": 57.75
+    "preScore": 57.62
    }
   },
   "90091": {
@@ -3700,7 +3677,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 82,
+    "preRank": 81,
     "preScore": 55.26
    }
   },
@@ -3739,7 +3716,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 77,
+    "preRank": 76,
     "preScore": 56.27
    }
   },
@@ -3817,8 +3794,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 64,
-    "preScore": 58.52
+    "preRank": 63,
+    "preScore": 58.47
    }
   },
   "90096": {
@@ -3852,7 +3829,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 32,
-    "preScore": 67.32
+    "preScore": 67.13
    }
   },
   "90097": {
@@ -3969,7 +3946,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 18,
-    "preScore": 71.58
+    "preScore": 71.36
    }
   },
   "90100": {
@@ -4012,7 +3989,7 @@
       "value": 0.79
      }
     ],
-    "preRank": 80,
+    "preRank": 79,
     "preScore": 55.68
    }
   },
@@ -4356,7 +4333,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 27,
-    "preScore": 68.87
+    "preScore": 68.51
    }
   },
   "90109": {
@@ -4434,7 +4411,7 @@
      }
     ],
     "preRank": 148,
-    "preScore": 50.22
+    "preScore": 50.21
    }
   },
   "90111": {
@@ -4578,8 +4555,8 @@
       "value": 0.69
      }
     ],
-    "preRank": 137,
-    "preScore": 50.78
+    "preRank": 138,
+    "preScore": 50.75
    }
   },
   "90114": {
@@ -4651,8 +4628,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 14,
-    "preScore": 73.8
+    "preRank": 15,
+    "preScore": 73.47
    }
   },
   "90116": {
@@ -4713,7 +4690,7 @@
    "playerType": "Two-way",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 113,
+    "preRank": 112,
     "preScore": 52.12
    }
   },
@@ -4748,7 +4725,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 85,
-    "preScore": 54.77
+    "preScore": 54.72
    }
   },
   "90118": {
@@ -4782,7 +4759,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 22,
-    "preScore": 70.11
+    "preScore": 69.78
    }
   },
   "90119": {
@@ -4820,7 +4797,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 61,
+    "preRank": 60,
     "preScore": 59.69
    }
   },
@@ -4898,7 +4875,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 104,
+    "preRank": 103,
     "preScore": 53.05
    }
   },
@@ -4933,7 +4910,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 33,
-    "preScore": 67.19
+    "preScore": 66.89
    }
   },
   "90123": {
@@ -4967,7 +4944,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 5,
-    "preScore": 77.28
+    "preScore": 76.98
    }
   },
   "90124": {
@@ -5006,7 +4983,7 @@
      }
     ],
     "preRank": 43,
-    "preScore": 63.87
+    "preScore": 63.67
    }
   },
   "90125": {
@@ -5044,8 +5021,8 @@
       "value": 0.4
      }
     ],
-    "preRank": 42,
-    "preScore": 63.88
+    "preRank": 44,
+    "preScore": 63.64
    }
   },
   "90126": {
@@ -5078,8 +5055,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 71,
-    "preScore": 57.25
+    "preRank": 72,
+    "preScore": 57.21
    }
   },
   "90127": {
@@ -5113,7 +5090,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 31,
-    "preScore": 67.84
+    "preScore": 67.59
    }
   },
   "90128": {
@@ -5234,8 +5211,8 @@
       "value": 0.4
      }
     ],
-    "preRank": 37,
-    "preScore": 65.21
+    "preRank": 38,
+    "preScore": 64.95
    }
   },
   "90131": {
@@ -5269,7 +5246,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 97,
-    "preScore": 53.9
+    "preScore": 53.79
    }
   },
   "90132": {
@@ -5341,8 +5318,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 60,
-    "preScore": 59.76
+    "preRank": 61,
+    "preScore": 59.02
    }
   },
   "90134": {
@@ -5532,7 +5509,7 @@
      }
     ],
     "preRank": 30,
-    "preScore": 67.93
+    "preScore": 67.67
    }
   },
   "90139": {
@@ -5609,7 +5586,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 44,
+    "preRank": 42,
     "preScore": 63.73
    }
   },
@@ -5648,7 +5625,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 124,
+    "preRank": 123,
     "preScore": 51.37
    }
   },
@@ -5688,7 +5665,7 @@
      }
     ],
     "preRank": 151,
-    "preScore": 50.16
+    "preScore": 50.15
    }
   },
   "90143": {
@@ -5809,8 +5786,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 81,
-    "preScore": 55.34
+    "preRank": 82,
+    "preScore": 55.24
    }
   },
   "90146": {
@@ -5921,8 +5898,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 123,
-    "preScore": 51.38
+    "preRank": 124,
+    "preScore": 51.37
    }
   },
   "90149": {
@@ -5955,8 +5932,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 20,
-    "preScore": 70.51
+    "preRank": 21,
+    "preScore": 70.2
    }
   },
   "90150": {
@@ -6033,8 +6010,8 @@
       "value": 0.4
      }
     ],
-    "preRank": 110,
-    "preScore": 52.42
+    "preRank": 111,
+    "preScore": 52.32
    }
   },
   "90152": {
@@ -6169,7 +6146,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 53,
-    "preScore": 61.14
+    "preScore": 61.0
    }
   },
   "90155": {
@@ -6308,7 +6285,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 102,
+    "preRank": 101,
     "preScore": 53.21
    }
   },
@@ -6347,8 +6324,8 @@
       "value": 0.4
      }
     ],
-    "preRank": 112,
-    "preScore": 52.15
+    "preRank": 113,
+    "preScore": 52.11
    }
   },
   "90159": {
@@ -6418,8 +6395,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 69,
-    "preScore": 43.39
+    "preRank": 68,
+    "preScore": 43.18
    }
   },
   "90001": {
@@ -6449,7 +6426,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 30,
-    "preScore": 52.74
+    "preScore": 52.53
    }
   },
   "90002": {
@@ -6475,7 +6452,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 4,
-    "preScore": 73.88
+    "preScore": 73.25
    }
   },
   "90003": {
@@ -6501,7 +6478,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 159,
-    "preScore": -4.47
+    "preScore": -4.68
    }
   },
   "90004": {
@@ -6531,7 +6508,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 113,
-    "preScore": 28.51
+    "preScore": 28.3
    }
   },
   "90005": {
@@ -6561,7 +6538,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 47,
-    "preScore": 48.0
+    "preScore": 47.79
    }
   },
   "90006": {
@@ -6587,7 +6564,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 153,
-    "preScore": 4.21
+    "preScore": 4.42
    }
   },
   "90007": {
@@ -6617,7 +6594,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 6,
-    "preScore": 70.85
+    "preScore": 70.7
    }
   },
   "90008": {
@@ -6647,7 +6624,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 117,
-    "preScore": 26.67
+    "preScore": 26.46
    }
   },
   "90009": {
@@ -6677,7 +6654,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 94,
-    "preScore": 35.0
+    "preScore": 34.79
    }
   },
   "90010": {
@@ -6703,7 +6680,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 160,
-    "preScore": -4.51
+    "preScore": -4.72
    }
   },
   "90011": {
@@ -6729,7 +6706,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 123,
-    "preScore": 24.2
+    "preScore": 24.06
    }
   },
   "90012": {
@@ -6754,8 +6731,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 97,
-    "preScore": 33.79
+    "preRank": 96,
+    "preScore": 33.71
    }
   },
   "90013": {
@@ -6785,7 +6762,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 10,
-    "preScore": 62.47
+    "preScore": 62.32
    }
   },
   "90014": {
@@ -6815,7 +6792,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 52,
-    "preScore": 46.42
+    "preScore": 46.21
    }
   },
   "90015": {
@@ -6845,7 +6822,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 79,
-    "preScore": 39.39
+    "preScore": 39.18
    }
   },
   "90016": {
@@ -6875,7 +6852,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 19,
-    "preScore": 56.89
+    "preScore": 56.74
    }
   },
   "90017": {
@@ -6901,7 +6878,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 116,
-    "preScore": 26.8
+    "preScore": 26.76
    }
   },
   "90018": {
@@ -6931,7 +6908,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 118,
-    "preScore": 26.4
+    "preScore": 26.19
    }
   },
   "90019": {
@@ -6961,7 +6938,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 43,
-    "preScore": 48.86
+    "preScore": 48.65
    }
   },
   "90020": {
@@ -6991,7 +6968,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 64,
-    "preScore": 44.01
+    "preScore": 43.8
    }
   },
   "90021": {
@@ -7020,8 +6997,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 24,
-    "preScore": 55.05
+    "preRank": 22,
+    "preScore": 54.9
    }
   },
   "90022": {
@@ -7051,7 +7028,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 31,
-    "preScore": 52.18
+    "preScore": 51.96
    }
   },
   "90023": {
@@ -7080,8 +7057,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 72,
-    "preScore": 42.65
+    "preRank": 71,
+    "preScore": 42.44
    }
   },
   "90024": {
@@ -7106,8 +7083,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 68,
-    "preScore": 43.62
+    "preRank": 69,
+    "preScore": 43.1
    }
   },
   "90025": {
@@ -7137,7 +7114,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 90,
-    "preScore": 35.71
+    "preScore": 35.5
    }
   },
   "90026": {
@@ -7167,7 +7144,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 60,
-    "preScore": 45.51
+    "preScore": 45.3
    }
   },
   "90027": {
@@ -7193,7 +7170,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 156,
-    "preScore": 2.75
+    "preScore": 2.54
    }
   },
   "90028": {
@@ -7223,7 +7200,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 46,
-    "preScore": 48.16
+    "preScore": 47.95
    }
   },
   "90029": {
@@ -7253,7 +7230,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 57,
-    "preScore": 45.88
+    "preScore": 45.67
    }
   },
   "90030": {
@@ -7279,7 +7256,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 151,
-    "preScore": 8.86
+    "preScore": 9.02
    }
   },
   "90031": {
@@ -7309,7 +7286,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 65,
-    "preScore": 43.82
+    "preScore": 43.61
    }
   },
   "90032": {
@@ -7339,7 +7316,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 80,
-    "preScore": 38.91
+    "preScore": 38.7
    }
   },
   "90033": {
@@ -7364,8 +7341,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 100,
-    "preScore": 33.28
+    "preRank": 99,
+    "preScore": 33.23
    }
   },
   "90034": {
@@ -7394,8 +7371,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 37,
-    "preScore": 51.23
+    "preRank": 36,
+    "preScore": 51.01
    }
   },
   "90035": {
@@ -7425,7 +7402,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 128,
-    "preScore": 22.73
+    "preScore": 22.52
    }
   },
   "90036": {
@@ -7451,7 +7428,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 150,
-    "preScore": 10.99
+    "preScore": 10.94
    }
   },
   "90037": {
@@ -7481,7 +7458,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 119,
-    "preScore": 25.64
+    "preScore": 25.43
    }
   },
   "90038": {
@@ -7507,7 +7484,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 144,
-    "preScore": 15.34
+    "preScore": 15.39
    }
   },
   "90039": {
@@ -7537,7 +7514,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 15,
-    "preScore": 60.62
+    "preScore": 60.47
    }
   },
   "90040": {
@@ -7566,8 +7543,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 106,
-    "preScore": 31.54
+    "preRank": 105,
+    "preScore": 31.33
    }
   },
   "90041": {
@@ -7593,7 +7570,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 17,
-    "preScore": 59.34
+    "preScore": 58.9
    }
   },
   "90042": {
@@ -7619,7 +7596,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 146,
-    "preScore": 12.42
+    "preScore": 12.48
    }
   },
   "90043": {
@@ -7645,7 +7622,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 26,
-    "preScore": 54.13
+    "preScore": 53.88
    }
   },
   "90044": {
@@ -7674,8 +7651,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 110,
-    "preScore": 28.88
+    "preRank": 111,
+    "preScore": 28.67
    }
   },
   "90045": {
@@ -7701,7 +7678,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 158,
-    "preScore": -1.96
+    "preScore": -1.6
    }
   },
   "90046": {
@@ -7727,7 +7704,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 29,
-    "preScore": 52.81
+    "preScore": 52.56
    }
   },
   "90047": {
@@ -7753,7 +7730,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 1,
-    "preScore": 88.8
+    "preScore": 88.08
    }
   },
   "90048": {
@@ -7783,7 +7760,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 148,
-    "preScore": 11.51
+    "preScore": 11.3
    }
   },
   "90049": {
@@ -7809,7 +7786,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 120,
-    "preScore": 25.44
+    "preScore": 25.22
    }
   },
   "90050": {
@@ -7839,7 +7816,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 89,
-    "preScore": 35.78
+    "preScore": 35.57
    }
   },
   "90051": {
@@ -7865,7 +7842,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 115,
-    "preScore": 27.09
+    "preScore": 27.04
    }
   },
   "90052": {
@@ -7891,7 +7868,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 131,
-    "preScore": 21.5
+    "preScore": 21.3
    }
   },
   "90053": {
@@ -7917,7 +7894,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 3,
-    "preScore": 77.49
+    "preScore": 76.56
    }
   },
   "90054": {
@@ -7946,8 +7923,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 103,
-    "preScore": 32.55
+    "preRank": 102,
+    "preScore": 32.34
    }
   },
   "90055": {
@@ -7977,7 +7954,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 62,
-    "preScore": 45.38
+    "preScore": 45.17
    }
   },
   "90056": {
@@ -8007,7 +7984,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 66,
-    "preScore": 43.75
+    "preScore": 43.54
    }
   },
   "90057": {
@@ -8033,7 +8010,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 127,
-    "preScore": 23.07
+    "preScore": 22.88
    }
   },
   "90058": {
@@ -8063,7 +8040,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 49,
-    "preScore": 47.49
+    "preScore": 47.28
    }
   },
   "90059": {
@@ -8088,8 +8065,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 99,
-    "preScore": 33.3
+    "preRank": 98,
+    "preScore": 33.25
    }
   },
   "90060": {
@@ -8115,7 +8092,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 140,
-    "preScore": 15.88
+    "preScore": 15.9
    }
   },
   "90061": {
@@ -8144,8 +8121,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 82,
-    "preScore": 38.47
+    "preRank": 81,
+    "preScore": 38.26
    }
   },
   "90062": {
@@ -8170,8 +8147,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 36,
-    "preScore": 51.27
+    "preRank": 37,
+    "preScore": 50.88
    }
   },
   "90063": {
@@ -8201,7 +8178,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 40,
-    "preScore": 50.52
+    "preScore": 50.31
    }
   },
   "90064": {
@@ -8231,7 +8208,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 11,
-    "preScore": 62.28
+    "preScore": 62.13
    }
   },
   "90065": {
@@ -8257,7 +8234,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 5,
-    "preScore": 71.91
+    "preScore": 71.13
    }
   },
   "90066": {
@@ -8287,7 +8264,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 58,
-    "preScore": 45.79
+    "preScore": 45.58
    }
   },
   "90067": {
@@ -8312,8 +8289,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 93,
-    "preScore": 35.37
+    "preRank": 92,
+    "preScore": 35.23
    }
   },
   "90068": {
@@ -8339,7 +8316,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 109,
-    "preScore": 29.24
+    "preScore": 29.09
    }
   },
   "90069": {
@@ -8364,8 +8341,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 96,
-    "preScore": 33.85
+    "preRank": 97,
+    "preScore": 33.71
    }
   },
   "90070": {
@@ -8395,7 +8372,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 124,
-    "preScore": 24.07
+    "preScore": 23.86
    }
   },
   "90071": {
@@ -8421,7 +8398,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 84,
-    "preScore": 36.72
+    "preScore": 36.48
    }
   },
   "90072": {
@@ -8451,7 +8428,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 126,
-    "preScore": 23.18
+    "preScore": 22.97
    }
   },
   "90073": {
@@ -8480,8 +8457,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 107,
-    "preScore": 30.7
+    "preRank": 106,
+    "preScore": 30.49
    }
   },
   "90074": {
@@ -8507,7 +8484,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 41,
-    "preScore": 50.37
+    "preScore": 50.12
    }
   },
   "90075": {
@@ -8536,8 +8513,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 25,
-    "preScore": 54.94
+    "preRank": 24,
+    "preScore": 54.79
    }
   },
   "90076": {
@@ -8563,7 +8540,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 141,
-    "preScore": 15.75
+    "preScore": 15.88
    }
   },
   "90077": {
@@ -8589,7 +8566,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 132,
-    "preScore": 19.47
+    "preScore": 19.25
    }
   },
   "90078": {
@@ -8615,7 +8592,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 8,
-    "preScore": 68.51
+    "preScore": 67.97
    }
   },
   "90079": {
@@ -8640,8 +8617,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 111,
-    "preScore": 28.82
+    "preRank": 110,
+    "preScore": 28.74
    }
   },
   "90080": {
@@ -8667,7 +8644,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 137,
-    "preScore": 17.84
+    "preScore": 17.85
    }
   },
   "90081": {
@@ -8697,7 +8674,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 59,
-    "preScore": 45.72
+    "preScore": 45.51
    }
   },
   "90082": {
@@ -8726,8 +8703,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 20,
-    "preScore": 56.09
+    "preRank": 21,
+    "preScore": 55.89
    }
   },
   "90083": {
@@ -8753,7 +8730,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 112,
-    "preScore": 28.73
+    "preScore": 28.52
    }
   },
   "90084": {
@@ -8782,8 +8759,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 98,
-    "preScore": 33.33
+    "preRank": 100,
+    "preScore": 33.12
    }
   },
   "90085": {
@@ -8813,7 +8790,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 42,
-    "preScore": 49.15
+    "preScore": 48.94
    }
   },
   "90086": {
@@ -8842,8 +8819,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 92,
-    "preScore": 35.44
+    "preRank": 93,
+    "preScore": 35.23
    }
   },
   "90087": {
@@ -8872,8 +8849,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 73,
-    "preScore": 42.28
+    "preRank": 72,
+    "preScore": 42.07
    }
   },
   "90088": {
@@ -8899,7 +8876,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 35,
-    "preScore": 51.3
+    "preScore": 51.06
    }
   },
   "90089": {
@@ -8925,7 +8902,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 155,
-    "preScore": 3.05
+    "preScore": 3.36
    }
   },
   "90090": {
@@ -8950,8 +8927,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 86,
-    "preScore": 36.42
+    "preRank": 85,
+    "preScore": 36.3
    }
   },
   "90091": {
@@ -8981,7 +8958,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 75,
-    "preScore": 41.83
+    "preScore": 41.62
    }
   },
   "90092": {
@@ -9010,8 +8987,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 28,
-    "preScore": 53.23
+    "preRank": 27,
+    "preScore": 53.13
    }
   },
   "90093": {
@@ -9041,7 +9018,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 76,
-    "preScore": 41.49
+    "preScore": 41.28
    }
   },
   "90094": {
@@ -9071,7 +9048,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 44,
-    "preScore": 48.66
+    "preScore": 48.45
    }
   },
   "90095": {
@@ -9096,8 +9073,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 136,
-    "preScore": 18.19
+    "preRank": 135,
+    "preScore": 18.27
    }
   },
   "90096": {
@@ -9123,7 +9100,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 34,
-    "preScore": 51.43
+    "preScore": 51.15
    }
   },
   "90097": {
@@ -9153,7 +9130,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 78,
-    "preScore": 39.53
+    "preScore": 39.32
    }
   },
   "90098": {
@@ -9183,7 +9160,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 56,
-    "preScore": 46.08
+    "preScore": 45.87
    }
   },
   "90099": {
@@ -9209,7 +9186,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 55,
-    "preScore": 46.13
+    "preScore": 45.97
    }
   },
   "90100": {
@@ -9238,8 +9215,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 104,
-    "preScore": 32.21
+    "preRank": 103,
+    "preScore": 32.0
    }
   },
   "90101": {
@@ -9269,7 +9246,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 50,
-    "preScore": 46.95
+    "preScore": 46.74
    }
   },
   "90102": {
@@ -9295,7 +9272,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 134,
-    "preScore": 18.31
+    "preScore": 18.42
    }
   },
   "90103": {
@@ -9325,7 +9302,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 70,
-    "preScore": 42.89
+    "preScore": 42.68
    }
   },
   "90104": {
@@ -9351,7 +9328,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 133,
-    "preScore": 18.67
+    "preScore": 18.62
    }
   },
   "90105": {
@@ -9381,7 +9358,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 122,
-    "preScore": 24.71
+    "preScore": 24.5
    }
   },
   "90106": {
@@ -9411,7 +9388,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 147,
-    "preScore": 11.91
+    "preScore": 11.7
    }
   },
   "90107": {
@@ -9441,7 +9418,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 87,
-    "preScore": 36.28
+    "preScore": 36.07
    }
   },
   "90108": {
@@ -9466,8 +9443,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 27,
-    "preScore": 53.35
+    "preRank": 28,
+    "preScore": 52.8
    }
   },
   "90109": {
@@ -9496,8 +9473,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 21,
-    "preScore": 56.01
+    "preRank": 20,
+    "preScore": 55.94
    }
   },
   "90110": {
@@ -9523,7 +9500,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 143,
-    "preScore": 15.51
+    "preScore": 15.58
    }
   },
   "90111": {
@@ -9553,7 +9530,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 45,
-    "preScore": 48.18
+    "preScore": 47.97
    }
   },
   "90112": {
@@ -9583,7 +9560,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 51,
-    "preScore": 46.69
+    "preScore": 46.48
    }
   },
   "90113": {
@@ -9609,7 +9586,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 139,
-    "preScore": 17.29
+    "preScore": 17.34
    }
   },
   "90114": {
@@ -9639,7 +9616,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 121,
-    "preScore": 25.2
+    "preScore": 24.99
    }
   },
   "90115": {
@@ -9664,8 +9641,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 12,
-    "preScore": 61.68
+    "preRank": 14,
+    "preScore": 61.15
    }
   },
   "90116": {
@@ -9691,7 +9668,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 63,
-    "preScore": 44.98
+    "preScore": 44.77
    }
   },
   "90117": {
@@ -9717,7 +9694,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 129,
-    "preScore": 22.28
+    "preScore": 22.41
    }
   },
   "90118": {
@@ -9742,8 +9719,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 22,
-    "preScore": 55.46
+    "preRank": 23,
+    "preScore": 54.81
    }
   },
   "90119": {
@@ -9773,7 +9750,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 74,
-    "preScore": 42.01
+    "preScore": 41.8
    }
   },
   "90120": {
@@ -9803,7 +9780,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 48,
-    "preScore": 47.87
+    "preScore": 47.66
    }
   },
   "90121": {
@@ -9833,7 +9810,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 125,
-    "preScore": 23.81
+    "preScore": 23.6
    }
   },
   "90122": {
@@ -9858,8 +9835,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 71,
-    "preScore": 42.8
+    "preRank": 73,
+    "preScore": 41.94
    }
   },
   "90123": {
@@ -9885,7 +9862,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 2,
-    "preScore": 86.46
+    "preScore": 85.8
    }
   },
   "90124": {
@@ -9910,8 +9887,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 81,
-    "preScore": 38.75
+    "preRank": 82,
+    "preScore": 38.17
    }
   },
   "90125": {
@@ -9937,7 +9914,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 91,
-    "preScore": 35.59
+    "preScore": 35.26
    }
   },
   "90126": {
@@ -9963,7 +9940,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 149,
-    "preScore": 11.05
+    "preScore": 11.24
    }
   },
   "90127": {
@@ -9988,8 +9965,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 85,
-    "preScore": 36.44
+    "preRank": 86,
+    "preScore": 36.24
    }
   },
   "90128": {
@@ -10019,7 +9996,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 9,
-    "preScore": 65.88
+    "preScore": 65.73
    }
   },
   "90129": {
@@ -10049,7 +10026,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 138,
-    "preScore": 17.62
+    "preScore": 17.41
    }
   },
   "90130": {
@@ -10075,7 +10052,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 77,
-    "preScore": 40.98
+    "preScore": 40.47
    }
   },
   "90131": {
@@ -10101,7 +10078,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 145,
-    "preScore": 12.98
+    "preScore": 13.04
    }
   },
   "90132": {
@@ -10130,8 +10107,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 105,
-    "preScore": 31.91
+    "preRank": 104,
+    "preScore": 31.7
    }
   },
   "90133": {
@@ -10156,8 +10133,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 102,
-    "preScore": 32.93
+    "preRank": 107,
+    "preScore": 30.08
    }
   },
   "90134": {
@@ -10187,7 +10164,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 130,
-    "preScore": 21.84
+    "preScore": 21.63
    }
   },
   "90135": {
@@ -10217,7 +10194,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 108,
-    "preScore": 30.26
+    "preScore": 30.05
    }
   },
   "90136": {
@@ -10243,7 +10220,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 157,
-    "preScore": -1.25
+    "preScore": -1.07
    }
   },
   "90137": {
@@ -10269,7 +10246,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 152,
-    "preScore": 5.38
+    "preScore": 5.17
    }
   },
   "90138": {
@@ -10295,7 +10272,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 38,
-    "preScore": 50.66
+    "preScore": 50.39
    }
   },
   "90139": {
@@ -10325,7 +10302,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 54,
-    "preScore": 46.2
+    "preScore": 45.99
    }
   },
   "90140": {
@@ -10355,7 +10332,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 61,
-    "preScore": 45.42
+    "preScore": 45.21
    }
   },
   "90141": {
@@ -10385,7 +10362,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 114,
-    "preScore": 28.35
+    "preScore": 28.14
    }
   },
   "90142": {
@@ -10415,7 +10392,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 88,
-    "preScore": 36.01
+    "preScore": 35.8
    }
   },
   "90143": {
@@ -10444,8 +10421,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 32,
-    "preScore": 51.97
+    "preRank": 33,
+    "preScore": 51.75
    }
   },
   "90144": {
@@ -10475,7 +10452,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 16,
-    "preScore": 59.94
+    "preScore": 59.79
    }
   },
   "90145": {
@@ -10501,7 +10478,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 101,
-    "preScore": 33.07
+    "preScore": 33.03
    }
   },
   "90146": {
@@ -10530,8 +10507,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 33,
-    "preScore": 51.92
+    "preRank": 32,
+    "preScore": 51.77
    }
   },
   "90147": {
@@ -10561,7 +10538,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 67,
-    "preScore": 43.62
+    "preScore": 43.41
    }
   },
   "90148": {
@@ -10587,7 +10564,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 154,
-    "preScore": 3.45
+    "preScore": 3.7
    }
   },
   "90149": {
@@ -10612,8 +10589,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 23,
-    "preScore": 55.17
+    "preRank": 25,
+    "preScore": 54.37
    }
   },
   "90150": {
@@ -10642,8 +10619,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 14,
-    "preScore": 61.33
+    "preRank": 12,
+    "preScore": 61.18
    }
   },
   "90151": {
@@ -10668,8 +10645,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 135,
-    "preScore": 18.23
+    "preRank": 136,
+    "preScore": 17.95
    }
   },
   "90152": {
@@ -10699,7 +10676,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 13,
-    "preScore": 61.34
+    "preScore": 61.18
    }
   },
   "90153": {
@@ -10729,7 +10706,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 39,
-    "preScore": 50.55
+    "preScore": 50.34
    }
   },
   "90154": {
@@ -10759,7 +10736,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 18,
-    "preScore": 58.75
+    "preScore": 58.59
    }
   },
   "90155": {
@@ -10789,7 +10766,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 53,
-    "preScore": 46.21
+    "preScore": 46.0
    }
   },
   "90156": {
@@ -10819,7 +10796,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 7,
-    "preScore": 70.13
+    "preScore": 69.97
    }
   },
   "90157": {
@@ -10849,7 +10826,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 83,
-    "preScore": 36.82
+    "preScore": 36.61
    }
   },
   "90158": {
@@ -10875,7 +10852,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 142,
-    "preScore": 15.65
+    "preScore": 15.78
    }
   },
   "90159": {
@@ -10905,7 +10882,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 95,
-    "preScore": 34.85
+    "preScore": 34.64
    }
   }
  },
@@ -11007,7 +10984,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 47,
-    "preScore": 74.58
+    "preScore": 74.25
    }
   },
   "90003": {
@@ -11137,7 +11114,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 148,
-    "preScore": 50.23
+    "preScore": 50.22
    }
   },
   "90007": {
@@ -11206,7 +11183,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 117,
+    "preRank": 116,
     "preScore": 52.42
    }
   },
@@ -11320,8 +11297,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 53,
-    "preScore": 72.82
+    "preRank": 54,
+    "preScore": 72.19
    }
   },
   "90012": {
@@ -11350,8 +11327,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 71,
-    "preScore": 64.81
+    "preRank": 73,
+    "preScore": 64.4
    }
   },
   "90013": {
@@ -11385,7 +11362,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 24,
+    "preRank": 23,
     "preScore": 90.91
    }
   },
@@ -11420,7 +11397,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 100,
+    "preRank": 99,
     "preScore": 54.36
    }
   },
@@ -11490,7 +11467,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 2,
+    "preRank": 1,
     "preScore": 125.55
    }
   },
@@ -11520,8 +11497,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 109,
-    "preScore": 53.5
+    "preRank": 111,
+    "preScore": 53.38
    }
   },
   "90018": {
@@ -11574,8 +11551,8 @@
    "playerType": "Two-way",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 134,
-    "preScore": 51.19
+    "preRank": 135,
+    "preScore": 51.18
    }
   },
   "90019": {
@@ -11779,8 +11756,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 37,
-    "preScore": 79.77
+    "preRank": 40,
+    "preScore": 79.0
    }
   },
   "90025": {
@@ -11849,7 +11826,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 55,
+    "preRank": 53,
     "preScore": 72.22
    }
   },
@@ -11879,7 +11856,7 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 143,
+    "preRank": 142,
     "preScore": 50.47
    }
   },
@@ -11979,8 +11956,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 142,
-    "preScore": 50.48
+    "preRank": 143,
+    "preScore": 50.46
    }
   },
   "90031": {
@@ -12080,7 +12057,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 30,
-    "preScore": 85.55
+    "preScore": 84.97
    }
   },
   "90034": {
@@ -12114,7 +12091,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 15,
+    "preRank": 13,
     "preScore": 97.87
    }
   },
@@ -12180,7 +12157,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 144,
-    "preScore": 50.42
+    "preScore": 50.4
    }
   },
   "90037": {
@@ -12264,7 +12241,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 89,
-    "preScore": 57.2
+    "preScore": 56.65
    }
   },
   "90039": {
@@ -12364,7 +12341,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 5,
-    "preScore": 113.04
+    "preScore": 112.34
    }
   },
   "90042": {
@@ -12394,7 +12371,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 122,
-    "preScore": 52.08
+    "preScore": 52.1
    }
   },
   "90043": {
@@ -12423,8 +12400,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 1,
-    "preScore": 126.35
+    "preRank": 2,
+    "preScore": 125.54
    }
   },
   "90044": {
@@ -12453,7 +12430,7 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 155,
+    "preRank": 156,
     "preScore": 50.02
    }
   },
@@ -12484,7 +12461,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 136,
-    "preScore": 51.01
+    "preScore": 51.02
    }
   },
   "90046": {
@@ -12514,7 +12491,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 22,
-    "preScore": 91.46
+    "preScore": 91.14
    }
   },
   "90047": {
@@ -12544,7 +12521,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 12,
-    "preScore": 99.31
+    "preScore": 98.69
    }
   },
   "90048": {
@@ -12578,7 +12555,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 119,
+    "preRank": 118,
     "preScore": 52.32
    }
   },
@@ -12609,7 +12586,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 18,
-    "preScore": 96.56
+    "preScore": 95.85
    }
   },
   "90050": {
@@ -12673,8 +12650,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 75,
-    "preScore": 62.91
+    "preRank": 77,
+    "preScore": 62.53
    }
   },
   "90052": {
@@ -12703,8 +12680,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 98,
-    "preScore": 54.47
+    "preRank": 100,
+    "preScore": 54.33
    }
   },
   "90053": {
@@ -12734,7 +12711,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 6,
-    "preScore": 111.72
+    "preScore": 110.44
    }
   },
   "90054": {
@@ -12803,7 +12780,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 46,
+    "preRank": 45,
     "preScore": 75.02
    }
   },
@@ -12868,8 +12845,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 101,
-    "preScore": 54.31
+    "preRank": 103,
+    "preScore": 54.15
    }
   },
   "90058": {
@@ -12952,8 +12929,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 50,
-    "preScore": 73.27
+    "preRank": 51,
+    "preScore": 72.74
    }
   },
   "90060": {
@@ -13047,8 +13024,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 13,
-    "preScore": 98.87
+    "preRank": 14,
+    "preScore": 97.79
    }
   },
   "90063": {
@@ -13117,7 +13094,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 51,
+    "preRank": 50,
     "preScore": 73.01
    }
   },
@@ -13148,7 +13125,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 31,
-    "preScore": 85.22
+    "preScore": 84.52
    }
   },
   "90066": {
@@ -13213,7 +13190,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 91,
-    "preScore": 56.23
+    "preScore": 56.14
    }
   },
   "90068": {
@@ -13242,8 +13219,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 67,
-    "preScore": 67.56
+    "preRank": 68,
+    "preScore": 67.06
    }
   },
   "90069": {
@@ -13273,7 +13250,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 66,
-    "preScore": 67.82
+    "preScore": 67.27
    }
   },
   "90070": {
@@ -13356,8 +13333,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 45,
-    "preScore": 75.23
+    "preRank": 46,
+    "preScore": 74.66
    }
   },
   "90072": {
@@ -13475,8 +13452,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 54,
-    "preScore": 72.42
+    "preRank": 55,
+    "preScore": 71.77
    }
   },
   "90075": {
@@ -13540,8 +13517,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 99,
-    "preScore": 54.47
+    "preRank": 98,
+    "preScore": 54.4
    }
   },
   "90077": {
@@ -13571,7 +13548,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 105,
-    "preScore": 53.95
+    "preScore": 53.71
    }
   },
   "90078": {
@@ -13601,7 +13578,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 38,
-    "preScore": 79.77
+    "preScore": 79.39
    }
   },
   "90079": {
@@ -13630,8 +13607,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 82,
-    "preScore": 61.0
+    "preRank": 83,
+    "preScore": 60.6
    }
   },
   "90080": {
@@ -13730,7 +13707,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 110,
+    "preRank": 109,
     "preScore": 53.45
    }
   },
@@ -13854,7 +13831,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 77,
+    "preRank": 76,
     "preScore": 62.61
    }
   },
@@ -13924,7 +13901,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 39,
+    "preRank": 37,
     "preScore": 79.62
    }
   },
@@ -13955,7 +13932,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 7,
-    "preScore": 109.62
+    "preScore": 108.56
    }
   },
   "90089": {
@@ -13985,7 +13962,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 154,
-    "preScore": 50.03
+    "preScore": 50.04
    }
   },
   "90090": {
@@ -14015,7 +13992,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 86,
-    "preScore": 59.74
+    "preScore": 59.28
    }
   },
   "90091": {
@@ -14068,7 +14045,7 @@
    "playerType": "Two-way",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 135,
+    "preRank": 134,
     "preScore": 51.19
    }
   },
@@ -14103,7 +14080,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 76,
+    "preRank": 75,
     "preScore": 62.9
    }
   },
@@ -14138,7 +14115,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 83,
+    "preRank": 82,
     "preScore": 60.87
    }
   },
@@ -14203,8 +14180,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 73,
-    "preScore": 64.66
+    "preRank": 72,
+    "preScore": 64.41
    }
   },
   "90096": {
@@ -14334,7 +14311,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 4,
-    "preScore": 114.01
+    "preScore": 113.19
    }
   },
   "90100": {
@@ -14468,7 +14445,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 103,
+    "preRank": 102,
     "preScore": 54.28
    }
   },
@@ -14499,7 +14476,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 150,
-    "preScore": 50.12
+    "preScore": 50.13
    }
   },
   "90105": {
@@ -14653,7 +14630,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 8,
-    "preScore": 108.49
+    "preScore": 106.66
    }
   },
   "90109": {
@@ -14817,8 +14794,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 139,
-    "preScore": 50.62
+    "preRank": 140,
+    "preScore": 50.6
    }
   },
   "90114": {
@@ -14883,7 +14860,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 26,
-    "preScore": 88.27
+    "preScore": 87.75
    }
   },
   "90116": {
@@ -14967,7 +14944,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 107,
-    "preScore": 53.54
+    "preScore": 53.52
    }
   },
   "90118": {
@@ -14997,7 +14974,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 11,
-    "preScore": 102.03
+    "preScore": 100.9
    }
   },
   "90119": {
@@ -15031,7 +15008,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 57,
+    "preRank": 56,
     "preScore": 71.33
    }
   },
@@ -15066,7 +15043,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 68,
+    "preRank": 67,
     "preScore": 67.18
    }
   },
@@ -15101,7 +15078,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 102,
+    "preRank": 101,
     "preScore": 54.31
    }
   },
@@ -15131,8 +15108,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 14,
-    "preScore": 98.27
+    "preRank": 16,
+    "preScore": 97.23
    }
   },
   "90123": {
@@ -15162,7 +15139,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 36,
-    "preScore": 80.28
+    "preScore": 79.96
    }
   },
   "90124": {
@@ -15192,7 +15169,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 29,
-    "preScore": 85.96
+    "preScore": 85.05
    }
   },
   "90125": {
@@ -15222,7 +15199,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 33,
-    "preScore": 82.94
+    "preScore": 81.92
    }
   },
   "90126": {
@@ -15252,7 +15229,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 74,
-    "preScore": 63.5
+    "preScore": 63.24
    }
   },
   "90127": {
@@ -15282,7 +15259,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 20,
-    "preScore": 94.05
+    "preScore": 93.12
    }
   },
   "90128": {
@@ -15382,7 +15359,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 25,
-    "preScore": 89.71
+    "preScore": 88.5
    }
   },
   "90131": {
@@ -15412,7 +15389,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 104,
-    "preScore": 54.26
+    "preScore": 54.14
    }
   },
   "90132": {
@@ -15477,7 +15454,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 61,
-    "preScore": 70.68
+    "preScore": 68.73
    }
   },
   "90134": {
@@ -15511,7 +15488,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 140,
+    "preRank": 139,
     "preScore": 50.62
    }
   },
@@ -15576,7 +15553,7 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 156,
+    "preRank": 157,
     "preScore": 50.01
    }
   },
@@ -15606,8 +15583,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 157,
-    "preScore": 50.01
+    "preRank": 155,
+    "preScore": 50.02
    }
   },
   "90138": {
@@ -15636,8 +15613,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 23,
-    "preScore": 91.33
+    "preRank": 24,
+    "preScore": 90.63
    }
   },
   "90139": {
@@ -15671,7 +15648,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 111,
+    "preRank": 110,
     "preScore": 53.42
    }
   },
@@ -15706,7 +15683,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 40,
+    "preRank": 39,
     "preScore": 79.16
    }
   },
@@ -15877,7 +15854,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 93,
-    "preScore": 55.57
+    "preScore": 55.47
    }
   },
   "90146": {
@@ -15911,7 +15888,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 16,
+    "preRank": 15,
     "preScore": 97.38
    }
   },
@@ -15977,7 +15954,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 131,
-    "preScore": 51.43
+    "preScore": 51.41
    }
   },
   "90149": {
@@ -16007,7 +15984,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 17,
-    "preScore": 97.06
+    "preScore": 96.96
    }
   },
   "90150": {
@@ -16071,8 +16048,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 118,
-    "preScore": 52.32
+    "preRank": 120,
+    "preScore": 52.23
    }
   },
   "90152": {
@@ -16125,8 +16102,8 @@
    "playerType": "Two-way",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 56,
-    "preScore": 71.43
+    "preRank": 57,
+    "preScore": 71.19
    }
   },
   "90153": {
@@ -16215,7 +16192,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 52,
-    "preScore": 72.92
+    "preScore": 72.34
    }
   },
   "90155": {
@@ -16249,7 +16226,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 120,
+    "preRank": 119,
     "preScore": 52.29
    }
   },
@@ -16284,7 +16261,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 72,
+    "preRank": 71,
     "preScore": 64.74
    }
   },
@@ -16349,8 +16326,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 116,
-    "preScore": 52.42
+    "preRank": 117,
+    "preScore": 52.37
    }
   },
   "90159": {
