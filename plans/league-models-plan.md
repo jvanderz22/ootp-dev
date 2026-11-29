@@ -161,10 +161,14 @@ where it counts. Each talent artifact has two tiers:
   match at MLB. Needs a season of stats and one snapshot. It fixes WBF's
   run environment (the hit/BIP, HR and walk offsets above) but not its
   steeper K curve, which needs the full tier.
+- **Scaled** (pitchers, between the two; added 2026-11-29): the environment
+  tier plus a slope per component and role, so the default's curve shapes
+  keep their order but take the league's steepness. PBABIP keeps the
+  default's steepness, since its size is a judgment (`KEEP_STEEPNESS`).
 - **Default:** neither; yfmlb's artifact as is.
 
-The fitter tries full, then environment, and keeps the best tier that passes
-the gate. Tier, minimums and gate numbers go in the artifact's meta.
+The fitter tries full, then scaled (pitchers), then environment, and keeps
+the first tier that passes the gate. Tier, minimums and gate numbers go in the artifact's meta.
 
 ### Minimums (first guess; tune once WBF is fit)
 
@@ -337,6 +341,27 @@ the league has its own fit of those odds (`models_league` in
 models, readiness included, and its current-ratings board reads WBF's set.
 WBF's set is committed in `ranking/artifacts/leagues/wbf/` with its prices
 in `replacement_v1.json`.
+
+**3 done: the pitcher spread is fixed, and the draft boards are not.** WBF's
+full pitcher fit fails the PBABIP rule narrowly (PBABIP 5.0 against half of
+Control's 9.6), and that's because Control matters less in WBF, not because
+PBABIP matters more. It also ranks a little worse held out (spearman 0.476
+against 0.495). Refit as slopes on yfmlb's curves, WBF wants Stuff -> K 1.36x
+(SP) and 1.42x (RP) steeper, walks and homers about as steep, and PBABIP
+3-6x, which undoes the shrink and is worse held out. So WBF's pitchers now
+ship on the scaled tier: deviance 525 under the default's, spearman 0.486,
+every rule passes. The value calibration no longer stretches them: SP ERA
+x1.155 -> x1.000, RP x1.51 -> x1.19 (yfmlb x1.07 / x1.10). Current ratings
+against OVR: SP spearman 0.905 -> 0.910, RP 0.905 -> 0.918, hitters 0.872.
+
+The draft boards on WBF's set (odds rule off) are no better: whole-class
+spearman vs outcome is about 0.01 under the environment set's, both well
+under the default's. Taking WBF's artifacts one at a time on 2111-2116
+(spearman, pitchers in the top 100): default 0.495 / 43, its pitcher talent
+alone 0.494 / 45, hitter talent alone 0.489 / 58, value layer alone 0.446 /
+60, the whole set 0.432 / 74. The value layer moves the boards, and no single
+part of it does: its WAR scale isn't the one yfmlb's draft odds were fit on.
+That is option 2's job, so the odds rule (1) stays.
 
 Ways forward, as weighed:
 

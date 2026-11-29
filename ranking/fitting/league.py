@@ -11,6 +11,9 @@ For each artifact, in dependency order:
    model on the league's own lines, held out (folds grouped by player): the
    rules suite where the artifact has one, then a lower held-out error on
    the league's MLB lines and a spearman no worse than the default's.
+   Pitcher talent that fails falls back a tier at a time: the default's
+   tables with each component's level and steepness refit to the league
+   ("scaled"), then its level alone ("environment").
    The value layer has no race: it's the league's own calibration of its own
    talent reads, so it's fit when the league has its own hitter and pitcher
    talent, and never without them. A league's talent and value ship together
@@ -201,18 +204,28 @@ class PitcherArtifact(Fitted):
                            "default": _spearman(d_runs[big], actual[big])}
         return _verdict(out, self._rules_failed(artifact), int(mlb.sum()))
 
-    # the environment tier: the default's tables, the league's run environment
+    # the fallback tiers keep the default's tables and fit the league's run
+    # environment over them
     ENVIRONMENT = ("linear_weights", "extra_base_share", "triple_share", "mlb_runs_per_pa", "platoon_mix",
                    "era_scale", "split_gap", "role_shift")
+    # (tier, refit each component's steepness), tried in order after the full tier
+    TIERS = (("scaled", True), ("environment", False))
+    # PBABIP's steepness stays the default's: its effect is a judgment
+    # (PBABIP_KEEP in ranking/fitting/pitcher_talent.py), and WBF's lines
+    # would undo it (3-6x, worse held out; 2026-11-29)
+    KEEP_STEEPNESS = ("hit",)
 
     def _rows_in_role(self, artifact):
         rows = pitcher_fit.in_line_role(self.rows, artifact["role_shift"])
         return rows[(rows.bf >= GATE_MIN_PA) & (rows.level_id == LEVEL_MLB)].reset_index(drop=True)
 
-    @staticmethod
-    def _shifts(model, rows) -> dict:
-        """{role: {component: logit shift}} that brings the model's rates to
-        `rows`' totals (MLB lines in their own role)."""
+    @classmethod
+    def _refit(cls, model, rows, steep: bool) -> dict:
+        """{role: {component: [centre, shift, slope]}}: in logit, the model's
+        rate at `centre + shift + slope * (logit - centre)` fits `rows` (MLB
+        lines in their own role) by maximum likelihood. `centre` is the
+        rows' mean logit, so the shift alone moves the league's total; the
+        slope stays 1 unless `steep`."""
         ratings = list(pitcher_talent.COMPONENTS.values())
         out = {}
         for role in pitcher_talent.ROLES:
@@ -221,32 +234,43 @@ class PitcherArtifact(Fitted):
             out[role] = {}
             for c, (num, den, _) in pitcher_fit.TARGETS.items():
                 ok = (sub[den] > 0).to_numpy()
-                logit = np.log(rates[c][ok] / (1 - rates[c][ok]))
-                n, y, d = sub[den].to_numpy(float)[ok], float(sub[num].sum()), 0.0
-                for _ in range(50):   # Newton on sum n * p(d) = y
-                    p = 1 / (1 + np.exp(-(logit + d)))
-                    step = ((n * p).sum() - y) / (n * p * (1 - p)).sum()
-                    d -= step
-                    if abs(step) < 1e-10:
+                n, y = sub[den].to_numpy(float)[ok], sub[num].to_numpy(float)[ok]
+                x = np.log(rates[c][ok] / (1 - rates[c][ok]))
+                centre = float(np.average(x, weights=n))
+                x = x - centre
+                free = steep and c not in cls.KEEP_STEEPNESS
+                theta = np.array([0.0, 1.0])
+                for _ in range(100):   # Newton
+                    p = 1 / (1 + np.exp(-(centre + theta[0] + theta[1] * x)))
+                    w, r = n * p * (1 - p), y - n * p
+                    if free:
+                        step = np.linalg.solve([[w.sum(), (w * x).sum()], [(w * x).sum(), (w * x * x).sum()]],
+                                               [r.sum(), (r * x).sum()])
+                    else:
+                        step = np.array([r.sum() / w.sum(), 0.0])
+                    theta += step
+                    if abs(step).max() < 1e-10:
                         break
-                out[role][c] = float(d)
+                out[role][c] = [round(centre, 6), round(float(theta[0]), 6), round(float(theta[1]), 6)]
         return out
 
-    @staticmethod
-    def _shifted(default: dict, league: dict, shifts: dict) -> dict:
-        def move(table, d):
+    @classmethod
+    def _refitted(cls, default: dict, league: dict, refit: dict) -> dict:
+        def move(table, centre, shift, slope):
             t = np.clip(np.asarray(table, float), 1e-6, 1 - 1e-6)
-            return np.round(1 / (1 + np.exp(-(np.log(t / (1 - t)) + d))), 5).tolist()
+            logit = np.log(t / (1 - t))
+            return np.round(1 / (1 + np.exp(-(centre + shift + slope * (logit - centre)))), 5).tolist()
 
-        out = {**default, **{k: league[k] for k in PitcherArtifact.ENVIRONMENT if k in league}}
+        out = {**default, **{k: league[k] for k in cls.ENVIRONMENT if k in league}}
         for key in ("tables", "movement_tables"):
-            out[key] = {role: {c: move(t, shifts[role].get(c, 0.0)) for c, t in tables.items()}
+            out[key] = {role: {c: move(t, *refit[role].get(c, (0.0, 0.0, 1.0))) for c, t in tables.items()}
                         for role, tables in default[key].items()}
         return out
 
-    def environment(self, league_fit: dict) -> tuple:
-        """(artifact, gate): the default's tables shifted to the league's
-        totals, with its run environment; held out by fold like the full tier."""
+    def fallback(self, league_fit: dict, steep: bool) -> tuple:
+        """(artifact, gate): the default's tables refit to the league's MLB
+        lines (`_refit`), with its run environment; held out by fold like
+        the full tier."""
         default = json.loads(artifacts.resolve(self.name)[0].read_text())
         rows = self._rows_in_role(league_fit)
         ratings = list(pitcher_talent.COMPONENTS.values())
@@ -255,8 +279,8 @@ class PitcherArtifact(Fitted):
         own = {c: np.full(len(rows), np.nan) for c in pitcher_fit.TARGETS}
         own_runs = np.full(len(rows), np.nan)
         for train, test in GroupKFold(FOLDS).split(rows, groups=rows.player_id):
-            model = pitcher_talent.PitcherTalent(self._shifted(default, league_fit,
-                                                               self._shifts(base, rows.iloc[train])))
+            model = pitcher_talent.PitcherTalent(self._refitted(default, league_fit,
+                                                                self._refit(base, rows.iloc[train], steep)))
             sub = rows.iloc[test]
             for role in pitcher_talent.ROLES:
                 mask = (sub.sp == pitcher_fit.ROLE_SP[role]).to_numpy()
@@ -282,8 +306,9 @@ class PitcherArtifact(Fitted):
         out["spearman"] = {"own": _spearman(own_runs[big], actual[big]),
                            "default": _spearman(pitcher_fit.predict_rows(d_model, rows)[big], actual[big])}
 
-        artifact = self._shifted(default, league_fit, self._shifts(base, rows))
-        artifact["meta"] = {**league_fit["meta"], "shifts": self._shifts(base, rows)}
+        refit = self._refit(base, rows, steep)
+        artifact = self._refitted(default, league_fit, refit)
+        artifact["meta"] = {**league_fit["meta"], "refit": refit}
         model = pitcher_talent.PitcherTalent(artifact)
 
         def ra(stuff, control, movement, role, **parts):
@@ -424,11 +449,13 @@ def main(argv=None):
                 if not isinstance(a, ValueArtifact):
                     gate = a.gate(artifact)
                 print(f"\n{key} gate: {json.dumps(gate)}")
-                tier = "full"
-                if not gate["passed"] and hasattr(a, "environment"):
-                    artifact, gate = a.environment(artifact)
-                    tier = "environment"
-                    print(f"{key} environment tier gate: {json.dumps(gate)}")
+                tier, league_fit = "full", artifact
+                for name, steep in getattr(a, "TIERS", ()):
+                    if gate["passed"]:
+                        break
+                    artifact, gate = a.fallback(league_fit, steep)
+                    tier = name
+                    print(f"{key} {name} tier gate: {json.dumps(gate)}")
                 if not gate["passed"]:
                     report.append((key, "default (gate failed)", have))
                     continue
