@@ -341,4 +341,44 @@
       [tradeStore]="tradeStore"
     />
   }
+  <ng-template #footer>
+    @if (panelPlayer(); as p) {
+      <div class="panel-actions">
+        @if (isPicked(p)) {
+          <button type="button" (click)="compareFromPanel(p)">Remove from compare</button>
+        } @else if (compareSel().length === 1) {
+          <button type="button" class="primary" (click)="compareFromPanel(p)">
+            Compare with {{ shortName(compareSel()[0]) }}
+          </button>
+        } @else {
+          <button type="button" (click)="compareFromPanel(p)">⇄ Compare…</button>
+        }
+      </div>
+    }
+  </ng-template>
 </p-drawer>
+
+<!-- the first compare pick, waiting while another player's card is opened -->
+@if (compareSel().length) {
+  <div class="compare-bar">
+    @for (p of compareSel(); track p.id) {
+      <span class="chip">
+        {{ shortName(p) }}
+        <button type="button" class="chip-x" (click)="unpick(p)" title="Remove">×</button>
+      </span>
+    }
+    @if (compareSel().length === 2) {
+      <button type="button" class="primary" (click)="compareOpen.set(true)">Compare</button>
+    } @else {
+      <span class="muted">+ another player</span>
+    }
+    <button type="button" (click)="clearCompare()">Clear</button>
+  </div>
+}
+
+<app-player-compare
+  [a]="compareSel()[0] ?? null"
+  [b]="compareSel()[1] ?? null"
+  [visible]="compareOpen()"
+  (closed)="compareOpen.set(false)"
+/>

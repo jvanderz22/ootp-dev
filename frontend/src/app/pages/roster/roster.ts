@@ -7,9 +7,11 @@ import { ApiService } from '../../core/api';
 import { RankedPlayer, Roster, RosterArm, RosterBench, RosterPlayer } from '../../core/api.types';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { routeParam } from '../../core/route-param';
+import { abbreviatePlayerName } from '../../core/player-stats';
 import { TradeListStore } from '../../core/trade-list-store';
 import { Viewport } from '../../core/viewport';
 import { PlayerDetailCardComponent } from '../class-view/player-detail-card';
+import { PlayerCompareComponent } from '../player-compare';
 import { TabItem, TabsComponent } from '../tabs';
 
 const HAND_TABS: TabItem[] = [
@@ -32,7 +34,7 @@ const HAND_TABS: TabItem[] = [
  */
 @Component({
   selector: 'app-roster',
-  imports: [DecimalPipe, PercentPipe, NgTemplateOutlet, RouterLink, DrawerModule, PlayerDetailCardComponent, TabsComponent],
+  imports: [DecimalPipe, PercentPipe, NgTemplateOutlet, RouterLink, DrawerModule, PlayerDetailCardComponent, PlayerCompareComponent, TabsComponent],
   host: { '(document:click)': 'closeTip()' },
   templateUrl: './roster.html',
   styleUrl: './roster.scss',
@@ -164,5 +166,39 @@ export class RosterPage {
 
   protected closePanel(): void {
     this.panelPlayer.set(null);
+  }
+
+  // ------------------------------------------------------------------ compare
+  /** The panel's compare picks: the first waits in the bar while another
+   *  player's card is opened; picking him opens the comparison. */
+  protected readonly compareSel = signal<RankedPlayer[]>([]);
+  protected readonly compareOpen = signal(false);
+
+  protected isPicked(p: RankedPlayer): boolean {
+    return this.compareSel().some((x) => x.id === p.id);
+  }
+
+  protected compareFromPanel(p: RankedPlayer): void {
+    if (this.isPicked(p)) {
+      this.unpick(p);
+      return;
+    }
+    const pending = this.compareSel().length === 1;
+    this.compareSel.set([...this.compareSel(), p].slice(-2));
+    this.closePanel();
+    if (pending) this.compareOpen.set(true);
+  }
+
+  protected unpick(p: RankedPlayer): void {
+    this.compareSel.set(this.compareSel().filter((x) => x.id !== p.id));
+  }
+
+  protected clearCompare(): void {
+    this.compareSel.set([]);
+    this.compareOpen.set(false);
+  }
+
+  protected shortName(p: RankedPlayer): string {
+    return abbreviatePlayerName(p.name);
   }
 }

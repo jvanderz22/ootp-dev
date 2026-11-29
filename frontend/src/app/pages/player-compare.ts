@@ -26,8 +26,10 @@ import {
   pitchingSkillRows,
   showBatting,
   showPitching,
+  signedWar,
   speedRows,
   typeSeverity,
+  valueBuild,
 } from '../core/player-stats';
 
 export interface CompareRow {
@@ -120,6 +122,42 @@ function valueRow(label: string, a: unknown, b: unknown, judge = true): CompareR
     return judge ? row : { ...row, win: null };
   }
   return textRow(label, a == null ? null : String(a), b == null ? null : String(b));
+}
+
+function pctRow(label: string, a: Num, b: Num): CompareRow {
+  const show = (v: Num) => (v == null ? '—' : `${Math.round(v * 100)}%`);
+  const row = { ...numericRow(label, a, b), a: show(a), b: show(b) };
+  return row.a === row.b ? { ...row, win: null } : row;
+}
+
+/** A ledger step's WAR, signed as the card shows it. */
+function stepRow(label: string, a: Num, b: Num): CompareRow {
+  const show = (v: Num) => (v == null ? '—' : signedWar(v));
+  return { ...numericRow(label, a, b), a: show(a), b: show(b) };
+}
+
+/** The draft odds' P10–P90 range, "0.5–5.1". */
+function warRange(p: RankedPlayerRow): string | null {
+  return p.warLow == null || p.warHigh == null
+    ? null
+    : `${p.warLow.toFixed(1)}–${p.warHigh.toFixed(1)}`;
+}
+
+/** v2's value build as label -> WAR, in the card's order: the talent and
+ *  adjustment steps, his spot, then demand. Keyed by stage so a label that
+ *  recurs in another stage stays its own row. */
+function buildSteps(bd: ScoreBreakdown | null): [string, { label: string; war: number }][] {
+  const vb = valueBuild(bd);
+  if (!vb) return [];
+  return [
+    ...vb.groups.flatMap((g) => g.steps.map((s) => [g.stage, s] as const)),
+    ...vb.replacement.map((s) => ['spot', s] as const),
+    ...vb.demand.map((s) => ['demand', s] as const),
+  ].map(([stage, s]) => {
+    // "Age 22.5" -> "Age": the line's value is in its label, so pair on the name
+    const label = s.label.replace(/\s+[\d.]+$/, '');
+    return [`${stage}:${label}`, { label, war: s.war }];
+  });
 }
 
 @Component({
@@ -236,63 +274,138 @@ export class PlayerCompareComponent {
       if (arsenal.length) out.push({ title: 'Arsenal (pot)', rows: arsenal });
     }
 
-    out.push({
-      title: 'Model',
-      rows: dropEmpty([
-        numericRow('Overall', A.modelScore, B.modelScore),
-        numericRow('Raw overall', A.rawOverallScore, B.rawOverallScore),
-        numericRow('Batter score', A.positionPlayerScore, B.positionPlayerScore),
-        numericRow('Pitcher score', A.pitcherScore, B.pitcherScore),
-        numericRow('Batting model', A.battingScoreComponent, B.battingScoreComponent),
-        numericRow('Fielding model', A.fieldingScoreComponent, B.fieldingScoreComponent),
-        numericRow('Running model', A.runningScoreComponent, B.runningScoreComponent),
-        numericRow('SP model', A.starterComponent, B.starterComponent),
-        numericRow('RP model', A.relieverComponent, B.relieverComponent),
-      ]),
-    });
-
-    // Score multipliers. When a two-way player brings both groups, prefix the
-    // per-modifier rows so "Pos" and "Pitcher" entries stay distinguishable.
-    const posA = anyBat ? modifierGroup(bdA, 'pos') : null;
-    const posB = anyBat ? modifierGroup(bdB, 'pos') : null;
-    const pitA = anyPitch ? modifierGroup(bdA, 'pitcher') : null;
-    const pitB = anyPitch ? modifierGroup(bdB, 'pitcher') : null;
-    const bothGroups = !!(posA || posB) && !!(pitA || pitB);
-    const modRows: CompareRow[] = [];
-
-    if (posA || posB) {
-      const pre = bothGroups ? 'Pos: ' : '';
-      modRows.push(
-        ...align(
-          (posA?.rows ?? []).map((m) => [m.label, m.value] as [string, number]),
-          (posB?.rows ?? []).map((m) => [m.label, m.value] as [string, number]),
-        ).map((r) => numericRow(pre + r.label, r.a, r.b, 3)),
-        numericRow('Position modifiers ×', posA?.total, posB?.total, 3),
-      );
+    if (A.source.engine === 'v2') {
+      // the verdict first, as on the card: his value, then the ratings behind it
+      out.splice(1, 0, ...this.v2Sections(A, B, bdA, bdB, anyBat, anyPitch));
+    } else {
+      out.push(...this.legacySections(A, B, bdA, bdB, anyBat, anyPitch));
     }
-    if (pitA || pitB) {
-      const pre = bothGroups ? 'Pitcher: ' : '';
-      modRows.push(
-        ...align(
-          (pitA?.rows ?? []).map((m) => [m.label, m.value] as [string, number]),
-          (pitB?.rows ?? []).map((m) => [m.label, m.value] as [string, number]),
-        ).map((r) => numericRow(pre + r.label, r.a, r.b, 3)),
-        numericRow('Pitcher modifiers ×', pitA?.total, pitB?.total, 3),
-      );
-    }
-    const mods = dropEmpty(modRows);
-    if (mods.length) out.push({ title: 'Modifiers', rows: mods });
-
-    // The "Diagnostics" panel from the detail view: raw pipeline internals.
-    const diag = dropEmpty(
-      align<unknown>(otherComponents(bdA), otherComponents(bdB)).map((r) =>
-        valueRow(r.label, r.a, r.b, false),
-      ),
-    );
-    if (diag.length) out.push({ title: 'Diagnostics', rows: diag });
 
     return out;
   });
+
+  /** v2: his value in WAR and the talent behind it, then the value build. */
+  private v2Sections(
+    A: RankedPlayerRow,
+    B: RankedPlayerRow,
+    bdA: ScoreBreakdown | null,
+    bdB: ScoreBreakdown | null,
+    anyBat: boolean,
+    anyPitch: boolean,
+  ): CompareSection[] {
+    const out: CompareSection[] = [];
+    const board = A.score != null || B.score != null;
+    const value = board
+      ? [
+          numericRow('Score', A.score, B.score, 1),
+          numericRow('Pre-dem', A.valueScore, B.valueScore, 1),
+          numericRow('Peak WAR', A.war, B.war),
+          numericRow('Ceiling', A.ceilingWar, B.ceilingWar),
+          textRow('Range', warRange(A), warRange(B)),
+          pctRow('Regular', A.pRegular, B.pRegular),
+          pctRow('Breakout', A.pOutgrows, B.pOutgrows),
+        ]
+      : [
+          numericRow('WAR', A.war, B.war),
+          numericRow('Surplus', A.surplusWar, B.surplusWar),
+          numericRow('Ceiling', A.ceilingWar, B.ceilingWar),
+          numericRow('Full-time', A.fullTimeWar, B.fullTimeWar),
+        ];
+    const talent = [
+      textRow('Role', A.role, B.role),
+      ...(anyBat
+        ? [
+            numericRow('wRC+', A.wrcPlus, B.wrcPlus, 0),
+            numericRow('vR', A.wrcVr, B.wrcVr, 0),
+            numericRow('vL', A.wrcVl, B.wrcVl, 0),
+          ]
+        : []),
+      ...(anyPitch
+        ? [
+            numericRow('ERA', A.era, B.era, 2, false),
+            numericRow('SP ERA', A.spEra, B.spEra, 2, false),
+            numericRow('RP ERA', A.rpEra, B.rpEra, 2, false),
+            numericRow('IP', A.ip, B.ip, 0),
+          ]
+        : []),
+    ];
+    out.push({ title: 'Value', rows: dropEmpty([...value, ...talent]) });
+
+    const build = dropEmpty(
+      align(buildSteps(bdA), buildSteps(bdB)).map((r) =>
+        stepRow((r.a ?? r.b)!.label, r.a?.war, r.b?.war),
+      ),
+    );
+    if (build.length) out.push({ title: 'Value build', rows: build });
+    return out;
+  }
+
+  /** Legacy: the model's scores, its modifiers and the pipeline internals. */
+  private legacySections(
+    A: RankedPlayerRow,
+    B: RankedPlayerRow,
+    bdA: ScoreBreakdown | null,
+    bdB: ScoreBreakdown | null,
+    anyBat: boolean,
+    anyPitch: boolean,
+  ): CompareSection[] {
+    const out: CompareSection[] = [];
+      out.push({
+        title: 'Model',
+        rows: dropEmpty([
+          numericRow('Overall', A.modelScore, B.modelScore),
+          numericRow('Raw overall', A.rawOverallScore, B.rawOverallScore),
+          numericRow('Batter score', A.positionPlayerScore, B.positionPlayerScore),
+          numericRow('Pitcher score', A.pitcherScore, B.pitcherScore),
+          numericRow('Batting model', A.battingScoreComponent, B.battingScoreComponent),
+          numericRow('Fielding model', A.fieldingScoreComponent, B.fieldingScoreComponent),
+          numericRow('Running model', A.runningScoreComponent, B.runningScoreComponent),
+          numericRow('SP model', A.starterComponent, B.starterComponent),
+          numericRow('RP model', A.relieverComponent, B.relieverComponent),
+        ]),
+      });
+
+      // Score multipliers. When a two-way player brings both groups, prefix the
+      // per-modifier rows so "Pos" and "Pitcher" entries stay distinguishable.
+      const posA = anyBat ? modifierGroup(bdA, 'pos') : null;
+      const posB = anyBat ? modifierGroup(bdB, 'pos') : null;
+      const pitA = anyPitch ? modifierGroup(bdA, 'pitcher') : null;
+      const pitB = anyPitch ? modifierGroup(bdB, 'pitcher') : null;
+      const bothGroups = !!(posA || posB) && !!(pitA || pitB);
+      const modRows: CompareRow[] = [];
+
+      if (posA || posB) {
+        const pre = bothGroups ? 'Pos: ' : '';
+        modRows.push(
+          ...align(
+            (posA?.rows ?? []).map((m) => [m.label, m.value] as [string, number]),
+            (posB?.rows ?? []).map((m) => [m.label, m.value] as [string, number]),
+          ).map((r) => numericRow(pre + r.label, r.a, r.b, 3)),
+          numericRow('Position modifiers ×', posA?.total, posB?.total, 3),
+        );
+      }
+      if (pitA || pitB) {
+        const pre = bothGroups ? 'Pitcher: ' : '';
+        modRows.push(
+          ...align(
+            (pitA?.rows ?? []).map((m) => [m.label, m.value] as [string, number]),
+            (pitB?.rows ?? []).map((m) => [m.label, m.value] as [string, number]),
+          ).map((r) => numericRow(pre + r.label, r.a, r.b, 3)),
+          numericRow('Pitcher modifiers ×', pitA?.total, pitB?.total, 3),
+        );
+      }
+      const mods = dropEmpty(modRows);
+      if (mods.length) out.push({ title: 'Modifiers', rows: mods });
+
+      // The "Diagnostics" panel from the detail view: raw pipeline internals.
+      const diag = dropEmpty(
+        align<unknown>(otherComponents(bdA), otherComponents(bdB)).map((r) =>
+          valueRow(r.label, r.a, r.b, false),
+        ),
+      );
+      if (diag.length) out.push({ title: 'Diagnostics', rows: diag });
+    return out;
+  }
 
   protected onVisibleChange(v: boolean): void {
     if (!v) this.closed.emit();
