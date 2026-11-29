@@ -245,9 +245,21 @@ the environment tier, which doesn't fit tables.
 3. **Training harness.** `ranking/fitting/league.py`: readiness, the gate
    (held-out comparison against the default per artifact), the tiers, writing
    and the report. `--dry-run` reports without writing.
+   **Started (2026-11-29):** `ranking/fitting/league.py`, hitter talent only
+   and the full tier only. The gate: rules suite, plus held-out binomial
+   deviance on every component at MLB against the default model, and the
+   runs-per-PA spearman within SPEARMAN_SLACK of the default's.
 4. **WBF hitter talent.** The first real fit: expect the full tier from the
    2122 snapshot. Check the K curve against the table above, the rules suite,
    and the WBF 2122 class's movers (the low-Avoid-K hitters should drop).
+   **Fit and gated (2026-11-29), not shipped.** It passes: held out on WBF's
+   755 MLB lines it beats yfmlb's model on every rate (−2LL: K 94, BB 57, HR
+   297, hit 118, XBH 14 lower), ties on the spearman (0.587), and passes
+   every rule. But alone it moves every WBF hitter's score down (median −6%,
+   p10 −15%) and no pitcher's: WBF's wRC+ is against WBF's run environment
+   (a 50s hitter reads 93), while pitchers and the value layer are still on
+   yfmlb's scale. **A league's talent and value artifacts ship together**:
+   steps 4-6 land as one change, judged as one.
 5. **WBF pitcher and running talent.**
 6. **WBF value.** Its run environment, workloads and calibration, scored with
    its own talent models.
