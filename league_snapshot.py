@@ -746,19 +746,20 @@ def snapshot_age(ctx: LeagueSnapshotContext):
 
 
 def fetch_and_build(
-    league: dict, *, cookie: str = None, on_phase=None
+    league: dict, *, auth=None, on_phase=None
 ) -> LeagueSnapshotContext:
     """Fetch the four endpoints for `league` (a `web/leagues.py` dict) and build
-    the stored snapshot. `cookie` defaults to the league's own StatsPlus cookie.
+    the stored snapshot. `auth` (request headers, see statsplus_api) defaults to
+    the league's own StatsPlus auth.
 
     `on_phase`, if given, is called with a short status string as each endpoint
     is pulled - the league refresh streams these to the page."""
     if not league or not league.get("league_url"):
         raise ValueError("League has no StatsPlus URL configured.")
-    if cookie is None:
-        from web.settings import cookie_header
+    if auth is None:
+        from web.leagues import statsplus_auth
 
-        cookie = cookie_header(league)
+        auth = statsplus_auth(league)
 
     def _phase(msg):
         if on_phase:
@@ -767,15 +768,15 @@ def fetch_and_build(
     league_url = league["league_url"]
     league_date = None
     try:
-        league_date = fetch_league_date(league_url, cookie)
+        league_date = fetch_league_date(league_url, auth)
     except StatsPlusError:
         pass  # non-fatal: the snapshot is still valid, just can't stamp the date
     _phase("Reading ratings from StatsPlus…")
-    ratings_csv = fetch_ratings(league_url, cookie)
+    ratings_csv = fetch_ratings(league_url, auth)
     _phase("Reading players from StatsPlus…")
-    players_csv = fetch_players(league_url, cookie)
+    players_csv = fetch_players(league_url, auth)
     _phase("Reading team rosters from StatsPlus…")
-    teams_csv = fetch_teams(league_url, cookie)
+    teams_csv = fetch_teams(league_url, auth)
     _phase("Building the snapshot…")
 
     ctx = LeagueSnapshotContext(league["id"])

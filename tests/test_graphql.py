@@ -281,6 +281,35 @@ def test_create_league_rejects_foreign_host(client):
     assert "statsplus.net" in body["errors"][0]["message"]
 
 
+def test_league_api_token_is_checked_and_never_exposed(client, monkeypatch):
+    from web import leagues, service
+
+    seen = []
+
+    def fake_refresh(url, token):
+        seen.append((url, token))
+        if token == "bad":
+            raise service.StatsPlusAuthError("StatsPlus: Invalid or unknown API token")
+        # a token over a week old is swapped on the spot: the new one is stored
+        return {"token": "rotated", "expires": "2027-02-26T00:00:00Z", "rotated": True}
+
+    monkeypatch.setattr(service, "refresh_token", fake_refresh)
+    made = gql(
+        client,
+        'mutation { createLeague(name: "Tk", leagueUrl: "yfmlb", apiToken: "Bearer pasted") '
+        "{ id hasApiToken tokenExpires } }",
+    )["createLeague"]
+    assert made["hasApiToken"] is True and made["tokenExpires"] == "2027-02-26T00:00:00Z"
+    assert seen == [("https://statsplus.net/yfmlb/", "pasted")]
+    assert leagues.get_league(made["id"])["api_token"] == "rotated"
+
+    resp = client.post("/graphql", json={"query": (
+        f'mutation {{ updateLeague(id: "{made["id"]}", apiToken: "bad") {{ id }} }}'
+    )}).json()
+    assert "unknown API token" in resp["errors"][0]["message"]
+    assert leagues.get_league(made["id"])["api_token"] == "rotated"  # unchanged
+
+
 def test_league_cookie_accepts_name_prefixed_paste(client):
     # each field pulls out just its own value, whether you paste `name=value`,
     # a bare value, or a whole cookie blob
@@ -648,9 +677,9 @@ def test_refresh_league_snapshot(client, monkeypatch):
 
     calls = {}
 
-    def fake_fetch_and_build(league, *, cookie=None, on_phase=None):
+    def fake_fetch_and_build(league, *, auth=None, on_phase=None):
         calls["league_id"] = league["id"]
-        calls["cookie"] = cookie
+        calls["auth"] = auth
         ctx = league_snapshot.LeagueSnapshotContext(league["id"])
         return league_snapshot.build_snapshot(ctx, *make_snapshot_csvs())
 

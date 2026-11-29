@@ -31,7 +31,9 @@ CREATE TABLE leagues (
   sessionid TEXT NOT NULL DEFAULT '',
   csrftoken TEXT NOT NULL DEFAULT '',
   game_league_ids TEXT NOT NULL DEFAULT '[]',
-  my_org_id TEXT NOT NULL DEFAULT ''
+  my_org_id TEXT NOT NULL DEFAULT '',
+  api_token TEXT NOT NULL DEFAULT '',
+  token_expires TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE draft_classes (
@@ -353,8 +355,17 @@ def _migration_11(conn):
             conn.execute(f"ALTER TABLE league_snapshots ADD COLUMN {column} TEXT")
 
 
+def _migration_12(conn):
+    # each league's StatsPlus API token (secret, like the cookie) and the
+    # expiry StatsPlus last reported for it. A database created since has them
+    have = {r[1] for r in conn.execute("PRAGMA table_info(leagues)")}
+    for column in ("api_token", "token_expires"):
+        if column not in have:
+            conn.execute(f"ALTER TABLE leagues ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+
+
 # index i holds the step that takes the schema from version i to i + 1
-_MIGRATIONS = [_migration_1, _migration_2, _migration_3, _migration_4, _migration_5, _migration_6, _migration_7, _migration_8, _migration_9, _migration_10, _migration_11]
+_MIGRATIONS = [_migration_1, _migration_2, _migration_3, _migration_4, _migration_5, _migration_6, _migration_7, _migration_8, _migration_9, _migration_10, _migration_11, _migration_12]
 
 _conns: "dict[tuple, sqlite3.Connection]" = {}
 _conns_lock = threading.Lock()

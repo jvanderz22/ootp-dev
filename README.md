@@ -39,14 +39,14 @@ Angular 22 SPA  --POST /graphql/-->  Ariadne GraphQL (Python, ASGI)  -->  rankin
   points at — uploaded datasets in `datasets/<class>.csv` and StatsPlus pulls in
   `league_snapshots/<league>/`.
 - The database holds the leagues (name + StatsPlus URL + optional `lid` + that
-  league's `sessionid` / `csrftoken`), each class's settings / custom order /
+  league's StatsPlus API token, or the older `sessionid` / `csrftoken` cookie), each class's settings / custom order /
   drafted picks, snapshot metadata, refresh-job status, each league's trade
   lists (`web/trade_lists.py`), and the latest scored
   ranking per class or league + method (`results_store.py`) with each player's
   score breakdown trimmed to the side he's judged on (Hitter / Pitcher /
-  Two-way). The cookie values live only on the (private) data volume and are
-  never returned to the client — the API exposes only `hasSessionid` /
-  `hasCsrftoken`.
+  Two-way). The token and cookie values live only on the (private) data volume
+  and are never returned to the client — the API exposes only `hasApiToken` /
+  `tokenExpires` / `hasSessionid` / `hasCsrftoken`.
 - An install from before the database (leagues.json, `processed_classes/…`
   config / ranked CSVs, snapshot `meta.json`, trade_lists.json) is imported into
   `app.db` the first time the app starts (`db_import.py`); the old files are left in place.
@@ -55,17 +55,17 @@ Angular 22 SPA  --POST /graphql/-->  Ariadne GraphQL (Python, ASGI)  -->  rankin
 ### StatsPlus configuration
 
 "Refresh drafted" calls `<the class's league URL>/api/draftv2/` to pull the picks
-made so far and mark those players drafted. StatsPlus has **no API key** — the
-endpoint authenticates with your browser **session cookie**, and its login page is
-behind a CAPTCHA, so the cookie has to be copied by hand. On the **Settings**
-page: create one **League** per StatsPlus association (name + URL + optional
-`lid`) and, in the same league form, paste that league's session cookie. Every
-setting below is **per league**.
+made so far and mark those players drafted; the league snapshot and stats pulls
+use the same auth. StatsPlus authenticates API calls with a per-team **API
+token** (StatsPlus → Preferences; one team in one league, valid 90 days), sent as
+`Authorization: Bearer <token>`. On the **Settings** page: create one **League**
+per StatsPlus association (name + URL + optional `lid`) and paste that league's
+token. Every setting below is **per league**.
 
 | Setting            | Notes                                                                                                                                                                              |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **League URL**     | Full URL (`https://statsplus.net/yfmlb/`, `https://atl-01.statsplus.net/wbf/`) or a bare slug (`yfmlb`) — both are normalised. Only `*.statsplus.net` hosts are accepted.            |
-| **Session cookie** | `sessionid` + `csrftoken`, entered in the league form. A blank value on edit keeps what's stored.                                                                                  |
+| **API token**      | Pasted in the league form (bare, `Bearer …`, or a `?token=` URL). Checked with StatsPlus on save. A blank value on edit keeps what's stored.                                       |
 | **`lid`**          | Optional, only for associations that run multiple drafts.                                                                                                                          |
 
 On upgrade (the first-start import), an existing app-wide `STATSPLUS_LEAGUE_URL` / `web_config.json`
@@ -74,12 +74,16 @@ On upgrade (the first-start import), an existing app-wide `STATSPLUS_LEAGUE_URL`
 / `STATSPLUS_CSRFTOKEN` / `STATSPLUS_COOKIE` env vars) is seeded onto every
 existing league that doesn't have its own — once.
 
-To get the cookie: log into that league at statsplus.net in a browser →
-DevTools → Application → Cookies → the StatsPlus host → copy the `sessionid` and
-`csrftoken` values → paste them into the league form. It expires after a while;
-when "Refresh drafted" reports an auth error, re-paste a fresh one. Everything
-else in the app works without it — it's only needed to auto-populate the drafted
-list.
+The app keeps the token alive itself: before a pull, once the stored token is a
+week old, it calls `POST /api/tokenrefresh/` and stores the replacement (the old
+token stops working the moment a new one is issued, so this runs under a lock;
+`web/leagues.py` `renew_token`). Only an expired token (a 90-day gap with no
+pulls) needs re-pasting; the refresh then reports StatsPlus's "API token has
+expired" message.
+
+A league with no token falls back to its stored browser session cookie
+(`sessionid` / `csrftoken`, from before tokens), which StatsPlus still accepts
+on most endpoints; it is no longer editable in the form.
 
 ### Python environment
 

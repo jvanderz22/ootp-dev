@@ -108,6 +108,8 @@ const LEAGUE_FIELDS = gql`
     updatedAt
     hasSessionid
     hasCsrftoken
+    hasApiToken
+    tokenExpires
     gameLeagueIds
     myOrgId
   }
@@ -404,6 +406,7 @@ export const CREATE_LEAGUE = gql`
     $sessionid: String
     $csrftoken: String
     $gameLeagueIds: [Int!]
+    $apiToken: String
   ) {
     createLeague(
       name: $name
@@ -413,6 +416,7 @@ export const CREATE_LEAGUE = gql`
       sessionid: $sessionid
       csrftoken: $csrftoken
       gameLeagueIds: $gameLeagueIds
+      apiToken: $apiToken
     ) {
       ...LeagueFields
     }
@@ -431,6 +435,7 @@ export const UPDATE_LEAGUE = gql`
     $csrftoken: String
     $gameLeagueIds: [Int!]
     $myOrgId: ID
+    $apiToken: String
   ) {
     updateLeague(
       id: $id
@@ -442,6 +447,7 @@ export const UPDATE_LEAGUE = gql`
       csrftoken: $csrftoken
       gameLeagueIds: $gameLeagueIds
       myOrgId: $myOrgId
+      apiToken: $apiToken
     ) {
       ...LeagueFields
     }

@@ -23,6 +23,10 @@ type League {
   "Whether this league has a stored StatsPlus session cookie. The values themselves are never returned."
   hasSessionid: Boolean!
   hasCsrftoken: Boolean!
+  "Whether this league has a stored StatsPlus API token (the value is never returned)."
+  hasApiToken: Boolean!
+  "When StatsPlus last said the token expires (ISO), or null if unknown. The app renews it as it goes."
+  tokenExpires: String
   "OOTP in-game league id(s) this league is scoped to. When set, the by-org picker and farm-system rankings only show orgs in these leagues; empty = every org in the snapshot."
   gameLeagueIds: [Int!]!
   "The user's own org in this league (the Org tab's default), or null."
@@ -804,6 +808,8 @@ type Mutation {
     sessionid: String
     csrftoken: String
     gameLeagueIds: [Int!]
+    "StatsPlus API token (Preferences page)"
+    apiToken: String
   ): League!
   updateLeague(
     id: ID!
@@ -817,6 +823,8 @@ type Mutation {
     gameLeagueIds: [Int!]
     "null = leave as stored; empty string clears it"
     myOrgId: ID
+    "StatsPlus API token; null or blank keeps the stored one"
+    apiToken: String
   ): League!
   deleteLeague(id: ID!): String!
   setClassLeague(name: String!, leagueId: String): DraftClass!

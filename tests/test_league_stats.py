@@ -40,14 +40,14 @@ def _rows(path):
 
 
 def test_pull_stores_every_level_majors_first(data_dir, api):
-    league_stats.pull(LEAGUE, [2041], kinds=("bat",), cookie="x", log=lambda m: None)
+    league_stats.pull(LEAGUE, [2041], kinds=("bat",), auth="x", log=lambda m: None)
     rows = _rows(league_stats.stats_file("yfmlb", "bat", 2041))
     assert [r["league_id"] for r in rows] == ["153", "154", "162"]
     assert rows[0]["war"] == "1.5"
 
 
 def test_past_seasons_skip_but_the_current_one_refetches(data_dir, api):
-    quiet = {"cookie": "x", "log": lambda m: None, "kinds": ("pitch",)}
+    quiet = {"auth": "x", "log": lambda m: None, "kinds": ("pitch",)}
     league_stats.pull(LEAGUE, [2041, 2042], **quiet)
     api.clear()
     league_stats.pull(LEAGUE, [2041, 2042], **quiet)
@@ -58,7 +58,7 @@ def test_past_seasons_skip_but_the_current_one_refetches(data_dir, api):
 
 
 def test_empty_season_is_not_written(data_dir, api):
-    written = league_stats.pull(LEAGUE, [2043], cookie="x", log=lambda m: None)
+    written = league_stats.pull(LEAGUE, [2043], auth="x", log=lambda m: None)
     assert written == []
     assert not league_stats.stats_dir("yfmlb").exists()
 

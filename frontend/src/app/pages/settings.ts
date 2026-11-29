@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { ApiService } from '../core/api';
@@ -12,10 +13,8 @@ interface LeagueDraft {
   leagueUrl: string;
   defaultLid: number | null;
   classNames: Set<string>;
-  sessionid: string;
-  csrftoken: string;
-  hasSessionid: boolean;
-  hasCsrftoken: boolean;
+  apiToken: string;
+  hasApiToken: boolean;
   /** OOTP in-game league ids to scope this league to, as the user typed them
    *  (comma/space separated). Parsed to `number[]` on save. Empty = no scope. */
   gameLeagueIdsText: string;
@@ -30,10 +29,8 @@ function emptyDraft(): LeagueDraft {
     leagueUrl: '',
     defaultLid: null,
     classNames: new Set(),
-    sessionid: '',
-    csrftoken: '',
-    hasSessionid: false,
-    hasCsrftoken: false,
+    apiToken: '',
+    hasApiToken: false,
     gameLeagueIdsText: '',
     myOrgId: '',
   };
@@ -53,7 +50,7 @@ type SettingsTab = 'leagues' | 'classes';
 
 @Component({
   selector: 'app-settings',
-  imports: [FormsModule],
+  imports: [DatePipe, FormsModule],
   template: `
     <h1>Settings</h1>
 
@@ -96,10 +93,12 @@ type SettingsTab = 'leagues' | 'classes';
                 {{ l.leagueUrl || 'no URL set' }}
                 @if (l.defaultLid != null) { · lid {{ l.defaultLid }} }
                 ·
-                @if (l.hasSessionid && l.hasCsrftoken) {
-                  cookie set
+                @if (l.hasApiToken) {
+                  token{{ l.tokenExpires ? ' · expires ' + (l.tokenExpires | date: 'MMM d') : '' }}
+                } @else if (l.hasSessionid && l.hasCsrftoken) {
+                  cookie
                 } @else {
-                  <span class="warn">no cookie</span>
+                  <span class="warn">no token</span>
                 }
               </div>
               <div class="chips">
@@ -134,35 +133,15 @@ type SettingsTab = 'leagues' | 'classes';
               Default league id — <code>lid</code>, only for associations with multiple drafts (optional)
               <input name="llid" type="number" [(ngModel)]="d.defaultLid" />
             </label>
-            <fieldset>
-              <legend>Session cookie</legend>
-              <small class="muted">
-                StatsPlus has no API key. Log into this league in a browser, open
-                DevTools → Application → Cookies → the StatsPlus host, and paste
-                the two values. They expire after a while — re-paste when a
-                refresh reports an auth error.
-              </small>
-              <label>
-                sessionid
-                {{ d.hasSessionid ? '— stored; leave blank to keep it' : '' }}
-                <input
-                  name="lsessionid"
-                  [(ngModel)]="d.sessionid"
-                  autocomplete="off"
-                  placeholder="paste the sessionid value"
-                />
-              </label>
-              <label>
-                csrftoken
-                {{ d.hasCsrftoken ? '— stored; leave blank to keep it' : '' }}
-                <input
-                  name="lcsrftoken"
-                  [(ngModel)]="d.csrftoken"
-                  autocomplete="off"
-                  placeholder="paste the csrftoken value"
-                />
-              </label>
-            </fieldset>
+            <label>
+              API token {{ d.hasApiToken ? '— stored' : '' }}
+              <input
+                name="ltoken"
+                [(ngModel)]="d.apiToken"
+                autocomplete="off"
+                placeholder="StatsPlus → Preferences"
+              />
+            </label>
             @if (d.id) {
               <fieldset>
                 <legend>My org</legend>
@@ -423,10 +402,8 @@ export class SettingsPage implements OnInit {
       leagueUrl: l.leagueUrl ?? '',
       defaultLid: l.defaultLid,
       classNames: new Set(l.classNames),
-      sessionid: '',
-      csrftoken: '',
-      hasSessionid: l.hasSessionid,
-      hasCsrftoken: l.hasCsrftoken,
+      apiToken: '',
+      hasApiToken: l.hasApiToken,
       gameLeagueIdsText: (l.gameLeagueIds ?? []).join(', '),
       myOrgId: l.myOrgId ?? '',
     });
@@ -487,8 +464,7 @@ export class SettingsPage implements OnInit {
       leagueUrl: d.leagueUrl.trim(),
       defaultLid: d.defaultLid ? Number(d.defaultLid) : null,
       classNames: [...d.classNames],
-      sessionid: d.sessionid.trim() || undefined,
-      csrftoken: d.csrftoken.trim() || undefined,
+      apiToken: d.apiToken.trim() || undefined,
       gameLeagueIds: parseLeagueIds(d.gameLeagueIdsText),
     };
     try {

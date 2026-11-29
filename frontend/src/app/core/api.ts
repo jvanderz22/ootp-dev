@@ -685,6 +685,7 @@ export class ApiService {
     sessionid?: string;
     csrftoken?: string;
     gameLeagueIds?: number[];
+    apiToken?: string;
   }): Promise<League> {
     try {
       const res = await firstValueFrom(
@@ -708,6 +709,7 @@ export class ApiService {
     sessionid?: string;
     csrftoken?: string;
     gameLeagueIds?: number[];
+    apiToken?: string;
     /** '' clears it; omitted leaves it */
     myOrgId?: string;
   }): Promise<League> {

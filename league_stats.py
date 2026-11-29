@@ -35,20 +35,20 @@ def stats_file(league_id: str, kind: str, year: int) -> Path:
     return stats_dir(league_id) / kind / f"{year}.csv"
 
 
-def league_ids(league_url: str, cookie: str) -> list:
+def league_ids(league_url: str, auth) -> list:
     """Every in-game league id, majors first."""
-    leagues = statsplus_api.fetch_league_data(league_url, cookie)["leagues"]
+    leagues = statsplus_api.fetch_league_data(league_url, auth)["leagues"]
     return [
         lg["league_id"]
         for lg in sorted(leagues, key=lambda lg: (lg.get("level") or 0, lg["league_id"]))
     ]
 
 
-def pull_season(league_url: str, cookie: str, kind: str, year: int, lids) -> tuple:
+def pull_season(league_url: str, auth, kind: str, year: int, lids) -> tuple:
     """One season of `kind` across `lids`, as (header, rows)."""
     header, rows = [], []
     for lid in lids:
-        text = statsplus_api.fetch_player_stats(league_url, cookie, kind, year, lid=lid)
+        text = statsplus_api.fetch_player_stats(league_url, auth, kind, year, lid=lid)
         reader = csv.DictReader(io.StringIO(text))
         for col in reader.fieldnames or []:
             if col not in header:
@@ -68,23 +68,23 @@ def _write(path: Path, header: list, rows: list) -> None:
     tmp.replace(path)
 
 
-def pull(league: dict, years, *, refetch=False, kinds=KINDS, cookie=None, log=print) -> list:
+def pull(league: dict, years, *, refetch=False, kinds=KINDS, auth=None, log=print) -> list:
     """Fetch and store `years` of stats for `league` (a `web/leagues.py`
-    dict). Returns the files written."""
-    if cookie is None:
-        from web.settings import cookie_header
+    dict). Returns the files written. `auth` defaults to the league's own."""
+    if auth is None:
+        from web.leagues import statsplus_auth
 
-        cookie = cookie_header(league)
+        auth = statsplus_auth(league)
     url = league["league_url"]
-    current = int(statsplus_api.fetch_league_date(url, cookie)[:4])
-    lids = league_ids(url, cookie)
+    current = int(statsplus_api.fetch_league_date(url, auth)[:4])
+    lids = league_ids(url, auth)
     written = []
     for year in years:
         for kind in kinds:
             path = stats_file(league["id"], kind, year)
             if path.exists() and year < current and not refetch:
                 continue
-            header, rows = pull_season(url, cookie, kind, year, lids)
+            header, rows = pull_season(url, auth, kind, year, lids)
             if not rows:
                 log(f"{kind} {year}: no rows")
                 continue
@@ -106,12 +106,11 @@ def main(argv=None) -> None:
     p.add_argument("--refetch", action="store_true", help="refetch seasons already on disk")
     args = p.parse_args(argv)
 
-    from web.leagues import get_league
-    from web.settings import cookie_header
+    from web.leagues import get_league, has_statsplus_auth
 
     league = get_league(args.league_id)
-    if not league or not league.get("league_url") or not cookie_header(league):
-        sys.exit(f"League {args.league_id!r} isn't set up with a StatsPlus URL and cookie.")
+    if not league or not league.get("league_url") or not has_statsplus_auth(league):
+        sys.exit(f"League {args.league_id!r} isn't set up with a StatsPlus URL and API token.")
     pull(league, _years(args.years), refetch=args.refetch)
 
 

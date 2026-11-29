@@ -147,3 +147,73 @@ def test_game_league_ids_round_trip_and_update_semantics(data_dir):
 
 def test_no_legacy_config_yields_empty(data_dir):
     assert leagues.load_leagues() == []
+
+
+def test_api_token_crud_and_public_projection(data_dir):
+    lg = leagues.create_league("Tok", "yfmlb", api_token="Bearer abc", token_expires="2027-01-01T00:00:00Z")
+    assert lg["api_token"] == "abc"
+    pub = leagues.public_league(lg)
+    assert pub["has_api_token"] is True and "api_token" not in pub
+    assert pub["token_expires"] == "2027-01-01T00:00:00Z"
+    # blank keeps it; a new one replaces it (pasted as a URL) and resets the expiry
+    assert leagues.update_league(lg["id"], api_token="  ")["api_token"] == "abc"
+    lg = leagues.update_league(lg["id"], api_token="https://statsplus.net/yfmlb/api/date/?token=xyz")
+    assert lg["api_token"] == "xyz" and lg["token_expires"] == ""
+
+
+def test_statsplus_auth_prefers_token_over_cookie(data_dir, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    fresh = (datetime.now(timezone.utc) + timedelta(days=89)).isoformat()
+    lg = leagues.create_league(
+        "Both", "yfmlb", sessionid="s", csrftoken="c", api_token="tok", token_expires=fresh,
+    )
+    monkeypatch.setattr(leagues.statsplus_api, "refresh_token", lambda *a: pytest.fail("not due"))
+    assert leagues.statsplus_auth(lg) == {"Authorization": "Bearer tok"}
+    cookie_only = leagues.create_league("Cookie", "wbf", sessionid="s", csrftoken="c")
+    assert leagues.statsplus_auth(cookie_only) == {"Cookie": "sessionid=s; csrftoken=c"}
+    assert leagues.has_statsplus_auth(leagues.create_league("None", "x")) is False
+
+
+def test_token_renewed_once_a_week_old_and_stored(data_dir, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime(2026, 11, 28, tzinfo=timezone.utc)
+    # issued 10 days ago -> due
+    expires = (now + timedelta(days=80)).isoformat()
+    lg = leagues.create_league("Old", "yfmlb", api_token="old", token_expires=expires)
+    calls = []
+
+    def fake_refresh(url, token):
+        calls.append(token)
+        return {"token": "new", "expires": "2027-02-26T00:00:00Z", "rotated": True}
+
+    monkeypatch.setattr(leagues.statsplus_api, "refresh_token", fake_refresh)
+    renewed = leagues.renew_token(lg["id"], now=now)
+    assert calls == ["old"]
+    assert renewed["api_token"] == "new"
+    assert leagues.get_league(lg["id"])["token_expires"] == "2027-02-26T00:00:00Z"
+    # a stale dict passed in later still gets the stored (new) token, no second refresh
+    assert leagues.renew_token(lg["id"], now=now)["api_token"] == "new"
+    assert calls == ["old"]
+
+
+def test_token_renewal_keeps_token_when_statsplus_is_down(data_dir, monkeypatch):
+    lg = leagues.create_league("Down", "yfmlb", api_token="tok")  # no expiry -> due
+
+    def boom(*a):
+        raise leagues.statsplus_api.StatsPlusError("Could not reach StatsPlus")
+
+    monkeypatch.setattr(leagues.statsplus_api, "refresh_token", boom)
+    assert leagues.statsplus_auth(lg) == {"Authorization": "Bearer tok"}
+
+
+def test_token_renewal_expired_raises(data_dir, monkeypatch):
+    lg = leagues.create_league("Expired", "yfmlb", api_token="tok")
+
+    def expired(*a):
+        raise leagues.statsplus_api.StatsPlusAuthError("StatsPlus: API token has expired")
+
+    monkeypatch.setattr(leagues.statsplus_api, "refresh_token", expired)
+    with pytest.raises(leagues.statsplus_api.StatsPlusAuthError):
+        leagues.statsplus_auth(lg)

@@ -1,26 +1,31 @@
 """Leagues - the `leagues` table.
 
 A *league* is a StatsPlus association: it owns the league's StatsPlus home URL,
-(optionally) a default `lid`, and its own StatsPlus auth cookie (`sessionid` /
-`csrftoken`). Every draft class is assigned to at most one league
-(`draft_classes.league_id`). "Refresh drafted" for a class hits its league's URL
-with that league's cookie.
+(optionally) a default `lid`, and its own StatsPlus auth - an API token
+(`api_token`, renewed in place by `statsplus_auth`), or the older browser
+session cookie (`sessionid` / `csrftoken`) as the fallback. Every draft class is
+assigned to at most one league (`draft_classes.league_id`). "Refresh drafted"
+for a class hits its league's URL with that league's auth.
 
-The cookie values are secret: they live on the (private) data volume and are
-never returned to clients - the API exposes only `has_sessionid` /
-`has_csrftoken` (see `public_league`). Installs that predate the database had
-their leagues in leagues.json / web_config.json; `db_import` folds those in.
+The token and cookie values are secret: they live on the (private) data volume
+and are never returned to clients - the API exposes only `has_api_token` /
+`has_sessionid` / `has_csrftoken` (see `public_league`). Installs that predate
+the database had their leagues in leagues.json / web_config.json; `db_import`
+folds those in.
 """
 import json
 import re
+import threading
+from datetime import datetime, timedelta, timezone
 
 import db
+import statsplus_api
 from statsplus_api import normalize_league_url
-from web.settings import clean_cookie_value
+from web.settings import clean_cookie_value, cookie_header
 
 _FIELDS = (
     "id", "name", "league_url", "default_lid", "sessionid", "csrftoken",
-    "game_league_ids", "my_org_id",
+    "game_league_ids", "my_org_id", "api_token", "token_expires",
 )
 _COOKIE_KEYS = ("sessionid", "csrftoken")
 
@@ -75,9 +80,19 @@ def _clean_org_id(value) -> str:
         return ""
 
 
+def clean_token(value) -> str:
+    """Be forgiving about what gets pasted: the bare token, `Bearer <token>`, or
+    a URL / query string carrying `token=<token>`."""
+    value = (value or "").strip()
+    m = re.search(r"token=([^&\s]+)", value)
+    if m:
+        return m.group(1)
+    return re.sub(r"^bearer\s+", "", value, flags=re.I).strip()
+
+
 def _clean(league: dict) -> dict:
-    """Storage projection - keeps the secret cookie values. Never hand this
-    straight to a client; use `public_league`."""
+    """Storage projection - keeps the secret token and cookie values. Never hand
+    this straight to a client; use `public_league`."""
     return {
         "id": league.get("id"),
         "name": league.get("name") or league.get("id") or "",
@@ -87,12 +102,14 @@ def _clean(league: dict) -> dict:
         "csrftoken": league.get("csrftoken") or "",
         "game_league_ids": _clean_league_ids(league.get("game_league_ids")),
         "my_org_id": _clean_org_id(league.get("my_org_id")),
+        "api_token": league.get("api_token") or "",
+        "token_expires": league.get("token_expires") or "",
     }
 
 
 def public_league(league: dict) -> dict:
-    """Client-safe projection: the cookie values are replaced with the booleans
-    `has_sessionid` / `has_csrftoken`."""
+    """Client-safe projection: the secrets are replaced with the booleans
+    `has_api_token` / `has_sessionid` / `has_csrftoken`."""
     return {
         "id": league.get("id"),
         "name": league.get("name") or league.get("id") or "",
@@ -100,6 +117,8 @@ def public_league(league: dict) -> dict:
         "default_lid": league.get("default_lid") or None,
         "has_sessionid": bool(league.get("sessionid")),
         "has_csrftoken": bool(league.get("csrftoken")),
+        "has_api_token": bool(league.get("api_token")),
+        "token_expires": league.get("token_expires") or None,
         "game_league_ids": _clean_league_ids(league.get("game_league_ids")),
         "my_org_id": _clean_org_id(league.get("my_org_id")) or None,
     }
@@ -135,6 +154,66 @@ def get_league(league_id: str):
         return None
     row = db.query_one("SELECT * FROM leagues WHERE id = ?", (league_id,))
     return _from_row(row) if row else None
+
+
+# ------------------------------------------------------------------ StatsPlus auth
+# StatsPlus tokens live 90 days; /tokenrefresh hands back one under 7 days old
+# unchanged, and an older one is replaced - the old one dying at once. So a
+# refresh is only sent once the token is a week old, under a lock, re-reading
+# the stored token first: two pulls racing to renew would otherwise have the
+# loser send a token the winner just killed.
+_TOKEN_LIFE = timedelta(days=90)
+_RENEW_AFTER = timedelta(days=7)
+_token_lock = threading.Lock()
+
+
+def _token_due(expires: str, now: datetime) -> bool:
+    try:
+        when = datetime.fromisoformat((expires or "").replace("Z", "+00:00"))
+    except ValueError:
+        return True  # unknown expiry - ask StatsPlus
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return now >= when - _TOKEN_LIFE + _RENEW_AFTER
+
+
+def store_token(league_id: str, token: str, expires: str) -> None:
+    db.execute(
+        "UPDATE leagues SET api_token = ?, token_expires = ? WHERE id = ?",
+        (token, expires or "", league_id),
+    )
+
+
+def renew_token(league_id: str, now: datetime = None) -> dict:
+    """The league with its API token renewed when it is due (see above), the
+    new token stored before anything else can use the old one. A StatsPlus
+    outage leaves the stored token as is; an expired or unknown token raises
+    StatsPlusAuthError (a fresh one has to be pasted)."""
+    with _token_lock:
+        league = get_league(league_id)
+        if not league or not league.get("api_token") or not league.get("league_url"):
+            return league
+        if not _token_due(league["token_expires"], now or datetime.now(timezone.utc)):
+            return league
+        try:
+            out = statsplus_api.refresh_token(league["league_url"], league["api_token"])
+        except statsplus_api.StatsPlusError:
+            return league
+        store_token(league_id, out["token"], out["expires"])
+        return get_league(league_id)
+
+
+def has_statsplus_auth(league) -> bool:
+    return bool(league and (league.get("api_token") or cookie_header(league)))
+
+
+def statsplus_auth(league) -> dict:
+    """Request headers carrying the league's StatsPlus auth: its API token
+    (renewed first when due), else its session cookie. `{}` when it has neither."""
+    if league and league.get("api_token"):
+        league = renew_token(league["id"]) or league
+        return statsplus_api.token_auth(league["api_token"])
+    return statsplus_api.cookie_auth(cookie_header(league))
 
 
 # -------------------------------------------------------------- class <-> league
@@ -198,6 +277,8 @@ def create_league(
     sessionid=None,
     csrftoken=None,
     game_league_ids=None,
+    api_token=None,
+    token_expires=None,
 ) -> dict:
     name = (name or "").strip()
     if not name:
@@ -212,6 +293,8 @@ def create_league(
             "sessionid": clean_cookie_value(sessionid or "", "sessionid"),
             "csrftoken": clean_cookie_value(csrftoken or "", "csrftoken"),
             "game_league_ids": _clean_league_ids(game_league_ids),
+            "api_token": clean_token(api_token),
+            "token_expires": token_expires or "",
         }
     )
     with db.transaction():
@@ -230,6 +313,8 @@ def update_league(
     csrftoken=None,
     game_league_ids=None,
     my_org_id=None,
+    api_token=None,
+    token_expires=None,
 ) -> dict:
     target = get_league(league_id)
     if target is None:
@@ -252,6 +337,10 @@ def update_league(
         target["sessionid"] = clean_cookie_value(sessionid, "sessionid")
     if csrftoken is not None and csrftoken.strip():
         target["csrftoken"] = clean_cookie_value(csrftoken, "csrftoken")
+    # the token the same way; a new one brings its own expiry (or none yet)
+    if api_token is not None and clean_token(api_token):
+        target["api_token"] = clean_token(api_token)
+        target["token_expires"] = token_expires or ""
     with db.transaction():
         _save(target)
         assign_classes(league_id, class_names)

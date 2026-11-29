@@ -267,8 +267,8 @@ def test_draft_class_flow(client, tmp_path, monkeypatch):
     picks = e2e_fixtures.draft_picks(e2e_fixtures.make_draft_class_csv())
     seen = {}
 
-    def fake_picks(league_url, cookie, lid=None, timeout=30.0):
-        seen.update(league_url=league_url, cookie=cookie, lid=lid)
+    def fake_picks(league_url, auth, lid=None, timeout=30.0):
+        seen.update(league_url=league_url, cookie=auth.get("Cookie"), lid=lid)
         return picks
 
     monkeypatch.setattr("web.service.fetch_draft_picks", fake_picks)
@@ -336,13 +336,13 @@ def fake_statsplus(monkeypatch):
     state = {"date": LEAGUE_DATE, "calls": []}
 
     def fetch(kind, text):
-        def _f(league_url, cookie, *a, **kw):
-            state["calls"].append((kind, league_url, cookie))
+        def _f(league_url, auth, *a, **kw):
+            state["calls"].append((kind, league_url, auth))
             return text
         return _f
 
-    def fake_date(league_url, cookie, *a, **kw):
-        state["calls"].append(("date", league_url, cookie))
+    def fake_date(league_url, auth, *a, **kw):
+        state["calls"].append(("date", league_url, auth))
         return state["date"]
 
     monkeypatch.setattr("league_snapshot.fetch_ratings", fetch("ratings", ratings))

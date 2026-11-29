@@ -1,3 +1,4 @@
+import json
 import pytest
 
 from context import DraftClassContext
@@ -170,7 +171,7 @@ def test_parse_draftv2_csv():
 
 def test_fetch_requires_cookie():
     with pytest.raises(StatsPlusAuthError):
-        fetch_draft_picks("yfmlb", cookie="")
+        fetch_draft_picks("yfmlb", auth="")
 
 
 def test_write_and_read_exact_id_match(sample_class):
@@ -190,3 +191,71 @@ def test_legacy_selection_format_resolves_to_ids(sample_class):
     save_drafted_info(ctx, resolve_selection_rows(ctx, rows))
     ids = get_drafted_player_ids(ctx)
     assert "76230" in ids  # matched by name+position against the dataset
+
+
+def _capture_get(monkeypatch, resp):
+    import httpx
+
+    seen = {}
+
+    def fake_get(url, *, headers=None, **_k):
+        seen["url"], seen["headers"] = url, headers
+        return resp
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    return seen
+
+
+def test_token_auth_sends_bearer_header(monkeypatch):
+    seen = _capture_get(monkeypatch, _FakeResp("2042-05-19\n"))
+    fetch_league_date("yfmlb", statsplus_api.token_auth(" abc-123 "))
+    assert seen["headers"]["Authorization"] == "Bearer abc-123"
+    assert "Cookie" not in seen["headers"]
+    assert seen["headers"]["User-Agent"]
+
+
+def test_cookie_string_still_works(monkeypatch):
+    seen = _capture_get(monkeypatch, _FakeResp("2042-05-19\n"))
+    fetch_league_date("yfmlb", "sessionid=a; csrftoken=b")
+    assert seen["headers"]["Cookie"] == "sessionid=a; csrftoken=b"
+
+
+def test_401_carries_statsplus_reason(monkeypatch):
+    _stub_get(monkeypatch, _FakeResp("API token has expired", status_code=401))
+    with pytest.raises(StatsPlusAuthError, match="API token has expired"):
+        fetch_league_date("yfmlb", statsplus_api.token_auth("t"))
+
+
+class _JsonResp(_FakeResp):
+    def __init__(self, data, status_code=200):
+        super().__init__(json.dumps(data), status_code)
+        self._data = data
+
+    def json(self):
+        return self._data
+
+
+def test_refresh_token_posts_bearer_and_parses(monkeypatch):
+    import httpx
+
+    seen = {}
+
+    def fake_post(url, *, headers=None, **_k):
+        seen["url"], seen["headers"] = url, headers
+        return _JsonResp({"token": "new-tok", "expires": "2027-02-26T00:00:00Z", "rotated": True})
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    out = statsplus_api.refresh_token("yfmlb", "old-tok")
+    assert seen["url"] == "https://statsplus.net/yfmlb/api/tokenrefresh/"
+    assert seen["headers"]["Authorization"] == "Bearer old-tok"
+    assert out == {"token": "new-tok", "expires": "2027-02-26T00:00:00Z", "rotated": True}
+
+
+def test_refresh_token_rejected(monkeypatch):
+    import httpx
+
+    monkeypatch.setattr(
+        httpx, "post", lambda *a, **k: _FakeResp("Invalid or unknown API token", status_code=401)
+    )
+    with pytest.raises(StatsPlusAuthError, match="unknown API token"):
+        statsplus_api.refresh_token("yfmlb", "bad")

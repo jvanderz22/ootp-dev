@@ -19,7 +19,7 @@ def league(data_dir, monkeypatch):
 
 
 def _game_date(monkeypatch, date):
-    monkeypatch.setattr(service, "fetch_league_date", lambda url, cookie: date)
+    monkeypatch.setattr(service, "fetch_league_date", lambda url, auth: date)
 
 
 def test_archives_a_qualifying_stored_snapshot_without_refreshing(league, monkeypatch):

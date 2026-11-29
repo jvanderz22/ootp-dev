@@ -13,9 +13,12 @@ not move hosts. A wrong host still fails cleanly: an unauthenticated `/api/`
 call comes back with a "This API requires user to be logged in" notice, which
 `_looks_like_login_notice` turns into a `StatsPlusAuthError`.
 
-Auth is a browser session cookie (there is no API-key scheme): copy `sessionid`
-and `csrftoken` from a logged-in StatsPlus tab (DevTools -> Application ->
-Cookies) into the app settings as `sessionid=<v>; csrftoken=<v>`.
+Auth is the league's StatsPlus API token (Preferences page; one team in one
+league, valid 90 days), sent as `Authorization: Bearer <token>` and renewed by
+`refresh_token` (`POST /api/tokenrefresh/`). A browser session cookie
+(`sessionid=<v>; csrftoken=<v>`) still works on most endpoints and is the
+fallback for a league with no token. Every fetch takes `auth`: a dict of request
+headers (`token_auth` / `cookie_auth`), or a bare string read as a cookie.
 """
 import csv
 import io
@@ -31,7 +34,7 @@ _STATSPLUS_DOMAIN = "statsplus.net"
 
 
 class StatsPlusAuthError(RuntimeError):
-    """Raised when StatsPlus rejects the session cookie (expired / missing)."""
+    """Raised when StatsPlus rejects the credentials (expired / unknown / missing)."""
 
 
 class StatsPlusError(RuntimeError):
@@ -47,6 +50,44 @@ class DraftPick:
     pick: str
     overall: str
     team: str
+
+
+# The site filters bots; a tool that names itself is less likely to be caught.
+_USER_AGENT = "ootp-draft-tool/1.0 (+httpx)"
+_MISSING_AUTH = "No StatsPlus API token is set for this league."
+_REJECTED_AUTH = (
+    "StatsPlus rejected this league's login - paste a fresh API token from the "
+    "StatsPlus Preferences page."
+)
+
+
+def token_auth(token: str) -> dict:
+    return {"Authorization": f"Bearer {token.strip()}"} if (token or "").strip() else {}
+
+
+def cookie_auth(cookie: str) -> dict:
+    return {"Cookie": cookie.strip()} if (cookie or "").strip() else {}
+
+
+def _headers(auth, accept="text/csv, */*") -> dict:
+    """Request headers for `auth` (a header dict, or a bare cookie string).
+    Raises StatsPlusAuthError when it carries no credential."""
+    creds = dict(auth) if isinstance(auth, dict) else cookie_auth(auth or "")
+    if not creds:
+        raise StatsPlusAuthError(_MISSING_AUTH)
+    return {**creds, "Accept": accept, "User-Agent": _USER_AGENT}
+
+
+def _auth_rejected(resp) -> "StatsPlusAuthError | None":
+    """The error for a response that refuses the credentials, or None. StatsPlus
+    answers a missing / expired / unknown token with a 401 and a plain-text
+    reason ("API token has expired..."), which is worth showing as-is."""
+    if resp.status_code == 401:
+        reason = (resp.text or "").strip()[:200]
+        return StatsPlusAuthError(f"StatsPlus: {reason}" if reason else _REJECTED_AUTH)
+    if resp.status_code in (301, 302, 403):
+        return StatsPlusAuthError(_REJECTED_AUTH)
+    return None
 
 
 def normalize_league_url(value: str) -> str:
@@ -96,16 +137,14 @@ def _draft_url(league_url: str) -> str:
     return normalize_league_url(league_url).rstrip("/") + "/api/draftv2/"
 
 
-def fetch_draft_picks(league_url: str, cookie: str, lid=None, timeout: float = 30.0):
+def fetch_draft_picks(league_url: str, auth, lid=None, timeout: float = 30.0):
     if not (league_url or "").strip():
         raise StatsPlusError("StatsPlus league URL is not configured.")
-    if not cookie:
-        raise StatsPlusAuthError("StatsPlus session cookie is not configured.")
+    headers = _headers(auth)
 
     import httpx
 
     params = {"lid": lid} if lid else {}
-    headers = {"Cookie": cookie.strip(), "Accept": "text/csv, */*"}
     try:
         resp = httpx.get(
             _draft_url(league_url), params=params, headers=headers, timeout=timeout,
@@ -114,11 +153,9 @@ def fetch_draft_picks(league_url: str, cookie: str, lid=None, timeout: float = 3
     except httpx.HTTPError as exc:  # noqa: F821 - httpx imported above
         raise StatsPlusError(f"Could not reach StatsPlus: {exc}") from exc
 
-    if resp.status_code in (301, 302, 401, 403):
-        raise StatsPlusAuthError(
-            "StatsPlus rejected the session cookie - re-copy sessionid/csrftoken "
-            "from a logged-in browser tab."
-        )
+    rejected = _auth_rejected(resp)
+    if rejected:
+        raise rejected
     if resp.status_code >= 400:
         raise StatsPlusError(f"StatsPlus returned HTTP {resp.status_code}.")
 
@@ -128,11 +165,7 @@ def fetch_draft_picks(league_url: str, cookie: str, lid=None, timeout: float = 3
     if body.lstrip().startswith("<"):  # got an HTML login page, not CSV
         raise StatsPlusAuthError("StatsPlus returned a login page instead of draft data.")
     if _looks_like_login_notice(body):
-        raise StatsPlusAuthError(
-            "StatsPlus rejected the session for this league (response: "
-            f"{body[:160]!r}). Re-copy sessionid/csrftoken from a tab logged in "
-            "at statsplus.net, and check the team link for this league."
-        )
+        raise _login_notice_error(body)
 
     return _parse_draft_csv(body)
 
@@ -141,7 +174,7 @@ def fetch_draft_picks(league_url: str, cookie: str, lid=None, timeout: float = 3
 #
 # The draft-board scrape only ever needed `/api/draftv2/`. The live-league
 # snapshot (see league_snapshot.py) pulls the whole player pool from three more
-# endpoints, all under the same `<league-url>/api/` root and the same cookie:
+# endpoints, all under the same `<league-url>/api/` root and the same auth:
 #
 #   GET /api/ratings/  -> fires an async CSV export, body carries a
 #                         `.../api/mycsv/?request=<uuid>` poll URL (valid ~30 min)
@@ -172,6 +205,14 @@ def _looks_like_login_notice(body: str) -> bool:
     return any(marker in head for marker in _LOGIN_NOTICE_MARKERS)
 
 
+def _login_notice_error(body: str) -> StatsPlusAuthError:
+    return StatsPlusAuthError(
+        f"StatsPlus rejected the login for this league (response: {body.strip()[:160]!r}). "
+        "Paste a fresh API token from the StatsPlus Preferences page, and check "
+        "the league URL."
+    )
+
+
 def _api_url(league_url: str, endpoint: str) -> str:
     return normalize_league_url(league_url).rstrip("/") + f"/api/{endpoint}/"
 
@@ -190,17 +231,15 @@ def _pin_to_league_host(league_url: str, url: str) -> str:
     )
 
 
-def _get_api_text(url: str, cookie: str, *, params=None, timeout: float = 60.0) -> str:
-    """GET `url` with the StatsPlus session cookie and return the body text,
+def _get_api_text(url: str, auth, *, params=None, timeout: float = 60.0) -> str:
+    """GET `url` with the league's StatsPlus auth and return the body text,
     applying the same auth / HTML-login detection as `fetch_draft_picks`."""
     if not (url or "").strip():
         raise StatsPlusError("StatsPlus league URL is not configured.")
-    if not cookie:
-        raise StatsPlusAuthError("StatsPlus session cookie is not configured.")
+    headers = _headers(auth)
 
     import httpx
 
-    headers = {"Cookie": cookie.strip(), "Accept": "text/csv, */*"}
     try:
         resp = httpx.get(
             url, params=params or None, headers=headers, timeout=timeout,
@@ -209,11 +248,9 @@ def _get_api_text(url: str, cookie: str, *, params=None, timeout: float = 60.0) 
     except httpx.HTTPError as exc:  # noqa: F821 - httpx imported above
         raise StatsPlusError(f"Could not reach StatsPlus: {exc}") from exc
 
-    if resp.status_code in (301, 302, 401, 403):
-        raise StatsPlusAuthError(
-            "StatsPlus rejected the session cookie - re-copy sessionid/csrftoken "
-            "from a logged-in browser tab."
-        )
+    rejected = _auth_rejected(resp)
+    if rejected:
+        raise rejected
     if resp.status_code >= 400:
         raise StatsPlusError(f"StatsPlus returned HTTP {resp.status_code}.")
 
@@ -221,20 +258,54 @@ def _get_api_text(url: str, cookie: str, *, params=None, timeout: float = 60.0) 
     if body.lstrip().startswith("<"):  # got an HTML login page, not CSV
         raise StatsPlusAuthError("StatsPlus returned a login page instead of data.")
     if _looks_like_login_notice(body):
-        raise StatsPlusAuthError(
-            "StatsPlus rejected the session for this league (response: "
-            f"{body.strip()[:160]!r}). Re-copy sessionid/csrftoken from a tab "
-            "logged in at statsplus.net, and check the team link for this league."
-        )
+        raise _login_notice_error(body)
     return body
 
 
-def start_ratings_job(league_url: str, cookie: str, timeout: float = 60.0) -> str:
+def refresh_token(league_url: str, token: str, timeout: float = 30.0) -> dict:
+    """`POST <league>/api/tokenrefresh/`: `{token, expires, rotated}`. A token
+    under 7 days old comes back unchanged (`rotated` false); an older one is
+    replaced and **stops working at once** - the caller must store the new one
+    before any other call. Only a still-valid token can be refreshed: a 401
+    (expired / unknown) raises StatsPlusAuthError with StatsPlus's reason."""
+    if not (league_url or "").strip():
+        raise StatsPlusError("StatsPlus league URL is not configured.")
+    headers = _headers(token_auth(token), accept="application/json")
+
+    import httpx
+
+    try:
+        resp = httpx.post(
+            _api_url(league_url, "tokenrefresh"), headers=headers, timeout=timeout,
+            follow_redirects=False,
+        )
+    except httpx.HTTPError as exc:
+        raise StatsPlusError(f"Could not reach StatsPlus: {exc}") from exc
+    rejected = _auth_rejected(resp)
+    if rejected:
+        raise rejected
+    if resp.status_code >= 400:
+        raise StatsPlusError(f"StatsPlus returned HTTP {resp.status_code} on token refresh.")
+    try:
+        data = resp.json()
+        new_token = str(data["token"]).strip()
+    except (ValueError, KeyError, TypeError) as exc:
+        raise StatsPlusError(
+            f"Unexpected token refresh response: {resp.text.strip()[:160]!r}"
+        ) from exc
+    return {
+        "token": new_token,
+        "expires": str(data.get("expires") or ""),
+        "rotated": bool(data.get("rotated")),
+    }
+
+
+def start_ratings_job(league_url: str, auth, timeout: float = 60.0) -> str:
     """Fire the async ratings export and return the poll URL parsed out of the
     `GET /api/ratings/` response body, pinned to the league's configured host
     (StatsPlus builds that URL with the apex host baked in even for a per-node
     league, and the apex only 301-redirects back to the node)."""
-    body = _get_api_text(_api_url(league_url, "ratings"), cookie, timeout=timeout)
+    body = _get_api_text(_api_url(league_url, "ratings"), auth, timeout=timeout)
     match = _MYCSV_URL_RE.search(body)
     if not match:
         raise StatsPlusError(
@@ -245,14 +316,14 @@ def start_ratings_job(league_url: str, cookie: str, timeout: float = 60.0) -> st
 
 
 def poll_ratings_export(
-    poll_url: str, cookie: str, timeout: float = 240.0, interval: float = 15.0,
+    poll_url: str, auth, timeout: float = 240.0, interval: float = 15.0,
     _sleep=time.sleep,
 ) -> str:
     """Poll `poll_url` until the export is ready and return the finished CSV text.
     Raises `StatsPlusError` if it is still in progress after `timeout` seconds."""
     deadline = time.monotonic() + timeout
     while True:
-        body = _get_api_text(poll_url, cookie, timeout=60.0)
+        body = _get_api_text(poll_url, auth, timeout=60.0)
         if "in progress" not in body.lower():
             return body
         if time.monotonic() >= deadline:
@@ -263,34 +334,34 @@ def poll_ratings_export(
 
 
 def fetch_ratings(
-    league_url: str, cookie: str, timeout: float = 240.0, interval: float = 15.0
+    league_url: str, auth, timeout: float = 240.0, interval: float = 15.0
 ) -> str:
     """Convenience: `start_ratings_job` + `poll_ratings_export` in one call."""
-    poll_url = start_ratings_job(league_url, cookie)
-    return poll_ratings_export(poll_url, cookie, timeout=timeout, interval=interval)
+    poll_url = start_ratings_job(league_url, auth)
+    return poll_ratings_export(poll_url, auth, timeout=timeout, interval=interval)
 
 
-def fetch_players(league_url: str, cookie: str, timeout: float = 60.0) -> str:
+def fetch_players(league_url: str, auth, timeout: float = 60.0) -> str:
     """Raw CSV text from `GET /api/players/` (one row per player)."""
-    return _get_api_text(_api_url(league_url, "players"), cookie, timeout=timeout)
+    return _get_api_text(_api_url(league_url, "players"), auth, timeout=timeout)
 
 
-def fetch_league_date(league_url: str, cookie: str, timeout: float = 30.0) -> str:
+def fetch_league_date(league_url: str, auth, timeout: float = 30.0) -> str:
     """The league's current in-game date (`GET /api/date/` -> e.g. `2042-05-19`).
     Cheap; used to decide whether a stored snapshot is out of date."""
-    return _get_api_text(_api_url(league_url, "date"), cookie, timeout=timeout).strip()
+    return _get_api_text(_api_url(league_url, "date"), auth, timeout=timeout).strip()
 
 
-def fetch_teams(league_url: str, cookie: str, timeout: float = 60.0) -> str:
+def fetch_teams(league_url: str, auth, timeout: float = 60.0) -> str:
     """Raw CSV text from `GET /api/teams/` (id -> name for teams/orgs/leagues)."""
-    return _get_api_text(_api_url(league_url, "teams"), cookie, timeout=timeout)
+    return _get_api_text(_api_url(league_url, "teams"), auth, timeout=timeout)
 
 
-def fetch_league_data(league_url: str, cookie: str, timeout: float = 60.0) -> dict:
+def fetch_league_data(league_url: str, auth, timeout: float = 60.0) -> dict:
     """`GET /api/lgdata/` -> `{leagues, subleagues, divisions, teams, standings}`.
     `leagues[]` is the only place league names / levels are exposed:
     `league_id, name, abbr, level, parent_league_id`."""
-    return json.loads(_get_api_text(_api_url(league_url, "lgdata"), cookie, timeout=timeout))
+    return json.loads(_get_api_text(_api_url(league_url, "lgdata"), auth, timeout=timeout))
 
 
 # Season stats: one row per player-team stint at a level, `split_id` 1 overall /
@@ -306,14 +377,14 @@ PLAYER_STAT_ENDPOINTS = {
 
 
 def fetch_player_stats(
-    league_url: str, cookie: str, kind: str, year: int, lid=None, timeout: float = 60.0
+    league_url: str, auth, kind: str, year: int, lid=None, timeout: float = 60.0
 ) -> str:
     """Raw CSV text of one season of `kind` ("bat" / "pitch" / "field") stats."""
     params = {"year": year}
     if lid is not None:
         params["lid"] = lid
     return _get_api_text(
-        _api_url(league_url, PLAYER_STAT_ENDPOINTS[kind]), cookie, params=params, timeout=timeout
+        _api_url(league_url, PLAYER_STAT_ENDPOINTS[kind]), auth, params=params, timeout=timeout
     )
 
 

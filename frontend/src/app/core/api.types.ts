@@ -20,6 +20,10 @@ export interface League {
   /** Whether the league has a stored StatsPlus cookie. Values are never returned. */
   hasSessionid: boolean;
   hasCsrftoken: boolean;
+  /** Whether the league has a stored StatsPlus API token (never returned). */
+  hasApiToken: boolean;
+  /** When StatsPlus last said the token expires (ISO); null if unknown. */
+  tokenExpires: string | null;
   /** OOTP in-game league id(s) this league is scoped to. When non-empty, the
    *  by-org picker and farm-system rankings only show orgs in these leagues.
    *  Empty = every org in the snapshot. */

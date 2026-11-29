@@ -38,9 +38,10 @@ from statsplus_api import (
     StatsPlusError,
     fetch_draft_picks,
     fetch_league_date,
+    normalize_league_url,
+    refresh_token,
     statsplus_player_url,
 )
-from web.settings import cookie_header
 
 _pipeline_lock = asyncio.Lock()
 
@@ -459,14 +460,40 @@ def list_leagues():
     ]
 
 
+def _checked_token(league_url, api_token):
+    """`(token, expires)` for a pasted API token, checked with StatsPlus when
+    the league has a URL: `/tokenrefresh` validates it and reports its expiry
+    (and swaps in a new one if it is over a week old - the pasted one then no
+    longer works, so the returned token is the one to store). A refused token
+    is an InvalidInput; StatsPlus being unreachable saves it unchecked.
+    `(None, None)` when no token was given."""
+    token = leagues.clean_token(api_token)
+    if not token:
+        return None, None
+    try:
+        url = normalize_league_url(league_url or "")
+    except StatsPlusError as exc:
+        raise InvalidInput(str(exc)) from exc
+    if not url:
+        return token, ""
+    try:
+        out = refresh_token(url, token)
+    except StatsPlusAuthError as exc:
+        raise InvalidInput(f"StatsPlus didn't accept that token. {exc}") from exc
+    except StatsPlusError:
+        return token, ""
+    return out["token"], out["expires"]
+
+
 def create_league(
     name, league_url=None, default_lid=None, class_names=None, sessionid=None,
-    csrftoken=None, game_league_ids=None,
+    csrftoken=None, game_league_ids=None, api_token=None,
 ):
+    token, expires = _checked_token(league_url, api_token)
     try:
         league = leagues.create_league(
             name, league_url, default_lid, class_names, sessionid, csrftoken,
-            game_league_ids=game_league_ids,
+            game_league_ids=game_league_ids, api_token=token, token_expires=expires,
         )
     except ValueError as exc:
         raise InvalidInput(str(exc)) from exc
@@ -483,11 +510,20 @@ def update_league(
     csrftoken=None,
     game_league_ids=None,
     my_org_id=None,
+    api_token=None,
 ):
+    token, expires = None, None
+    if leagues.clean_token(api_token):
+        stored = leagues.get_league(id)
+        if stored is None:
+            raise InvalidInput(f"Unknown league {id!r}.")
+        url = league_url if league_url is not None else stored["league_url"]
+        token, expires = _checked_token(url, api_token)
     try:
         league = leagues.update_league(
             id, name, league_url, default_lid, class_names, sessionid, csrftoken,
             game_league_ids=game_league_ids, my_org_id=my_org_id,
+            api_token=token, token_expires=expires,
         )
     except ValueError as exc:
         raise InvalidInput(str(exc)) from exc
@@ -770,14 +806,14 @@ def _refresh_drafted_sync(name: str):
         raise InvalidInput(
             f"League {league['name']!r} has no StatsPlus URL. Add one on the Settings page."
         )
-    if not cookie_header(league):
+    if not leagues.has_statsplus_auth(league):
         raise InvalidInput(
-            f"League {league['name']!r} has no StatsPlus session cookie. Add one on "
+            f"League {league['name']!r} has no StatsPlus API token. Add one on "
             f"the Settings page (edit the league)."
         )
     picks = fetch_draft_picks(
         league["league_url"],
-        cookie_header(league),
+        leagues.statsplus_auth(league),
         league.get("default_lid"),
     )
     save_picks(ctx, picks)
@@ -1993,9 +2029,9 @@ def _refresh_league_snapshot_sync(league_id: str):
         raise InvalidInput(
             f"League {lg['name']!r} has no StatsPlus URL. Add one on the Settings page."
         )
-    if not cookie_header(lg):
+    if not leagues.has_statsplus_auth(lg):
         raise InvalidInput(
-            f"League {lg['name']!r} has no StatsPlus session cookie. Add one on "
+            f"League {lg['name']!r} has no StatsPlus API token. Add one on "
             f"the Settings page (edit the league)."
         )
 
@@ -2003,7 +2039,7 @@ def _refresh_league_snapshot_sync(league_id: str):
         _set_refresh_progress(league_id, msg)
 
     league_snapshot.fetch_and_build(
-        lg, cookie=cookie_header(lg), on_phase=_phase
+        lg, auth=leagues.statsplus_auth(lg), on_phase=_phase
     )
     _evict_league_payload_cache(league_id)
     total = league_snapshot_payload(league_id).get("player_count") or 0
@@ -2042,11 +2078,11 @@ def collect_season_snapshots() -> dict:
         stored = (ctx.load_meta() or {}).get("league_date")
         if league_snapshot.archive_season_snapshot(ctx, stored):
             notes.append(f"archived the stored {stored} snapshot")
-        if not lg.get("league_url") or not cookie_header(lg):
+        if not lg.get("league_url") or not leagues.has_statsplus_auth(lg):
             notes.append("no StatsPlus login")
             continue
         try:
-            current = fetch_league_date(lg["league_url"], cookie_header(lg))
+            current = fetch_league_date(lg["league_url"], leagues.statsplus_auth(lg))
         except (StatsPlusError, StatsPlusAuthError) as exc:
             notes.append(f"couldn't check the in-game date: {exc}")
             continue
@@ -2090,10 +2126,10 @@ def _check_league_snapshot_freshness_sync(league_id: str) -> dict:
     age = league_snapshot.snapshot_age(ctx)
     if age is not None and age < league_snapshot.STALE_AFTER:
         return idle
-    if not lg.get("league_url") or not cookie_header(lg):
+    if not lg.get("league_url") or not leagues.has_statsplus_auth(lg):
         return idle
     try:
-        current = fetch_league_date(lg["league_url"], cookie_header(lg))
+        current = fetch_league_date(lg["league_url"], leagues.statsplus_auth(lg))
     except (StatsPlusError, StatsPlusAuthError):
         return idle  # can't check now; keep serving what we have
 
