@@ -326,10 +326,19 @@ grouped by player, −2 log-likelihood against the rate's own rating alone):
 - **Not there: Power × Eye on homers.** HR per contact matches a no-Eye fit
   in every Power / Eye band in both leagues.
 
-## WBF draft boards (open, 2026-11-29)
+## WBF draft boards (2026-11-29)
 
 WBF's set improves its current-ratings board and hurts its draft boards
-(step 4 above). Ways forward:
+(step 4 above). Decided: 1 now, then 3; 2 waits for more settled classes.
+
+**1 done.** A board with odds scores on the league's own models only where
+the league has its own fit of those odds (`models_league` in
+`ranking/ranker.py`), so WBF's draft and prospect boards read the default
+models, readiness included, and its current-ratings board reads WBF's set.
+WBF's set is committed in `ranking/artifacts/leagues/wbf/` with its prices
+in `replacement_v1.json`.
+
+Ways forward, as weighed:
 
 1. **Ship WBF's set for current ratings only**: the draft and prospect
    boards keep reading the default models until WBF has draft odds fit on its

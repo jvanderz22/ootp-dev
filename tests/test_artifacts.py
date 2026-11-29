@@ -57,3 +57,20 @@ def test_a_default_run_keeps_its_manifest_names(leagues_dir):
 def test_a_leagues_own_fits_count_toward_the_model_version():
     league_file = Path("ranking/artifacts/leagues/wbf/hitter_talent_v1.json")
     assert any(league_file.match(pattern) for pattern in manifest.MODEL_DATA)
+
+
+def test_draft_and_prospect_boards_read_the_models_their_odds_were_fit_on(leagues_dir):
+    from ranking import draft_odds, get_ranker, prospect_odds
+
+    _own_fit(leagues_dir, "wbf", hitter_talent.ARTIFACT, mlb_runs_per_pa=0.2)
+    own = f"{hitter_talent.ARTIFACT}@wbf"
+    assert get_ranker("overall", league="wbf").manifest()["artifact_versions"]["hitter-talent"] == own
+    for method in ("draft_class", "potential"):
+        assert get_ranker(method, league="wbf").manifest()["artifact_versions"]["hitter-talent"] == hitter_talent.ARTIFACT
+
+    # until the league has odds of its own
+    folder = leagues_dir / "wbf"
+    for name in (draft_odds.ARTIFACT, prospect_odds.ARTIFACT):
+        (folder / f"{name}.json").write_text((artifacts.ARTIFACTS_DIR / f"{name}.json").read_text())
+    for method in ("draft_class", "potential"):
+        assert get_ranker(method, league="wbf").manifest()["artifact_versions"]["hitter-talent"] == own

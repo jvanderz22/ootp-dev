@@ -15,7 +15,7 @@ from ranking.stages.demand import Demand
 from ranking.stages.legacy import LegacyModel, LegacyModifiers, TwoWay
 from ranking.stages.talent import Talent
 from ranking.stages.value import Value
-from ranking import value
+from ranking import artifacts, draft_odds, prospect_odds, value
 from ranking.value import DISPLAY_OFFSET
 from ranking.state import PlayerState
 from rankers.base_ranker import DEFAULT_BATCH_SIZE
@@ -36,8 +36,23 @@ def legacy_pipeline(profile, league=None):
 # the two sides combined); then demand. `legacy` keeps reproducing the legacy
 # rankers (with a ledger) for comparison.
 def v2_pipeline(profile, league=None):
+    league = models_league(profile, league)
     companions = [Companion(key, p, league) for key, p in profile.companions]
     return [Talent(profile, league), *companions, Value(profile, league=league)], [Demand(offset=DISPLAY_OFFSET)]
+
+
+ODDS_ARTIFACTS = {"draft": draft_odds.ARTIFACT, "prospect": prospect_odds.ARTIFACT}
+
+
+def models_league(profile, league):
+    """The league whose fitted models score `profile`'s board. The draft and
+    prospect odds read WAR on the scale of the models they were fit on, so
+    a board with odds scores on `league`'s own models only where `league`
+    has its own fit of those odds, and on the default league's otherwise
+    (plans/league-models-plan.md)."""
+    if profile.odds and artifacts.resolve(ODDS_ARTIFACTS[profile.odds], league)[1] is None:
+        return None
+    return league
 
 
 PIPELINES = {"v2": v2_pipeline, "legacy": legacy_pipeline}
