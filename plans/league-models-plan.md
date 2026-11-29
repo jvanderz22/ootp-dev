@@ -260,6 +260,31 @@ the environment tier, which doesn't fit tables.
    (a 50s hitter reads 93), while pitchers and the value layer are still on
    yfmlb's scale. **A league's talent and value artifacts ship together**:
    steps 4-6 land as one change, judged as one.
+   **WBF set fit (2026-11-29), not shipped.** The harness now fits hitter,
+   pitcher and running talent, then value (only with the league's own hitter
+   and pitcher talent; otherwise neither ships), then refits the league's
+   replacement prices into the shared artifact. WBF gets:
+   - hitter talent, full tier (as above);
+   - pitcher talent, **environment tier**: its own fit failed "PBABIP
+     matters least" (Control is worth only 9.6 runs 35 -> 65 in WBF, PBABIP
+     5.0) and ranked worse held out (0.476 vs 0.495). yfmlb's tables shifted
+     to WBF's totals with WBF's run environment beat the default held out
+     (−430) and pass every rule;
+   - running talent, full tier (held-out error 10.0 vs 13.7 runs² per 600);
+   - value, calibrated on 2121: the value fitter now calibrates on the season
+     before when the snapshot's is still in progress (2122 had 40% of its PA,
+     which left 7 hitters to calibrate on);
+   - prices: an everyday bat 1.68 -> 1.32 WAR, a rotation spot 2.02 -> 2.45.
+
+   Current ratings come out balanced and a little better (median score
+   −0.1%; spearman vs OVR: hitters 0.872 -> 0.872, SP 0.898 -> 0.905, RP
+   0.896 -> 0.905). **The draft boards get worse**: the top 100 tilts to
+   pitchers (about 45 -> 70 a class, 2109-16) and the extra arms realize
+   less (2112: pitchers' career WAR 5.67 -> 4.30); whole-class spearman on
+   the OVR outcome drops in 11 of 12 classes. WBF's value calibration
+   stretches pitchers' ERA (×1.16 SP, ×1.51 RP, against yfmlb's 1.07 / 1.10)
+   because the environment tier keeps yfmlb's narrower curves, and the draft
+   odds were fit on yfmlb's scale. Open: see "WBF draft boards" below.
 5. **WBF pitcher and running talent.**
 6. **WBF value.** Its run environment, workloads and calibration, scored with
    its own talent models.
@@ -300,6 +325,24 @@ grouped by player, −2 log-likelihood against the rate's own rating alone):
   parts: in-sample only, no held-out gain in both leagues.
 - **Not there: Power × Eye on homers.** HR per contact matches a no-Eye fit
   in every Power / Eye band in both leagues.
+
+## WBF draft boards (open, 2026-11-29)
+
+WBF's set improves its current-ratings board and hurts its draft boards
+(step 4 above). Ways forward:
+
+1. **Ship WBF's set for current ratings only**: the draft and prospect
+   boards keep reading the default models until WBF has draft odds fit on its
+   own models. Consistent: the odds were fit on the default's WAR scale.
+2. **Fit WBF its own draft odds** (step 7) on its own models: classes
+   2109-2119 have outcomes. Most principled, most work, and the odds carry
+   many judgments tuned on yfmlb.
+3. **Fix the pitcher spread** first: give WBF's pitchers their own curves (a
+   full fit that passes the PBABIP rule, e.g. more PBABIP shrink) so the
+   value calibration doesn't have to stretch them, then re-judge both boards.
+
+Separately: the shipped `value_v1` predates the last hitter refits. Refit now,
+its wRC+ calibration moves from (+1.37, ×0.969) to (+2.53, ×0.958).
 
 ## Open questions
 

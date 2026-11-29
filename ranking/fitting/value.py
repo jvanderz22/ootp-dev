@@ -72,6 +72,10 @@ RELIEF_SHARE = 0.2
 # leverage-map knots: talent percentiles among MLB relievers
 LEVERAGE_KNOTS = np.linspace(0.01, 0.99, 50)
 CALIBRATION_PA = 300
+# a season with fewer MLB PA than this share of the one before is still being
+# played: the calibration reads the season before instead (2026-11-29: WBF's
+# 2122 snapshot came with 40% of a season, and 7 hitters to calibrate on)
+IN_PROGRESS_SHARE = 0.8
 CALIBRATION_SP_IP, CALIBRATION_RP_IP = 60, 30
 CALIBRATION_FIELD_INNINGS = 400
 # what sets a starter's depth beyond stamina: walks most (they drive pitches
@@ -129,7 +133,7 @@ def workloads(bat, p, snapshot_path) -> dict:
     }
 
 
-def leverage_map(p, snapshot_path) -> dict:
+def leverage_map(p, snapshot_path, league=None) -> dict:
     """{"runs_index": [...], "leverage": [...]}: a reliever's runs allowed index
     (as a reliever) -> the leverage he'd pitch at, by matching his talent
     percentile among the snapshot's MLB relievers to the same percentile of
@@ -140,7 +144,7 @@ def leverage_map(p, snapshot_path) -> dict:
     snap = pd.read_csv(snapshot_path, low_memory=False, usecols=["ID", "POS", "Lev"]).rename(columns={"ID": "player_id"})
     pen = snap[(snap.Lev == "MLB") & snap.POS.isin(["RP", "CL"])].player_id
     with runtime_components_scope():
-        scored = PitcherTalent(SimpleNamespace(ratings="overall")).score(_players(snapshot_path, pen))
+        scored = PitcherTalent(SimpleNamespace(ratings="overall"), league=league).score(_players(snapshot_path, pen))
     index = np.array([f.rp_index for f in scored if f is not None])
     # the best reliever (lowest index) is the top percentile
     talent = np.quantile(index, 1 - LEVERAGE_KNOTS)
@@ -157,7 +161,7 @@ def _wls(x, y, w) -> list:
     return [round(float(a), 4), round(float(b), 4)]
 
 
-def _reads(model, snapshot_path, player_ids) -> dict:
+def _reads(model, snapshot_path, player_ids, league=None) -> dict:
     """{player_id: (hitter reads, pitcher reads)} as the current-ratings
     value stage reads them, before calibration."""
     from ranking.profiles import CURRENT
@@ -166,15 +170,15 @@ def _reads(model, snapshot_path, player_ids) -> dict:
     from ranking.state import PlayerState
 
     players = _players(snapshot_path, player_ids)
-    stage = Talent(CURRENT)
-    value_stage = Value(CURRENT, model=model)
+    stage = Talent(CURRENT, league)
+    value_stage = Value(CURRENT, model=model, league=league)
     with runtime_components_scope():
         states = [PlayerState(p) for p in players]
         stage.run(states, CURRENT)
         return {int(s.player.id): (value_stage.hitter_reads(s), value_stage.pitcher_reads(s)) for s in states}
 
 
-def fielding_calibration(stats_dir, snapshot_path, season) -> dict:
+def fielding_calibration(stats_dir, snapshot_path, season, league=None) -> dict:
     """{"per_run", "by_position"}: MLB fielders' runs at each position they
     played CALIBRATION_FIELD_INNINGS+ (zone rating + framing per season, the
     snapshot's seasons) against the fielding model's runs for them there -
@@ -188,7 +192,7 @@ def fielding_calibration(stats_dir, snapshot_path, season) -> dict:
     field = field[(field.ip >= CALIBRATION_FIELD_INNINGS) & field.player_id.isin(snap.player_id)].copy()
     ids = sorted(set(field.player_id))
     players = _players(snapshot_path, ids)
-    predicted = fielding_talent.load().runs(fielding_talent.ratings_of(players))
+    predicted = fielding_talent.load(league=league).runs(fielding_talent.ratings_of(players))
     row = {int(p.id): i for i, p in enumerate(players)}
     field["predicted"] = [float(predicted[pos][row[pid]]) for pid, pos in zip(field.player_id, field.position)]
     field["actual"] = field.runs / field.ip * fielding_talent.SEASON_INNINGS
@@ -201,7 +205,7 @@ def fielding_calibration(stats_dir, snapshot_path, season) -> dict:
             "fielders": int(len(field))}
 
 
-def fielding_value(model, fielding, hitters, hit, stats_dir, season) -> list:
+def fielding_value(model, fielding, hitters, hit, stats_dir, season, league=None) -> list:
     """[a, b]: what regulars who played their best position most were worth
     for fielding and the position - what their WAR leaves after batting,
     baserunning, the allowance and the utility line, in defense runs a full
@@ -211,7 +215,7 @@ def fielding_value(model, fielding, hitters, hit, stats_dir, season) -> list:
     position ~0.76x as wide as the usage-based adjustments do."""
     from ranking import fielding_talent
 
-    adjustment = fielding_talent.load().position_adjustment
+    adjustment = fielding_talent.load(league=league).position_adjustment
     field = load_fielding(stats_dir, [season])
     field = field[field.level_id == LEVEL_MLB].sort_values("ip").groupby("player_id").tail(1)
     played = dict(zip(field.player_id, field.position))
@@ -225,7 +229,7 @@ def fielding_value(model, fielding, hitters, hit, stats_dir, season) -> list:
     return _wls(predicted[own], (actual - hit.utility / per_defense)[own], hitters.pa[own])
 
 
-def calibration(model, stats_dir, snapshot_path, season, lines) -> tuple:
+def calibration(model, stats_dir, snapshot_path, season, lines, league=None) -> tuple:
     """(calibration, starters' innings per start on stamina and his rates,
     report): see the module docstring."""
     hitters = hitter_seasons(stats_dir, range(season - YEARS + 1, season + 1))
@@ -236,18 +240,18 @@ def calibration(model, stats_dir, snapshot_path, season, lines) -> tuple:
     pitchers = season_lines.groupby(["player_id", "role"]).agg(
         ip=("ip", "sum"), hr=("hr", "sum"), bb=("bb", "sum"), k=("k", "sum")).reset_index()
     ids = set(hitters.player_id) | set(pitchers.player_id) | set(lines[lines.year >= season - 1].player_id)
-    reads = _reads(model, snapshot_path, ids)
+    reads = _reads(model, snapshot_path, ids, league)
 
     hitters = hitters[hitters.player_id.map(lambda i: i in reads and reads[i][0] is not None)]
     hit = pd.DataFrame([reads[i][0] for i in hitters.player_id], index=hitters.index)
     actual_wrc = 100 * hitters.lw / hitters.pa / hitters.league
     out = {
         "wrc_plus": _wls(hit.wrc, actual_wrc, hitters.pa),
-        "fielding": fielding_calibration(stats_dir, snapshot_path, season),
+        "fielding": fielding_calibration(stats_dir, snapshot_path, season, league),
         "baserunning": _wls(hit.baserunning, hitters.baserunning / hitters.pa * 600, hitters.pa),
         "era": {},
     }
-    out["fielding"]["value"] = fielding_value(model, out["fielding"], hitters, hit, stats_dir, season)
+    out["fielding"]["value"] = fielding_value(model, out["fielding"], hitters, hit, stats_dir, season, league)
     lg = season_lines[["er", "outs", "hr", "bb", "k"]].sum()
     lg_ip = lg.outs / 3
     fip_c = 9 * lg.er / lg_ip - (13 * lg.hr + 3 * lg.bb - 2 * lg.k) / lg_ip
@@ -280,6 +284,18 @@ def calibration(model, stats_dir, snapshot_path, season, lines) -> tuple:
     return out, ip_per_start, report
 
 
+def calibration_season(stats_dir, snapshot_season) -> int:
+    """The snapshot's season, or the one before while it's still in progress.
+    A season-start archive's ratings are the ones the season before ended on."""
+    bat = load_batting(stats_dir, [snapshot_season - 1, snapshot_season])
+    pa = bat[bat.level_id == LEVEL_MLB].groupby("year").pa.sum()
+    if pa.get(snapshot_season, 0) < IN_PROGRESS_SHARE * pa.get(snapshot_season - 1, 0):
+        print(f"{snapshot_season} is in progress ({int(pa.get(snapshot_season, 0))} MLB PA against "
+              f"{int(pa.get(snapshot_season - 1, 0))}): calibrating on {snapshot_season - 1}")
+        return snapshot_season - 1
+    return snapshot_season
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--league", default="yfmlb")
@@ -301,7 +317,7 @@ def main(argv=None):
     lines = pitching_lines(stats_dir, years)
     pitchers = pitcher_war(lines)
     work = workloads(load_batting(stats_dir, years), lines, snapshot)
-    leverage = leverage_map(lines, snapshot)
+    leverage = leverage_map(lines, snapshot, args.league)
     allowance = float(np.mean(list(hitters["allowance_600"].values())))
     # (calibration below)
 
@@ -315,7 +331,10 @@ def main(argv=None):
         "workloads": work,
         "leverage": leverage,
     }
-    fit, ip_per_start, counts = calibration(ValueModel(artifact), stats_dir, snapshot, max(snapshots), lines)
+    # the league's own talent models where it has them (ranking/artifacts.py)
+    season = calibration_season(stats_dir, max(snapshots))
+    fit, ip_per_start, counts = calibration(ValueModel(artifact), stats_dir, snapshot, season, lines,
+                                            args.league)
     artifact["calibration"] = fit
     artifact["workloads"]["ip_per_start"] = ip_per_start
     ips = artifact["workloads"]["ip_per_start"]
@@ -331,6 +350,7 @@ def main(argv=None):
         "league": args.league,
         "stat_years": [years.start, years.stop - 1],
         "snapshot_season": max(snapshots),
+        "calibration_season": season,
         "data_hash": data_hash({max(snapshots): snapshot}, stats_dir, years, kinds=("bat", "pitch", "field")),
         "judgment": {"leverage_weight": LEVERAGE_WEIGHT, "two_way_share": TWO_WAY_SHARE,
                      "two_way_ramp_war": [TWO_WAY_FLOOR, TWO_WAY_FULL],

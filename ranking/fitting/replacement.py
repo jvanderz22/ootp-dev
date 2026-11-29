@@ -141,7 +141,7 @@ def measure_spots(stats_dir: Path, hitter_pa: float, snapshot) -> dict:
             "season": season}
 
 
-def spot_war(snapshot, spots: dict) -> tuple:
+def spot_war(snapshot, spots: dict, league=None) -> tuple:
     """([{spot: WAR}] for hitters, [{spot: WAR}] for pitchers): every
     non-amateur in the snapshot on current ratings, at each spot he can fill
     on the side he's valued on, before modifiers."""
@@ -151,7 +151,8 @@ def spot_war(snapshot, spots: dict) -> tuple:
     from ranking.stages.value import Value
     from ranking.state import PlayerState
 
-    talent, value_stage = Talent(CURRENT), Value(CURRENT, replacement=Replacement(spots))
+    # the league's own models where it has them (ranking/artifacts.py)
+    talent, value_stage = Talent(CURRENT, league), Value(CURRENT, league=league, replacement=Replacement(spots))
     hitters, pitchers = [], []
 
     def run(batch):
@@ -197,10 +198,10 @@ def prices(players: list, slots: dict) -> dict:
     return {s: round(float(-dual), 3) for s, dual in zip(names, out.ineqlin.marginals[n:])}
 
 
-def fit_league(snapshot, spots: dict) -> dict:
+def fit_league(snapshot, spots: dict, league=None) -> dict:
     n_teams = teams(snapshot)
     slots = spot_slots(n_teams)
-    hitters, pitchers = spot_war(snapshot, spots)
+    hitters, pitchers = spot_war(snapshot, spots, league)
     lineup = {s: c for s, c in slots.items() if s.startswith("H")}
     staff = {s: c for s, c in slots.items() if not s.startswith("H")}
     return {"teams": n_teams, "prices": {**prices(hitters, lineup), **prices(pitchers, staff)},
@@ -224,7 +225,7 @@ def main(argv=None):
     leagues = args.league or sorted(d.name for d in snapshots.iterdir() if (d / "players.csv").exists())
     fitted = {}
     for league in leagues:
-        fitted[league] = fit_league(snapshots / league / "players.csv", spots)
+        fitted[league] = fit_league(snapshots / league / "players.csv", spots, league)
         print(league, json.dumps(fitted[league]))
     artifact = {
         "version": REPLACEMENT_ARTIFACT,
