@@ -50,14 +50,30 @@ TARGETS = {
     "hit": ("hits_in_play", "in_play", 1),
     "xbh": ("extra_base", "hits_in_play", 1),
 }
+# component -> {a rating that shares trees with its own: its direction}
+# (2026-11-29). Elite Power with elite Eye walks more than Eye alone says
+# (yfmlb's Power 70+ / Eye 65+ walked 1.13x the Eye-only fit); fit jointly,
+# it improves the held-out walk fit in both leagues. Avoid K -> fewer homers
+# per contact (t -8 in both leagues) was tried and left out, your call: what
+# it lifted was mostly high-Eye sluggers, and it overrated raw power.
+JOINT = {
+    "bb": {"power": 1},
+}
 FOLDS = 5
 REPORT_MIN_PA = 200
 
 
 def fit_tables(rows) -> dict:
-    return {
-        name: Rate(rows, COMPONENTS[name], num, den, sign, ["level_id"]).table(level_id=LEVEL_MLB)
+    """{"tables": {component: its MLB rate at every rating, the joint
+    ratings at 50}, "joint": {component: {rating: [[logit shift at (own,
+    joint) in steps of 5]]}}}."""
+    rates = {
+        name: Rate(rows, COMPONENTS[name], num, den, sign, ["level_id"], JOINT.get(name))
         for name, (num, den, sign) in TARGETS.items()
+    }
+    return {
+        "tables": {name: r.table(level_id=LEVEL_MLB) for name, r in rates.items()},
+        "joint": {name: r.joint_grids(level_id=LEVEL_MLB) for name, r in rates.items() if r.joint},
     }
 
 
@@ -76,7 +92,7 @@ def report(rows, artifact_base) -> dict:
     """Cross-validated, inside each level."""
     oof = np.zeros(len(rows))
     for train, test in GroupKFold(FOLDS).split(rows, groups=rows.player_id):
-        model = HitterTalent({**artifact_base, "tables": fit_tables(rows.iloc[train])})
+        model = HitterTalent({**artifact_base, **fit_tables(rows.iloc[train])})
         oof[test] = predict_rows(model, rows.iloc[test])
     rows = rows.assign(predicted=oof, actual=runs(rows, artifact_base["linear_weights"]) / rows.pa)
     out = {}
@@ -194,7 +210,7 @@ def main(argv=None):
     for level, r in cv.items():
         print(f"  {level:>5} {r['rows']:>6}  {r['fitted']:.3f}")
 
-    artifact = {**artifact_base, "tables": fit_tables(rows)}
+    artifact = {**artifact_base, **fit_tables(rows)}
     model = HitterTalent(artifact)
 
     def wrc(**ratings):

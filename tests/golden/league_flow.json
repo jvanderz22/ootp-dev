@@ -106,7 +106,7 @@
   {
    "orgId": "52",
    "orgName": "Pittsburgh Pirates",
-   "orgScore": 53.28928571428571,
+   "orgScore": 53.62478571428571,
    "prospectCount": 18,
    "top10": 6,
    "top100": 18,
@@ -124,21 +124,21 @@
     {
      "id": "1037",
      "level": "AAA",
-     "modelScore": 89.9,
+     "modelScore": 90.51,
      "name": "Reese Calder",
-     "rank": 3
+     "rank": 4
     },
     {
      "id": "1044",
      "level": "AA",
-     "modelScore": 84.88,
+     "modelScore": 85.49,
      "name": "Emery Stanton",
      "rank": 5
     },
     {
      "id": "1048",
      "level": "A",
-     "modelScore": 81.55,
+     "modelScore": 82.25,
      "name": "Indy Ingram",
      "rank": 6
     },
@@ -173,14 +173,14 @@
     {
      "id": "1042",
      "level": "AA",
-     "modelScore": 64.1,
+     "modelScore": 64.85,
      "name": "Casey Stanton",
      "rank": 18
     },
     {
      "id": "1038",
      "level": "AAA",
-     "modelScore": 62.67,
+     "modelScore": 62.7,
      "name": "Sawyer Lowell",
      "rank": 21
     },
@@ -189,19 +189,19 @@
      "level": "A",
      "modelScore": 59.23,
      "name": "Harper Radley",
-     "rank": 25
+     "rank": 24
     },
     {
      "id": "1036",
      "level": "AAA",
-     "modelScore": 59.2,
+     "modelScore": 58.85,
      "name": "Quinn Barrow",
      "rank": 26
     },
     {
      "id": "1046",
      "level": "A",
-     "modelScore": 56.63,
+     "modelScore": 56.64,
      "name": "Gray Barrow",
      "rank": 31
     },
@@ -215,7 +215,7 @@
     {
      "id": "1045",
      "level": "A",
-     "modelScore": 52.66,
+     "modelScore": 52.69,
      "name": "Finley Pembroke",
      "rank": 44
     },
@@ -229,7 +229,7 @@
     {
      "id": "1039",
      "level": "AAA",
-     "modelScore": 50.63,
+     "modelScore": 50.62,
      "name": "Tatum Thorne",
      "rank": 60
     },
@@ -238,14 +238,14 @@
      "level": "AA",
      "modelScore": 50.55,
      "name": "Avery Ingram",
-     "rank": 62
+     "rank": 61
     }
    ]
   },
   {
    "orgId": "46",
    "orgName": "Milwaukee Brewers",
-   "orgScore": 8.230000000000002,
+   "orgScore": 8.340000000000003,
    "prospectCount": 18,
    "top10": 1,
    "top100": 18,
@@ -256,7 +256,7 @@
     {
      "id": "1019",
      "level": "A",
-     "modelScore": 98.23,
+     "modelScore": 98.34,
      "name": "Tatum Jessop",
      "rank": 2
     },
@@ -270,28 +270,28 @@
     {
      "id": "1009",
      "level": "AAA",
-     "modelScore": 73.15,
+     "modelScore": 73.26,
      "name": "Jordan Hollis",
      "rank": 13
     },
     {
      "id": "1015",
      "level": "AA",
-     "modelScore": 65.23,
+     "modelScore": 65.13,
      "name": "Parker Fenwick",
      "rank": 16
     },
     {
      "id": "1011",
      "level": "AAA",
-     "modelScore": 63.57,
+     "modelScore": 63.53,
      "name": "Logan Quimby",
      "rank": 20
     },
     {
      "id": "1025",
      "level": "R",
-     "modelScore": 56.24,
+     "modelScore": 56.41,
      "name": "Finley Thorne",
      "rank": 32
     },
@@ -312,14 +312,14 @@
     {
      "id": "1014",
      "level": "AA",
-     "modelScore": 54.94,
+     "modelScore": 55.06,
      "name": "Oakley Lowell",
      "rank": 37
     },
     {
      "id": "1012",
      "level": "AAA",
-     "modelScore": 54.1,
+     "modelScore": 54.09,
      "name": "Morgan Ingram",
      "rank": 38
     },
@@ -333,16 +333,16 @@
     {
      "id": "1024",
      "level": "INT",
-     "modelScore": 51.69,
+     "modelScore": 51.67,
      "name": "Emery Jessop",
      "rank": 50
     },
     {
      "id": "1021",
      "level": "A",
-     "modelScore": 51.57,
+     "modelScore": 51.59,
      "name": "Blake Dunmore",
-     "rank": 53
+     "rank": 52
     },
     {
      "id": "1018",
@@ -354,22 +354,22 @@
     {
      "id": "1016",
      "level": "AA",
-     "modelScore": 50.46,
+     "modelScore": 50.45,
      "name": "Quinn Radley",
-     "rank": 65
-    },
-    {
-     "id": "1010",
-     "level": "AAA",
-     "modelScore": 50.26,
-     "name": "Kai Dunmore",
-     "rank": 69
+     "rank": 64
     },
     {
      "id": "1013",
      "level": "AAA",
      "modelScore": 50.25,
      "name": "Noel Dunmore",
+     "rank": 69
+    },
+    {
+     "id": "1010",
+     "level": "AAA",
+     "modelScore": 50.24,
+     "name": "Kai Dunmore",
      "rank": 70
     },
     {
@@ -402,56 +402,56 @@
     {
      "id": "1077",
      "level": "R",
-     "modelScore": 74.53,
+     "modelScore": 74.56,
      "name": "Reese Jessop",
      "rank": 12
     },
     {
      "id": "1076",
      "level": "INT",
-     "modelScore": 63.98,
+     "modelScore": 63.97,
      "name": "Quinn Kettering",
      "rank": 19
     },
     {
-     "id": "1063",
-     "level": "AAA",
-     "modelScore": 57.87,
-     "name": "Dakota Kettering",
-     "rank": 28
-    },
-    {
      "id": "1061",
      "level": "AAA",
-     "modelScore": 57.8,
+     "modelScore": 58.56,
      "name": "Blake Calder",
+     "rank": 27
+    },
+    {
+     "id": "1063",
+     "level": "AAA",
+     "modelScore": 58.04,
+     "name": "Dakota Kettering",
      "rank": 29
     },
     {
      "id": "1066",
      "level": "AA",
-     "modelScore": 56.91,
+     "modelScore": 56.9,
      "name": "Gray Pembroke",
      "rank": 30
     },
     {
      "id": "1064",
      "level": "AAA",
-     "modelScore": 55.23,
+     "modelScore": 55.24,
      "name": "Emery Ingram",
      "rank": 35
     },
     {
      "id": "1062",
      "level": "AAA",
-     "modelScore": 53.85,
+     "modelScore": 53.65,
      "name": "Casey Calder",
-     "rank": 39
+     "rank": 41
     },
     {
      "id": "1075",
      "level": "A",
-     "modelScore": 53.29,
+     "modelScore": 53.33,
      "name": "Parker Quimby",
      "rank": 42
     },
@@ -472,7 +472,7 @@
     {
      "id": "1074",
      "level": "A",
-     "modelScore": 51.21,
+     "modelScore": 51.17,
      "name": "Oakley Calder",
      "rank": 55
     },
@@ -502,12 +502,12 @@
      "level": "AA",
      "modelScore": 50.44,
      "name": "Kai Barrow",
-     "rank": 67
+     "rank": 66
     },
     {
      "id": "1072",
      "level": "A",
-     "modelScore": 50.28,
+     "modelScore": 50.27,
      "name": "Morgan Norcross",
      "rank": 68
     },
@@ -702,7 +702,7 @@
    },
    {
     "id": "1068",
-    "modelScore": 34.01,
+    "modelScore": 33.98,
     "rank": 86
    },
    {
@@ -862,7 +862,7 @@
    },
    {
     "id": "1027",
-    "modelScore": 35.1,
+    "modelScore": 35.13,
     "rank": 80
    },
    {
@@ -872,7 +872,7 @@
    },
    {
     "id": "1064",
-    "modelScore": 50.3,
+    "modelScore": 50.31,
     "rank": 10
    },
    {
@@ -897,7 +897,7 @@
    },
    {
     "id": "1031",
-    "modelScore": 39.01,
+    "modelScore": 39.04,
     "rank": 62
    },
    {
@@ -937,7 +937,7 @@
    },
    {
     "id": "1046",
-    "modelScore": 50.65,
+    "modelScore": 50.66,
     "rank": 8
    },
    {
@@ -997,7 +997,7 @@
    },
    {
     "id": "1112",
-    "modelScore": 40.42,
+    "modelScore": 40.49,
     "rank": 53
    },
    {
@@ -1032,12 +1032,12 @@
    },
    {
     "id": "1011",
-    "modelScore": 37.96,
+    "modelScore": 37.97,
     "rank": 71
    },
    {
     "id": "1080",
-    "modelScore": 37.8,
+    "modelScore": 37.88,
     "rank": 72
    },
    {
@@ -1052,7 +1052,7 @@
    },
    {
     "id": "1044",
-    "modelScore": 34.29,
+    "modelScore": 34.27,
     "rank": 83
    },
    {
@@ -1077,7 +1077,7 @@
    },
    {
     "id": "1076",
-    "modelScore": 54.7,
+    "modelScore": 54.77,
     "rank": 4
    },
    {
@@ -1137,7 +1137,7 @@
    },
    {
     "id": "1038",
-    "modelScore": 39.21,
+    "modelScore": 39.24,
     "rank": 58
    },
    {
@@ -1172,12 +1172,12 @@
    },
    {
     "id": "1030",
-    "modelScore": 33.09,
+    "modelScore": 33.1,
     "rank": 92
    },
    {
     "id": "1085",
-    "modelScore": 33.0,
+    "modelScore": 32.99,
     "rank": 94
    },
    {
@@ -1187,7 +1187,7 @@
    },
    {
     "id": "1084",
-    "modelScore": 30.73,
+    "modelScore": 30.81,
     "rank": 100
    },
    {
@@ -1782,7 +1782,7 @@
    {
     "id": "1099",
     "level": "A",
-    "rank": 41,
+    "rank": 39,
     "rule5Eligible": true
    },
    {
@@ -1812,19 +1812,19 @@
    {
     "id": "1040",
     "level": "AA",
-    "rank": 62,
+    "rank": 61,
     "rule5Eligible": true
    },
    {
     "id": "1094",
     "level": "AA",
-    "rank": 64,
+    "rank": 62,
     "rule5Eligible": true
    },
    {
     "id": "1016",
     "level": "AA",
-    "rank": 65,
+    "rank": 64,
     "rule5Eligible": true
    },
    {
@@ -1921,7 +1921,7 @@
    {
     "id": "1101",
     "modelScore": 58.47,
-    "rank": 27
+    "rank": 28
    },
    {
     "id": "1050",
@@ -1936,7 +1936,7 @@
    {
     "id": "1013",
     "modelScore": 50.25,
-    "rank": 70
+    "rank": 69
    },
    {
     "id": "1096",
@@ -1946,7 +1946,7 @@
    {
     "id": "1047",
     "modelScore": 59.23,
-    "rank": 25
+    "rank": 24
    },
    {
     "id": "1022",
@@ -1959,33 +1959,33 @@
     "rank": 58
    },
    {
-    "id": "1063",
-    "modelScore": 57.87,
-    "rank": 28
+    "id": "1061",
+    "modelScore": 58.56,
+    "rank": 27
    },
    {
-    "id": "1061",
-    "modelScore": 57.8,
+    "id": "1063",
+    "modelScore": 58.04,
     "rank": 29
    },
    {
     "id": "1064",
-    "modelScore": 55.23,
+    "modelScore": 55.24,
     "rank": 35
    },
    {
     "id": "1012",
-    "modelScore": 54.1,
+    "modelScore": 54.09,
     "rank": 38
    },
    {
     "id": "1099",
-    "modelScore": 53.77,
-    "rank": 41
+    "modelScore": 53.84,
+    "rank": 39
    },
    {
     "id": "1045",
-    "modelScore": 52.66,
+    "modelScore": 52.69,
     "rank": 44
    },
    {
@@ -2000,108 +2000,108 @@
    },
    {
     "id": "1072",
-    "modelScore": 50.28,
+    "modelScore": 50.27,
     "rank": 68
    },
    {
     "id": "1019",
-    "modelScore": 98.23,
+    "modelScore": 98.34,
     "rank": 2
    },
    {
     "id": "1037",
-    "modelScore": 89.9,
-    "rank": 3
+    "modelScore": 90.51,
+    "rank": 4
    },
    {
     "id": "1044",
-    "modelScore": 84.88,
+    "modelScore": 85.49,
     "rank": 5
    },
    {
     "id": "1077",
-    "modelScore": 74.53,
+    "modelScore": 74.56,
     "rank": 12
    },
    {
     "id": "1015",
-    "modelScore": 65.23,
+    "modelScore": 65.13,
     "rank": 16
    },
    {
     "id": "1011",
-    "modelScore": 63.57,
+    "modelScore": 63.53,
     "rank": 20
    },
    {
     "id": "1112",
-    "modelScore": 59.29,
-    "rank": 24
+    "modelScore": 59.21,
+    "rank": 25
    },
    {
     "id": "1036",
-    "modelScore": 59.2,
+    "modelScore": 58.85,
     "rank": 26
    },
    {
     "id": "1046",
-    "modelScore": 56.63,
+    "modelScore": 56.64,
     "rank": 31
    },
    {
     "id": "1025",
-    "modelScore": 56.24,
+    "modelScore": 56.41,
     "rank": 32
    },
    {
     "id": "1014",
-    "modelScore": 54.94,
+    "modelScore": 55.06,
     "rank": 37
    },
    {
     "id": "1062",
-    "modelScore": 53.85,
-    "rank": 39
+    "modelScore": 53.65,
+    "rank": 41
    },
    {
     "id": "1100",
-    "modelScore": 52.63,
+    "modelScore": 52.69,
     "rank": 45
    },
    {
-    "id": "1093",
-    "modelScore": 51.6,
+    "id": "1021",
+    "modelScore": 51.59,
     "rank": 52
    },
    {
-    "id": "1021",
-    "modelScore": 51.57,
+    "id": "1093",
+    "modelScore": 51.56,
     "rank": 53
    },
    {
     "id": "1092",
-    "modelScore": 51.45,
+    "modelScore": 51.47,
     "rank": 54
    },
    {
     "id": "1074",
-    "modelScore": 51.21,
+    "modelScore": 51.17,
     "rank": 55
    },
    {
     "id": "1039",
-    "modelScore": 50.63,
+    "modelScore": 50.62,
     "rank": 60
    },
    {
-    "id": "1089",
-    "modelScore": 50.6,
-    "rank": 61
+    "id": "1016",
+    "modelScore": 50.45,
+    "rank": 64
    },
    {
-    "id": "1016",
-    "modelScore": 50.46,
-    "rank": 65
+    "id": "1089",
+    "modelScore": 50.39,
+    "rank": 67
    },
    {
     "id": "1020",
@@ -2110,52 +2110,52 @@
    },
    {
     "id": "1103",
-    "modelScore": 89.48,
-    "rank": 4
+    "modelScore": 90.58,
+    "rank": 3
    },
    {
     "id": "1048",
-    "modelScore": 81.55,
+    "modelScore": 82.25,
     "rank": 6
    },
    {
     "id": "1009",
-    "modelScore": 73.15,
+    "modelScore": 73.26,
     "rank": 13
    },
    {
     "id": "1042",
-    "modelScore": 64.1,
+    "modelScore": 64.85,
     "rank": 18
    },
    {
     "id": "1076",
-    "modelScore": 63.98,
+    "modelScore": 63.97,
     "rank": 19
    },
    {
     "id": "1038",
-    "modelScore": 62.67,
+    "modelScore": 62.7,
     "rank": 21
    },
    {
     "id": "1066",
-    "modelScore": 56.91,
+    "modelScore": 56.9,
     "rank": 30
    },
    {
     "id": "1075",
-    "modelScore": 53.29,
+    "modelScore": 53.33,
     "rank": 42
    },
    {
     "id": "1088",
-    "modelScore": 52.98,
+    "modelScore": 53.0,
     "rank": 43
    },
    {
     "id": "1024",
-    "modelScore": 51.69,
+    "modelScore": 51.67,
     "rank": 50
    },
    {
@@ -2166,6 +2166,11 @@
    {
     "id": "1040",
     "modelScore": 50.55,
+    "rank": 61
+   },
+   {
+    "id": "1094",
+    "modelScore": 50.53,
     "rank": 62
    },
    {
@@ -2174,24 +2179,19 @@
     "rank": 63
    },
    {
-    "id": "1094",
-    "modelScore": 50.53,
-    "rank": 64
-   },
-   {
     "id": "1095",
-    "modelScore": 50.45,
-    "rank": 66
+    "modelScore": 50.44,
+    "rank": 65
    },
    {
     "id": "1070",
     "modelScore": 50.44,
-    "rank": 67
+    "rank": 66
    },
    {
     "id": "1010",
-    "modelScore": 50.26,
-    "rank": 69
+    "modelScore": 50.24,
+    "rank": 70
    },
    {
     "id": "1087",
@@ -2258,7 +2258,7 @@
    },
    {
     "id": "1021",
-    "rank": 53
+    "rank": 52
    },
    {
     "id": "1018",
@@ -2266,14 +2266,14 @@
    },
    {
     "id": "1016",
-    "rank": 65
-   },
-   {
-    "id": "1010",
-    "rank": 69
+    "rank": 64
    },
    {
     "id": "1013",
+    "rank": 69
+   },
+   {
+    "id": "1010",
     "rank": 70
    },
    {
@@ -2307,7 +2307,7 @@
    {
     "age": 19,
     "id": "1061",
-    "rank": 29
+    "rank": 27
    },
    {
     "age": 19,
@@ -2322,7 +2322,7 @@
    {
     "age": 19,
     "id": "1040",
-    "rank": 62
+    "rank": 61
    }
   ],
   "totalRecords": 61
@@ -2335,7 +2335,7 @@
    },
    {
     "id": "1103",
-    "rank": 4
+    "rank": 3
    },
    {
     "id": "1048",
@@ -2382,11 +2382,11 @@
     "rank": 20
    },
    {
-    "id": "1112",
+    "id": "1047",
     "rank": 24
    },
    {
-    "id": "1047",
+    "id": "1112",
     "rank": 25
    },
    {
@@ -2395,11 +2395,11 @@
    },
    {
     "id": "1101",
-    "rank": 27
+    "rank": 28
    },
    {
     "id": "1063",
-    "rank": 28
+    "rank": 29
    },
    {
     "id": "1046",
@@ -2430,12 +2430,12 @@
     "rank": 38
    },
    {
-    "id": "1062",
-    "rank": 39
-   },
-   {
     "id": "1043",
     "rank": 40
+   },
+   {
+    "id": "1062",
+    "rank": 41
    },
    {
     "id": "1075",
@@ -2466,11 +2466,11 @@
     "rank": 50
    },
    {
-    "id": "1093",
+    "id": "1021",
     "rank": 52
    },
    {
-    "id": "1021",
+    "id": "1093",
     "rank": 53
    },
    {
@@ -2494,27 +2494,27 @@
     "rank": 59
    },
    {
-    "id": "1089",
-    "rank": 61
-   },
-   {
     "id": "1067",
     "rank": 63
    },
    {
     "id": "1095",
-    "rank": 66
+    "rank": 65
    },
    {
     "id": "1070",
+    "rank": 66
+   },
+   {
+    "id": "1089",
     "rank": 67
    },
    {
-    "id": "1010",
+    "id": "1013",
     "rank": 69
    },
    {
-    "id": "1013",
+    "id": "1010",
     "rank": 70
    },
    {
@@ -2552,7 +2552,7 @@
    },
    {
     "id": "1016",
-    "rank": 65
+    "rank": 64
    }
   ],
   "totalRecords": 5
@@ -2905,7 +2905,7 @@
    {
     "age": 17,
     "batHand": "Right",
-    "battingScoreComponent": 24.95,
+    "battingScoreComponent": 25.03,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -2919,12 +2919,12 @@
     "inGameOverall": 55,
     "inGamePotential": 70,
     "level": "INT",
-    "modelScore": 54.7,
+    "modelScore": 54.77,
     "name": "Quinn Kettering",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "LF",
-    "positionPlayerScore": 4.7,
+    "positionPlayerScore": 4.77,
     "rank": 4,
     "ratings": {
      "adaptability": null,
@@ -2984,7 +2984,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 54.699927832065356,
+    "rawOverallScore": 54.77166190333466,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.74,
@@ -3340,7 +3340,7 @@
    {
     "age": 25,
     "batHand": "Left",
-    "battingScoreComponent": 21.64,
+    "battingScoreComponent": 21.67,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -3354,12 +3354,12 @@
     "inGameOverall": 60,
     "inGamePotential": 55,
     "level": "A",
-    "modelScore": 50.65,
+    "modelScore": 50.66,
     "name": "Gray Barrow",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": 0.65,
+    "positionPlayerScore": 0.66,
     "rank": 8,
     "ratings": {
      "adaptability": null,
@@ -3419,7 +3419,7 @@
      "throwHand": "Left",
      "workEthic": "H"
     },
-    "rawOverallScore": 50.64791352200098,
+    "rawOverallScore": 50.65928714224762,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -2.86,
@@ -3552,7 +3552,7 @@
    {
     "age": 21,
     "batHand": "Right",
-    "battingScoreComponent": 21.38,
+    "battingScoreComponent": 21.41,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -3566,12 +3566,12 @@
     "inGameOverall": 50,
     "inGamePotential": 45,
     "level": "AAA",
-    "modelScore": 50.3,
+    "modelScore": 50.31,
     "name": "Emery Ingram",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": 0.3,
+    "positionPlayerScore": 0.31,
     "rank": 10,
     "ratings": {
      "adaptability": null,
@@ -3631,7 +3631,7 @@
      "throwHand": "Right",
      "workEthic": "L"
     },
-    "rawOverallScore": 50.30260858753112,
+    "rawOverallScore": 50.313608213129804,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -1.71,
@@ -3961,7 +3961,7 @@
    {
     "age": 29,
     "batHand": "Right",
-    "battingScoreComponent": 8.42,
+    "battingScoreComponent": 8.47,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -3980,7 +3980,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": -14.62,
+    "positionPlayerScore": -14.57,
     "rank": 14,
     "ratings": {
      "adaptability": null,
@@ -4054,7 +4054,7 @@
    {
     "age": 20,
     "batHand": "Left",
-    "battingScoreComponent": 7.29,
+    "battingScoreComponent": 7.31,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -4073,7 +4073,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "LF",
-    "positionPlayerScore": -16.27,
+    "positionPlayerScore": -16.24,
     "rank": 15,
     "ratings": {
      "adaptability": null,
@@ -4147,7 +4147,7 @@
    {
     "age": 20,
     "batHand": "Left",
-    "battingScoreComponent": -19.21,
+    "battingScoreComponent": -19.4,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -4166,7 +4166,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": -47.34,
+    "positionPlayerScore": -47.53,
     "rank": 16,
     "ratings": {
      "adaptability": null,
@@ -4235,12 +4235,12 @@
     "team": "Boise Triple Bison Triple",
     "throwHand": "Left",
     "type": "Hitter",
-    "wrcPlus": 46.0
+    "wrcPlus": 45.0
    },
    {
     "age": 25,
     "batHand": "Left",
-    "battingScoreComponent": 7.47,
+    "battingScoreComponent": 7.45,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -4259,7 +4259,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": -13.18,
+    "positionPlayerScore": -13.19,
     "rank": 17,
     "ratings": {
      "adaptability": null,
@@ -4333,7 +4333,7 @@
    {
     "age": 33,
     "batHand": "Switch",
-    "battingScoreComponent": -14.68,
+    "battingScoreComponent": -14.58,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -4352,7 +4352,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "LF",
-    "positionPlayerScore": -41.9,
+    "positionPlayerScore": -41.8,
     "rank": 18,
     "ratings": {
      "adaptability": null,
@@ -4421,12 +4421,12 @@
     "team": "Pittsburgh Pirates",
     "throwHand": "Left",
     "type": "Hitter",
-    "wrcPlus": 52.0
+    "wrcPlus": 53.0
    },
    {
     "age": 22,
     "batHand": "Right",
-    "battingScoreComponent": 2.89,
+    "battingScoreComponent": 2.9,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -4445,7 +4445,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "2B",
-    "positionPlayerScore": -16.37,
+    "positionPlayerScore": -16.36,
     "rank": 19,
     "ratings": {
      "adaptability": null,
@@ -4519,7 +4519,7 @@
    {
     "age": 24,
     "batHand": "Left",
-    "battingScoreComponent": 0.83,
+    "battingScoreComponent": 0.84,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -4538,7 +4538,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": -15.35,
+    "positionPlayerScore": -15.33,
     "rank": 20,
     "ratings": {
      "adaptability": null,
@@ -4612,7 +4612,7 @@
    {
     "age": 19,
     "batHand": "Left",
-    "battingScoreComponent": -18.53,
+    "battingScoreComponent": -18.7,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -4631,7 +4631,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": -47.5,
+    "positionPlayerScore": -47.66,
     "rank": 21,
     "ratings": {
      "adaptability": null,
@@ -4700,7 +4700,7 @@
     "team": "Boise Double Bison Double",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 47.0
+    "wrcPlus": 46.0
    },
    {
     "age": 21,
@@ -5042,7 +5042,7 @@
    {
     "age": 21,
     "batHand": "Switch",
-    "battingScoreComponent": -12.77,
+    "battingScoreComponent": -12.75,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -5061,7 +5061,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": -36.19,
+    "positionPlayerScore": -36.17,
     "rank": 25,
     "ratings": {
      "adaptability": null,
@@ -5135,7 +5135,7 @@
    {
     "age": 31,
     "batHand": "Switch",
-    "battingScoreComponent": -12.94,
+    "battingScoreComponent": -13.19,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -5154,7 +5154,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "2B",
-    "positionPlayerScore": -36.26,
+    "positionPlayerScore": -36.5,
     "rank": 26,
     "ratings": {
      "adaptability": null,
@@ -5555,7 +5555,7 @@
    {
     "age": 30,
     "batHand": "Right",
-    "battingScoreComponent": -16.51,
+    "battingScoreComponent": -16.85,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -5574,7 +5574,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -41.65,
+    "positionPlayerScore": -42.0,
     "rank": 30,
     "ratings": {
      "adaptability": null,
@@ -5643,7 +5643,7 @@
     "team": "Austin Armadillos",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 50.0
+    "wrcPlus": 49.0
    },
    {
     "age": 23,
@@ -5871,7 +5871,7 @@
    {
     "age": 20,
     "batHand": "Right",
-    "battingScoreComponent": 3.09,
+    "battingScoreComponent": 3.1,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -6196,7 +6196,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": -16.94,
+    "positionPlayerScore": -16.93,
     "rank": 36,
     "ratings": {
      "adaptability": null,
@@ -6270,7 +6270,7 @@
    {
     "age": 25,
     "batHand": "Left",
-    "battingScoreComponent": -23.28,
+    "battingScoreComponent": -23.42,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -6289,7 +6289,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": -45.79,
+    "positionPlayerScore": -45.93,
     "rank": 37,
     "ratings": {
      "adaptability": null,
@@ -6809,7 +6809,7 @@
    {
     "age": 21,
     "batHand": "Switch",
-    "battingScoreComponent": 9.55,
+    "battingScoreComponent": 9.59,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -6828,7 +6828,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": -15.13,
+    "positionPlayerScore": -15.09,
     "rank": 42,
     "ratings": {
      "adaptability": null,
@@ -6902,7 +6902,7 @@
    {
     "age": 24,
     "batHand": "Right",
-    "battingScoreComponent": 1.37,
+    "battingScoreComponent": 1.27,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -6921,7 +6921,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": -27.08,
+    "positionPlayerScore": -27.17,
     "rank": 43,
     "ratings": {
      "adaptability": null,
@@ -6995,7 +6995,7 @@
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": 8.5,
+    "battingScoreComponent": 8.41,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -7014,7 +7014,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": -16.59,
+    "positionPlayerScore": -16.68,
     "rank": 44,
     "ratings": {
      "adaptability": null,
@@ -7088,7 +7088,7 @@
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": -21.31,
+    "battingScoreComponent": -21.22,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -7107,7 +7107,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -47.21,
+    "positionPlayerScore": -47.13,
     "rank": 45,
     "ratings": {
      "adaptability": null,
@@ -7414,7 +7414,7 @@
    {
     "age": 25,
     "batHand": "Switch",
-    "battingScoreComponent": -4.85,
+    "battingScoreComponent": -5.17,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -7433,7 +7433,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": -28.23,
+    "positionPlayerScore": -28.55,
     "rank": 48,
     "ratings": {
      "adaptability": null,
@@ -7507,7 +7507,7 @@
    {
     "age": 22,
     "batHand": "Switch",
-    "battingScoreComponent": -25.01,
+    "battingScoreComponent": -24.95,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -7526,7 +7526,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -51.31,
+    "positionPlayerScore": -51.25,
     "rank": 49,
     "ratings": {
      "adaptability": null,
@@ -7600,7 +7600,7 @@
    {
     "age": 30,
     "batHand": "Right",
-    "battingScoreComponent": 10.13,
+    "battingScoreComponent": 10.18,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -7619,7 +7619,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "1B",
-    "positionPlayerScore": -14.41,
+    "positionPlayerScore": -14.37,
     "rank": 50,
     "ratings": {
      "adaptability": null,
@@ -7693,7 +7693,7 @@
    {
     "age": 21,
     "batHand": "Right",
-    "battingScoreComponent": -14.53,
+    "battingScoreComponent": -14.62,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -7712,7 +7712,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": -32.76,
+    "positionPlayerScore": -32.85,
     "rank": 51,
     "ratings": {
      "adaptability": null,
@@ -7786,7 +7786,7 @@
    {
     "age": 32,
     "batHand": "Left",
-    "battingScoreComponent": -24.64,
+    "battingScoreComponent": -24.73,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -7805,7 +7805,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": -48.9,
+    "positionPlayerScore": -49.0,
     "rank": 52,
     "ratings": {
      "adaptability": null,
@@ -7879,7 +7879,7 @@
    {
     "age": 27,
     "batHand": "Right",
-    "battingScoreComponent": 10.95,
+    "battingScoreComponent": 11.03,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -7893,12 +7893,12 @@
     "inGameOverall": 50,
     "inGamePotential": 70,
     "level": "FA",
-    "modelScore": 40.42,
+    "modelScore": 40.49,
     "name": "Morgan Ellery",
     "org": null,
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": -9.58,
+    "positionPlayerScore": -9.51,
     "rank": 53,
     "ratings": {
      "adaptability": null,
@@ -7958,7 +7958,7 @@
      "throwHand": "Left",
      "workEthic": "H"
     },
-    "rawOverallScore": 40.4205126507064,
+    "rawOverallScore": 40.49353698893991,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": 0.4,
@@ -8086,7 +8086,7 @@
    {
     "age": 24,
     "batHand": "Right",
-    "battingScoreComponent": -7.82,
+    "battingScoreComponent": -7.96,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -8105,7 +8105,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -32.68,
+    "positionPlayerScore": -32.82,
     "rank": 55,
     "ratings": {
      "adaptability": null,
@@ -8179,7 +8179,7 @@
    {
     "age": 24,
     "batHand": "Switch",
-    "battingScoreComponent": 3.83,
+    "battingScoreComponent": 3.8,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -8198,7 +8198,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -16.33,
+    "positionPlayerScore": -16.36,
     "rank": 56,
     "ratings": {
      "adaptability": null,
@@ -8376,7 +8376,7 @@
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": 5.53,
+    "battingScoreComponent": 5.55,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -8390,12 +8390,12 @@
     "inGameOverall": 50,
     "inGamePotential": 55,
     "level": "AAA",
-    "modelScore": 39.21,
+    "modelScore": 39.24,
     "name": "Sawyer Lowell",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": -10.79,
+    "positionPlayerScore": -10.76,
     "rank": 58,
     "ratings": {
      "adaptability": null,
@@ -8455,7 +8455,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 39.21152407760927,
+    "rawOverallScore": 39.235001026200656,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -0.37,
@@ -8464,12 +8464,12 @@
     "team": "Pittsburgh Triple Pirates Triple",
     "throwHand": "Left",
     "type": "Hitter",
-    "wrcPlus": 55.0
+    "wrcPlus": 54.0
    },
    {
     "age": 26,
     "batHand": "Left",
-    "battingScoreComponent": -1.42,
+    "battingScoreComponent": -1.37,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -8488,7 +8488,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": -25.93,
+    "positionPlayerScore": -25.89,
     "rank": 59,
     "ratings": {
      "adaptability": null,
@@ -8562,7 +8562,7 @@
    {
     "age": 23,
     "batHand": "Right",
-    "battingScoreComponent": 7.83,
+    "battingScoreComponent": 7.86,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -8581,7 +8581,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -14.17,
+    "positionPlayerScore": -14.14,
     "rank": 60,
     "ratings": {
      "adaptability": null,
@@ -8655,7 +8655,7 @@
    {
     "age": 23,
     "batHand": "Switch",
-    "battingScoreComponent": -11.4,
+    "battingScoreComponent": -11.39,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -8674,7 +8674,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "2B",
-    "positionPlayerScore": -35.12,
+    "positionPlayerScore": -35.11,
     "rank": 61,
     "ratings": {
      "adaptability": null,
@@ -8748,7 +8748,7 @@
    {
     "age": 31,
     "batHand": "Switch",
-    "battingScoreComponent": 17.73,
+    "battingScoreComponent": 17.76,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -8762,12 +8762,12 @@
     "inGameOverall": 30,
     "inGamePotential": 70,
     "level": "MLB",
-    "modelScore": 39.01,
+    "modelScore": 39.04,
     "name": "Logan Ingram",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "1B",
-    "positionPlayerScore": -10.99,
+    "positionPlayerScore": -10.96,
     "rank": 62,
     "ratings": {
      "adaptability": null,
@@ -8827,7 +8827,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 39.008858254433626,
+    "rawOverallScore": 39.04470230847577,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -4.35,
@@ -8860,7 +8860,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "2B",
-    "positionPlayerScore": -11.73,
+    "positionPlayerScore": -11.72,
     "rank": 63,
     "ratings": {
      "adaptability": null,
@@ -8934,7 +8934,7 @@
    {
     "age": 22,
     "batHand": "Left",
-    "battingScoreComponent": 2.18,
+    "battingScoreComponent": 2.19,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -8953,7 +8953,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -21.83,
+    "positionPlayerScore": -21.82,
     "rank": 64,
     "ratings": {
      "adaptability": null,
@@ -9027,7 +9027,7 @@
    {
     "age": 19,
     "batHand": "Left",
-    "battingScoreComponent": -17.43,
+    "battingScoreComponent": -17.85,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -9046,7 +9046,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": -48.4,
+    "positionPlayerScore": -48.82,
     "rank": 65,
     "ratings": {
      "adaptability": null,
@@ -9120,7 +9120,7 @@
    {
     "age": 22,
     "batHand": "Right",
-    "battingScoreComponent": -22.52,
+    "battingScoreComponent": -22.61,
     "bestPosition": "DH",
     "demand": null,
     "drafted": false,
@@ -9139,7 +9139,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": -51.46,
+    "positionPlayerScore": -51.55,
     "rank": 66,
     "ratings": {
      "adaptability": null,
@@ -9213,7 +9213,7 @@
    {
     "age": 20,
     "batHand": "Right",
-    "battingScoreComponent": -15.0,
+    "battingScoreComponent": -15.02,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -9232,7 +9232,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "1B",
-    "positionPlayerScore": -40.72,
+    "positionPlayerScore": -40.73,
     "rank": 67,
     "ratings": {
      "adaptability": null,
@@ -9306,7 +9306,7 @@
    {
     "age": 28,
     "batHand": "Right",
-    "battingScoreComponent": -16.34,
+    "battingScoreComponent": -16.45,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -9325,7 +9325,7 @@
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -44.42,
+    "positionPlayerScore": -44.54,
     "rank": 68,
     "ratings": {
      "adaptability": null,
@@ -9399,7 +9399,7 @@
    {
     "age": 21,
     "batHand": "Right",
-    "battingScoreComponent": -6.31,
+    "battingScoreComponent": -6.63,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -9418,7 +9418,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": -32.59,
+    "positionPlayerScore": -32.91,
     "rank": 69,
     "ratings": {
      "adaptability": null,
@@ -9596,7 +9596,7 @@
    {
     "age": 25,
     "batHand": "Right",
-    "battingScoreComponent": 9.95,
+    "battingScoreComponent": 9.96,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -9610,12 +9610,12 @@
     "inGameOverall": 35,
     "inGamePotential": 65,
     "level": "AAA",
-    "modelScore": 37.96,
+    "modelScore": 37.97,
     "name": "Logan Quimby",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": -12.04,
+    "positionPlayerScore": -12.03,
     "rank": 71,
     "ratings": {
      "adaptability": null,
@@ -9675,7 +9675,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 37.95760640248842,
+    "rawOverallScore": 37.96904432140083,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -2.0,
@@ -9689,7 +9689,7 @@
    {
     "age": 28,
     "batHand": "Right",
-    "battingScoreComponent": 8.82,
+    "battingScoreComponent": 8.91,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -9703,12 +9703,12 @@
     "inGameOverall": 55,
     "inGamePotential": 55,
     "level": "MLB",
-    "modelScore": 37.8,
+    "modelScore": 37.88,
     "name": "Avery Calder",
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "1B",
-    "positionPlayerScore": -12.2,
+    "positionPlayerScore": -12.12,
     "rank": 72,
     "ratings": {
      "adaptability": null,
@@ -9768,7 +9768,7 @@
      "throwHand": "Left",
      "workEthic": "H"
     },
-    "rawOverallScore": 37.797840771844285,
+    "rawOverallScore": 37.88492196396039,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.84,
@@ -9782,7 +9782,7 @@
    {
     "age": 25,
     "batHand": "Right",
-    "battingScoreComponent": -24.7,
+    "battingScoreComponent": -24.63,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -9801,7 +9801,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "LF",
-    "positionPlayerScore": -51.69,
+    "positionPlayerScore": -51.62,
     "rank": 73,
     "ratings": {
      "adaptability": null,
@@ -9875,7 +9875,7 @@
    {
     "age": 30,
     "batHand": "Right",
-    "battingScoreComponent": -17.84,
+    "battingScoreComponent": -18.09,
     "bestPosition": "RF",
     "demand": null,
     "drafted": false,
@@ -9894,7 +9894,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "2B",
-    "positionPlayerScore": -33.48,
+    "positionPlayerScore": -33.72,
     "rank": 74,
     "ratings": {
      "adaptability": null,
@@ -9963,12 +9963,12 @@
     "team": "Pittsburgh Pirates",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 48.0
+    "wrcPlus": 47.0
    },
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": -6.59,
+    "battingScoreComponent": -6.86,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -9987,7 +9987,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": -32.91,
+    "positionPlayerScore": -33.18,
     "rank": 75,
     "ratings": {
      "adaptability": null,
@@ -10056,12 +10056,12 @@
     "team": "Austin Double Armadillos Double",
     "throwHand": "Left",
     "type": "Hitter",
-    "wrcPlus": 65.0
+    "wrcPlus": 64.0
    },
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": -24.86,
+    "battingScoreComponent": -24.96,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -10080,7 +10080,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": -46.71,
+    "positionPlayerScore": -46.82,
     "rank": 76,
     "ratings": {
      "adaptability": null,
@@ -10154,7 +10154,7 @@
    {
     "age": 23,
     "batHand": "Left",
-    "battingScoreComponent": -11.57,
+    "battingScoreComponent": -11.93,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -10173,7 +10173,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": -38.76,
+    "positionPlayerScore": -39.12,
     "rank": 77,
     "ratings": {
      "adaptability": null,
@@ -10479,7 +10479,7 @@
     "inGameOverall": 65,
     "inGamePotential": 60,
     "level": "MLB",
-    "modelScore": 35.1,
+    "modelScore": 35.13,
     "name": "Harper Radley",
     "org": "Pittsburgh Pirates",
     "pitcherScore": -39.86,
@@ -10560,7 +10560,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 35.0979889899806,
+    "rawOverallScore": 35.12656470177671,
     "relieverComponent": -37.69,
     "rule5Eligible": false,
     "runningScoreComponent": null,
@@ -10781,7 +10781,7 @@
    {
     "age": 19,
     "batHand": "Switch",
-    "battingScoreComponent": 7.45,
+    "battingScoreComponent": 7.43,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -10795,12 +10795,12 @@
     "inGameOverall": 45,
     "inGamePotential": 70,
     "level": "AA",
-    "modelScore": 34.29,
+    "modelScore": 34.27,
     "name": "Emery Stanton",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": -15.71,
+    "positionPlayerScore": -15.73,
     "rank": 83,
     "ratings": {
      "adaptability": null,
@@ -10860,7 +10860,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 34.28736623065726,
+    "rawOverallScore": 34.270449347074866,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": 0.12,
@@ -10874,7 +10874,7 @@
    {
     "age": 26,
     "batHand": "Left",
-    "battingScoreComponent": -15.82,
+    "battingScoreComponent": -16.14,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -10893,7 +10893,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "1B",
-    "positionPlayerScore": -38.26,
+    "positionPlayerScore": -38.58,
     "rank": 84,
     "ratings": {
      "adaptability": null,
@@ -10962,7 +10962,7 @@
     "team": "Milwaukee Brewers",
     "throwHand": "Left",
     "type": "Hitter",
-    "wrcPlus": 51.0
+    "wrcPlus": 50.0
    },
    {
     "age": 25,
@@ -11095,7 +11095,7 @@
     "inGameOverall": 40,
     "inGamePotential": 60,
     "level": "AA",
-    "modelScore": 34.01,
+    "modelScore": 33.98,
     "name": "Indy Pembroke",
     "org": "Austin Armadillos",
     "pitcherScore": -17.11,
@@ -11181,7 +11181,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 34.01435809774828,
+    "rawOverallScore": 33.98497468575507,
     "relieverComponent": -14.94,
     "rule5Eligible": true,
     "runningScoreComponent": null,
@@ -11195,7 +11195,7 @@
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": 8.74,
+    "battingScoreComponent": 8.72,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -11214,7 +11214,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "2B",
-    "positionPlayerScore": -16.42,
+    "positionPlayerScore": -16.44,
     "rank": 87,
     "ratings": {
      "adaptability": null,
@@ -11283,12 +11283,12 @@
     "team": "Austin Single Armadillos Single",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 89.0
+    "wrcPlus": 88.0
    },
    {
     "age": 22,
     "batHand": "Left",
-    "battingScoreComponent": -18.61,
+    "battingScoreComponent": -18.99,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -11307,7 +11307,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": -43.6,
+    "positionPlayerScore": -43.98,
     "rank": 88,
     "ratings": {
      "adaptability": null,
@@ -11381,7 +11381,7 @@
    {
     "age": 26,
     "batHand": "Switch",
-    "battingScoreComponent": -13.93,
+    "battingScoreComponent": -14.21,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -11400,7 +11400,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": -37.44,
+    "positionPlayerScore": -37.72,
     "rank": 89,
     "ratings": {
      "adaptability": null,
@@ -11469,12 +11469,12 @@
     "team": "Milwaukee Double Brewers Double",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 54.0
+    "wrcPlus": 53.0
    },
    {
     "age": 23,
     "batHand": "Right",
-    "battingScoreComponent": -28.08,
+    "battingScoreComponent": -28.42,
     "bestPosition": "RF",
     "demand": null,
     "drafted": false,
@@ -11493,7 +11493,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "1B",
-    "positionPlayerScore": -58.32,
+    "positionPlayerScore": -58.67,
     "rank": 90,
     "ratings": {
      "adaptability": null,
@@ -11562,12 +11562,12 @@
     "team": "Milwaukee Triple Brewers Triple",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 32.0
+    "wrcPlus": 31.0
    },
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": -32.49,
+    "battingScoreComponent": -32.48,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -11586,7 +11586,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -45.35,
+    "positionPlayerScore": -45.33,
     "rank": 91,
     "ratings": {
      "adaptability": null,
@@ -11660,7 +11660,7 @@
    {
     "age": 30,
     "batHand": "Right",
-    "battingScoreComponent": 6.71,
+    "battingScoreComponent": 6.72,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -11674,12 +11674,12 @@
     "inGameOverall": 65,
     "inGamePotential": 60,
     "level": "MLB",
-    "modelScore": 33.09,
+    "modelScore": 33.1,
     "name": "Kai Jessop",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "LF",
-    "positionPlayerScore": -16.91,
+    "positionPlayerScore": -16.9,
     "rank": 92,
     "ratings": {
      "adaptability": null,
@@ -11739,7 +11739,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 33.093534820571236,
+    "rawOverallScore": 33.10420647708815,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -2.25,
@@ -11753,7 +11753,7 @@
    {
     "age": 25,
     "batHand": "Switch",
-    "battingScoreComponent": -10.37,
+    "battingScoreComponent": -10.8,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -11772,7 +11772,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": -36.42,
+    "positionPlayerScore": -36.85,
     "rank": 93,
     "ratings": {
      "adaptability": null,
@@ -11841,7 +11841,7 @@
     "team": "Austin Armadillos",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 59.0
+    "wrcPlus": 58.0
    },
    {
     "age": 32,
@@ -11860,12 +11860,12 @@
     "inGameOverall": 40,
     "inGamePotential": 60,
     "level": "MLB",
-    "modelScore": 33.0,
+    "modelScore": 32.99,
     "name": "Finley Thorne",
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": -17.0,
+    "positionPlayerScore": -17.01,
     "rank": 94,
     "ratings": {
      "adaptability": null,
@@ -11925,7 +11925,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 32.99747426140422,
+    "rawOverallScore": 32.99362359324503,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.75,
@@ -12048,7 +12048,7 @@
    {
     "age": 24,
     "batHand": "Right",
-    "battingScoreComponent": -15.69,
+    "battingScoreComponent": -16.02,
     "bestPosition": "DH",
     "demand": null,
     "drafted": false,
@@ -12067,7 +12067,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -42.86,
+    "positionPlayerScore": -43.18,
     "rank": 96,
     "ratings": {
      "adaptability": null,
@@ -12136,7 +12136,7 @@
     "team": "Austin Double Armadillos Double",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 51.0
+    "wrcPlus": 50.0
    },
    {
     "age": 22,
@@ -12250,7 +12250,7 @@
    {
     "age": 33,
     "batHand": "Switch",
-    "battingScoreComponent": -9.87,
+    "battingScoreComponent": -9.94,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -12269,7 +12269,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "LF",
-    "positionPlayerScore": -34.43,
+    "positionPlayerScore": -34.49,
     "rank": 98,
     "ratings": {
      "adaptability": null,
@@ -12447,7 +12447,7 @@
    {
     "age": 24,
     "batHand": "Right",
-    "battingScoreComponent": 5.54,
+    "battingScoreComponent": 5.62,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -12461,12 +12461,12 @@
     "inGameOverall": 35,
     "inGamePotential": 60,
     "level": "MLB",
-    "modelScore": 30.73,
+    "modelScore": 30.81,
     "name": "Emery Norcross",
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -19.27,
+    "positionPlayerScore": -19.19,
     "rank": 100,
     "ratings": {
      "adaptability": null,
@@ -12526,7 +12526,7 @@
      "throwHand": "Right",
      "workEthic": "L"
     },
-    "rawOverallScore": 30.731691166524588,
+    "rawOverallScore": 30.81405125769942,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -2.57,
@@ -12535,7 +12535,7 @@
     "team": "Boise Bison",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 83.0
+    "wrcPlus": 84.0
    },
    {
     "age": 25,
@@ -12654,7 +12654,7 @@
    {
     "age": 20,
     "batHand": "Left",
-    "battingScoreComponent": -12.34,
+    "battingScoreComponent": -12.75,
     "bestPosition": "2B",
     "demand": null,
     "drafted": false,
@@ -12673,7 +12673,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": -26.7,
+    "positionPlayerScore": -27.1,
     "rank": 102,
     "ratings": {
      "adaptability": null,
@@ -12742,12 +12742,12 @@
     "team": "Pittsburgh Single Pirates Single",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 56.0
+    "wrcPlus": 55.0
    },
    {
     "age": 17,
     "batHand": "Right",
-    "battingScoreComponent": -9.78,
+    "battingScoreComponent": -10.15,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -12766,7 +12766,7 @@
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": -27.83,
+    "positionPlayerScore": -28.2,
     "rank": 103,
     "ratings": {
      "adaptability": null,
@@ -12835,12 +12835,12 @@
     "team": null,
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 60.0
+    "wrcPlus": 59.0
    },
    {
     "age": 19,
     "batHand": "Left",
-    "battingScoreComponent": -29.28,
+    "battingScoreComponent": -29.54,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -12859,7 +12859,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "2B",
-    "positionPlayerScore": -57.81,
+    "positionPlayerScore": -58.07,
     "rank": 104,
     "ratings": {
      "adaptability": null,
@@ -12933,7 +12933,7 @@
    {
     "age": 25,
     "batHand": "Switch",
-    "battingScoreComponent": -12.87,
+    "battingScoreComponent": -12.8,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -12952,7 +12952,7 @@
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "1B",
-    "positionPlayerScore": -37.24,
+    "positionPlayerScore": -37.17,
     "rank": 105,
     "ratings": {
      "adaptability": null,
@@ -13026,7 +13026,7 @@
    {
     "age": 21,
     "batHand": "Right",
-    "battingScoreComponent": -6.46,
+    "battingScoreComponent": -6.91,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -13040,12 +13040,12 @@
     "inGameOverall": 30,
     "inGamePotential": 45,
     "level": "AA",
-    "modelScore": 16.86,
+    "modelScore": 16.41,
     "name": "Gray Pembroke",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": -33.14,
+    "positionPlayerScore": -33.59,
     "rank": 106,
     "ratings": {
      "adaptability": null,
@@ -13105,7 +13105,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 16.859530080839285,
+    "rawOverallScore": 16.41098434806998,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -3.01,
@@ -13114,7 +13114,7 @@
     "team": "Austin Double Armadillos Double",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 65.0
+    "wrcPlus": 64.0
    }
   ],
   "totalRecords": 106
@@ -13238,7 +13238,7 @@
    {
     "age": 24,
     "batHand": "Left",
-    "battingScoreComponent": 66.57,
+    "battingScoreComponent": 66.67,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -13252,12 +13252,12 @@
     "inGameOverall": 55,
     "inGamePotential": 60,
     "level": "A",
-    "modelScore": 98.23,
+    "modelScore": 98.34,
     "name": "Tatum Jessop",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": 48.23,
+    "positionPlayerScore": 48.34,
     "rank": 2,
     "ratings": {
      "adaptability": null,
@@ -13317,7 +13317,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 98.23244386660741,
+    "rawOverallScore": 98.34076412130979,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -0.92,
@@ -13329,102 +13329,9 @@
     "wrcPlus": 177.0
    },
    {
-    "age": 21,
-    "batHand": "Switch",
-    "battingScoreComponent": 69.02,
-    "bestPosition": "LF",
-    "demand": null,
-    "drafted": false,
-    "draftedPick": null,
-    "draftedRound": null,
-    "draftedRoundPick": null,
-    "draftedTeam": null,
-    "era": null,
-    "fieldingScoreComponent": -4.95,
-    "id": "1037",
-    "inGameOverall": 30,
-    "inGamePotential": 65,
-    "level": "AAA",
-    "modelScore": 89.9,
-    "name": "Reese Calder",
-    "org": "Pittsburgh Pirates",
-    "pitcherScore": null,
-    "position": "C",
-    "positionPlayerScore": 39.9,
-    "rank": 3,
-    "ratings": {
-     "adaptability": null,
-     "batHand": "Switch",
-     "batting": {
-      "avoidK": 75,
-      "avoidKCur": 55,
-      "babip": 75,
-      "babipCur": 45,
-      "contact": 75,
-      "contactCur": 50,
-      "eye": 70,
-      "eyeCur": 60,
-      "gap": 65,
-      "gapCur": 55,
-      "power": 70,
-      "powerCur": 50,
-      "running": 50,
-      "speed": 40,
-      "steal": 50
-     },
-     "fielding": {
-      "cArm": 60,
-      "cBlocking": 25,
-      "cFraming": 50,
-      "ifArm": 45,
-      "ifError": 40,
-      "ifRange": 20,
-      "ofArm": 50,
-      "ofError": 40,
-      "ofRange": 55,
-      "turnDp": 55
-     },
-     "greed": "N",
-     "injuryProne": "Durable",
-     "intelligence": "N",
-     "leadership": "N",
-     "loyalty": "N",
-     "pitching": {
-      "armSlot": "Normal",
-      "control": 30,
-      "controlCur": 20,
-      "groundballType": "GB",
-      "hra": 25,
-      "hraCur": 20,
-      "movement": 25,
-      "movementCur": 20,
-      "pbabip": 25,
-      "pbabipCur": 20,
-      "pitches": [],
-      "stamina": 40,
-      "stuff": 25,
-      "stuffCur": 25,
-      "velocity": "84-86"
-     },
-     "scoutingAccuracy": "High",
-     "throwHand": "Right",
-     "workEthic": "L"
-    },
-    "rawOverallScore": 89.89868821859861,
-    "relieverComponent": null,
-    "rule5Eligible": true,
-    "runningScoreComponent": -1.4,
-    "starterComponent": null,
-    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1037",
-    "team": "Pittsburgh Triple Pirates Triple",
-    "throwHand": "Right",
-    "type": "Hitter",
-    "wrcPlus": 181.0
-   },
-   {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": 57.84,
+    "battingScoreComponent": 58.93,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -13438,13 +13345,13 @@
     "inGameOverall": 50,
     "inGamePotential": 60,
     "level": "R",
-    "modelScore": 89.48,
+    "modelScore": 90.58,
     "name": "Dakota Fenwick",
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": 39.48,
-    "rank": 4,
+    "positionPlayerScore": 40.58,
+    "rank": 3,
     "ratings": {
      "adaptability": null,
      "batHand": "Right",
@@ -13503,7 +13410,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 89.47725692258412,
+    "rawOverallScore": 90.58228410785054,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.16,
@@ -13512,12 +13419,105 @@
     "team": null,
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 164.0
+    "wrcPlus": 165.0
+   },
+   {
+    "age": 21,
+    "batHand": "Switch",
+    "battingScoreComponent": 69.7,
+    "bestPosition": "LF",
+    "demand": null,
+    "drafted": false,
+    "draftedPick": null,
+    "draftedRound": null,
+    "draftedRoundPick": null,
+    "draftedTeam": null,
+    "era": null,
+    "fieldingScoreComponent": -4.95,
+    "id": "1037",
+    "inGameOverall": 30,
+    "inGamePotential": 65,
+    "level": "AAA",
+    "modelScore": 90.51,
+    "name": "Reese Calder",
+    "org": "Pittsburgh Pirates",
+    "pitcherScore": null,
+    "position": "C",
+    "positionPlayerScore": 40.51,
+    "rank": 4,
+    "ratings": {
+     "adaptability": null,
+     "batHand": "Switch",
+     "batting": {
+      "avoidK": 75,
+      "avoidKCur": 55,
+      "babip": 75,
+      "babipCur": 45,
+      "contact": 75,
+      "contactCur": 50,
+      "eye": 70,
+      "eyeCur": 60,
+      "gap": 65,
+      "gapCur": 55,
+      "power": 70,
+      "powerCur": 50,
+      "running": 50,
+      "speed": 40,
+      "steal": 50
+     },
+     "fielding": {
+      "cArm": 60,
+      "cBlocking": 25,
+      "cFraming": 50,
+      "ifArm": 45,
+      "ifError": 40,
+      "ifRange": 20,
+      "ofArm": 50,
+      "ofError": 40,
+      "ofRange": 55,
+      "turnDp": 55
+     },
+     "greed": "N",
+     "injuryProne": "Durable",
+     "intelligence": "N",
+     "leadership": "N",
+     "loyalty": "N",
+     "pitching": {
+      "armSlot": "Normal",
+      "control": 30,
+      "controlCur": 20,
+      "groundballType": "GB",
+      "hra": 25,
+      "hraCur": 20,
+      "movement": 25,
+      "movementCur": 20,
+      "pbabip": 25,
+      "pbabipCur": 20,
+      "pitches": [],
+      "stamina": 40,
+      "stuff": 25,
+      "stuffCur": 25,
+      "velocity": "84-86"
+     },
+     "scoutingAccuracy": "High",
+     "throwHand": "Right",
+     "workEthic": "L"
+    },
+    "rawOverallScore": 90.51157532848264,
+    "relieverComponent": null,
+    "rule5Eligible": true,
+    "runningScoreComponent": -1.4,
+    "starterComponent": null,
+    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1037",
+    "team": "Pittsburgh Triple Pirates Triple",
+    "throwHand": "Right",
+    "type": "Hitter",
+    "wrcPlus": 182.0
    },
    {
     "age": 19,
     "batHand": "Switch",
-    "battingScoreComponent": 42.6,
+    "battingScoreComponent": 43.06,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -13531,12 +13531,12 @@
     "inGameOverall": 45,
     "inGamePotential": 70,
     "level": "AA",
-    "modelScore": 84.88,
+    "modelScore": 85.49,
     "name": "Emery Stanton",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": 34.88,
+    "positionPlayerScore": 35.49,
     "rank": 5,
     "ratings": {
      "adaptability": null,
@@ -13596,7 +13596,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 84.88097760189791,
+    "rawOverallScore": 85.48972718121965,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": 0.12,
@@ -13605,12 +13605,12 @@
     "team": "Pittsburgh Double Pirates Double",
     "throwHand": "Left",
     "type": "Hitter",
-    "wrcPlus": 140.0
+    "wrcPlus": 141.0
    },
    {
     "age": 20,
     "batHand": "Left",
-    "battingScoreComponent": 37.59,
+    "battingScoreComponent": 38.36,
     "bestPosition": "2B",
     "demand": null,
     "drafted": false,
@@ -13624,12 +13624,12 @@
     "inGameOverall": 65,
     "inGamePotential": 55,
     "level": "A",
-    "modelScore": 81.55,
+    "modelScore": 82.25,
     "name": "Indy Ingram",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": 31.55,
+    "positionPlayerScore": 32.25,
     "rank": 6,
     "ratings": {
      "adaptability": null,
@@ -13689,7 +13689,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 81.54993512430825,
+    "rawOverallScore": 82.24697061798602,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.09,
@@ -13698,7 +13698,7 @@
     "team": "Pittsburgh Single Pirates Single",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 133.0
+    "wrcPlus": 134.0
    },
    {
     "age": 22,
@@ -14253,7 +14253,7 @@
    {
     "age": 19,
     "batHand": "Left",
-    "battingScoreComponent": 47.8,
+    "battingScoreComponent": 47.94,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -14267,12 +14267,12 @@
     "inGameOverall": 60,
     "inGamePotential": 50,
     "level": "R",
-    "modelScore": 74.53,
+    "modelScore": 74.56,
     "name": "Reese Jessop",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": 24.53,
+    "positionPlayerScore": 24.56,
     "rank": 12,
     "ratings": {
      "adaptability": null,
@@ -14332,7 +14332,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 74.53369798623761,
+    "rawOverallScore": 74.55671515888201,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.59,
@@ -14346,7 +14346,7 @@
    {
     "age": 22,
     "batHand": "Right",
-    "battingScoreComponent": 41.8,
+    "battingScoreComponent": 41.92,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -14360,12 +14360,12 @@
     "inGameOverall": 30,
     "inGamePotential": 55,
     "level": "AAA",
-    "modelScore": 73.15,
+    "modelScore": 73.26,
     "name": "Jordan Hollis",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "2B",
-    "positionPlayerScore": 23.15,
+    "positionPlayerScore": 23.26,
     "rank": 13,
     "ratings": {
      "adaptability": null,
@@ -14425,7 +14425,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 73.15080998675667,
+    "rawOverallScore": 73.25982273955276,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -2.55,
@@ -14662,7 +14662,7 @@
    {
     "age": 22,
     "batHand": "Left",
-    "battingScoreComponent": 52.39,
+    "battingScoreComponent": 52.57,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -14676,12 +14676,12 @@
     "inGameOverall": 65,
     "inGamePotential": 70,
     "level": "AA",
-    "modelScore": 65.23,
+    "modelScore": 65.13,
     "name": "Parker Fenwick",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": 15.23,
+    "positionPlayerScore": 15.13,
     "rank": 16,
     "ratings": {
      "adaptability": null,
@@ -14741,7 +14741,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 65.22986288677794,
+    "rawOverallScore": 65.12864067172418,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -4.18,
@@ -14874,7 +14874,7 @@
    {
     "age": 21,
     "batHand": "Right",
-    "battingScoreComponent": 38.34,
+    "battingScoreComponent": 39.34,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -14888,12 +14888,12 @@
     "inGameOverall": 40,
     "inGamePotential": 45,
     "level": "AA",
-    "modelScore": 64.1,
+    "modelScore": 64.85,
     "name": "Casey Stanton",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": 14.1,
+    "positionPlayerScore": 14.85,
     "rank": 18,
     "ratings": {
      "adaptability": null,
@@ -14953,7 +14953,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 64.09646278873159,
+    "rawOverallScore": 64.84676028971373,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.31,
@@ -14962,12 +14962,12 @@
     "team": "Pittsburgh Double Pirates Double",
     "throwHand": "Left",
     "type": "Hitter",
-    "wrcPlus": 134.0
+    "wrcPlus": 135.0
    },
    {
     "age": 17,
     "batHand": "Right",
-    "battingScoreComponent": 34.49,
+    "battingScoreComponent": 34.46,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -14981,12 +14981,12 @@
     "inGameOverall": 55,
     "inGamePotential": 70,
     "level": "INT",
-    "modelScore": 63.98,
+    "modelScore": 63.97,
     "name": "Quinn Kettering",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "LF",
-    "positionPlayerScore": 13.98,
+    "positionPlayerScore": 13.97,
     "rank": 19,
     "ratings": {
      "adaptability": null,
@@ -15046,7 +15046,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 63.97758181377846,
+    "rawOverallScore": 63.96528531248978,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.74,
@@ -15060,7 +15060,7 @@
    {
     "age": 25,
     "batHand": "Right",
-    "battingScoreComponent": 37.89,
+    "battingScoreComponent": 37.82,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -15074,12 +15074,12 @@
     "inGameOverall": 35,
     "inGamePotential": 65,
     "level": "AAA",
-    "modelScore": 63.57,
+    "modelScore": 63.53,
     "name": "Logan Quimby",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": 13.57,
+    "positionPlayerScore": 13.53,
     "rank": 20,
     "ratings": {
      "adaptability": null,
@@ -15139,7 +15139,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 63.569100466834875,
+    "rawOverallScore": 63.52669223301196,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -2.0,
@@ -15153,7 +15153,7 @@
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": 23.66,
+    "battingScoreComponent": 23.69,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -15167,12 +15167,12 @@
     "inGameOverall": 50,
     "inGamePotential": 55,
     "level": "AAA",
-    "modelScore": 62.67,
+    "modelScore": 62.7,
     "name": "Sawyer Lowell",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": 12.67,
+    "positionPlayerScore": 12.7,
     "rank": 21,
     "ratings": {
      "adaptability": null,
@@ -15232,7 +15232,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 62.666273504597086,
+    "rawOverallScore": 62.70128294496348,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -0.37,
@@ -15482,99 +15482,6 @@
     "wrcPlus": null
    },
    {
-    "age": 27,
-    "batHand": "Right",
-    "battingScoreComponent": 35.16,
-    "bestPosition": "1B",
-    "demand": null,
-    "drafted": false,
-    "draftedPick": null,
-    "draftedRound": null,
-    "draftedRoundPick": null,
-    "draftedTeam": null,
-    "era": null,
-    "fieldingScoreComponent": -3.86,
-    "id": "1112",
-    "inGameOverall": 50,
-    "inGamePotential": 70,
-    "level": "FA",
-    "modelScore": 59.29,
-    "name": "Morgan Ellery",
-    "org": null,
-    "pitcherScore": null,
-    "position": "SS",
-    "positionPlayerScore": 9.29,
-    "rank": 24,
-    "ratings": {
-     "adaptability": null,
-     "batHand": "Right",
-     "batting": {
-      "avoidK": 55,
-      "avoidKCur": 50,
-      "babip": 75,
-      "babipCur": 50,
-      "contact": 65,
-      "contactCur": 50,
-      "eye": 75,
-      "eyeCur": 60,
-      "gap": 45,
-      "gapCur": 35,
-      "power": 55,
-      "powerCur": 50,
-      "running": 60,
-      "speed": 55,
-      "steal": 55
-     },
-     "fielding": {
-      "cArm": 40,
-      "cBlocking": 25,
-      "cFraming": 40,
-      "ifArm": 35,
-      "ifError": 35,
-      "ifRange": 55,
-      "ofArm": 45,
-      "ofError": 40,
-      "ofRange": 55,
-      "turnDp": 35
-     },
-     "greed": "N",
-     "injuryProne": "Normal",
-     "intelligence": "L",
-     "leadership": "N",
-     "loyalty": "H",
-     "pitching": {
-      "armSlot": "Normal",
-      "control": 20,
-      "controlCur": 20,
-      "groundballType": "FB",
-      "hra": 20,
-      "hraCur": 20,
-      "movement": 20,
-      "movementCur": 20,
-      "pbabip": 20,
-      "pbabipCur": 20,
-      "pitches": [],
-      "stamina": 30,
-      "stuff": 25,
-      "stuffCur": 25,
-      "velocity": "86-88"
-     },
-     "scoutingAccuracy": "Very High",
-     "throwHand": "Left",
-     "workEthic": "H"
-    },
-    "rawOverallScore": 59.28669724477753,
-    "relieverComponent": null,
-    "rule5Eligible": false,
-    "runningScoreComponent": 0.4,
-    "starterComponent": null,
-    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1112",
-    "team": null,
-    "throwHand": "Left",
-    "type": "Hitter",
-    "wrcPlus": 129.0
-   },
-   {
     "age": 22,
     "batHand": "Switch",
     "battingScoreComponent": null,
@@ -15597,7 +15504,7 @@
     "pitcherScore": 9.23,
     "position": "SP",
     "positionPlayerScore": null,
-    "rank": 25,
+    "rank": 24,
     "ratings": {
      "adaptability": null,
      "batHand": "Switch",
@@ -15679,9 +15586,102 @@
     "wrcPlus": null
    },
    {
+    "age": 27,
+    "batHand": "Right",
+    "battingScoreComponent": 34.86,
+    "bestPosition": "1B",
+    "demand": null,
+    "drafted": false,
+    "draftedPick": null,
+    "draftedRound": null,
+    "draftedRoundPick": null,
+    "draftedTeam": null,
+    "era": null,
+    "fieldingScoreComponent": -3.86,
+    "id": "1112",
+    "inGameOverall": 50,
+    "inGamePotential": 70,
+    "level": "FA",
+    "modelScore": 59.21,
+    "name": "Morgan Ellery",
+    "org": null,
+    "pitcherScore": null,
+    "position": "SS",
+    "positionPlayerScore": 9.21,
+    "rank": 25,
+    "ratings": {
+     "adaptability": null,
+     "batHand": "Right",
+     "batting": {
+      "avoidK": 55,
+      "avoidKCur": 50,
+      "babip": 75,
+      "babipCur": 50,
+      "contact": 65,
+      "contactCur": 50,
+      "eye": 75,
+      "eyeCur": 60,
+      "gap": 45,
+      "gapCur": 35,
+      "power": 55,
+      "powerCur": 50,
+      "running": 60,
+      "speed": 55,
+      "steal": 55
+     },
+     "fielding": {
+      "cArm": 40,
+      "cBlocking": 25,
+      "cFraming": 40,
+      "ifArm": 35,
+      "ifError": 35,
+      "ifRange": 55,
+      "ofArm": 45,
+      "ofError": 40,
+      "ofRange": 55,
+      "turnDp": 35
+     },
+     "greed": "N",
+     "injuryProne": "Normal",
+     "intelligence": "L",
+     "leadership": "N",
+     "loyalty": "H",
+     "pitching": {
+      "armSlot": "Normal",
+      "control": 20,
+      "controlCur": 20,
+      "groundballType": "FB",
+      "hra": 20,
+      "hraCur": 20,
+      "movement": 20,
+      "movementCur": 20,
+      "pbabip": 20,
+      "pbabipCur": 20,
+      "pitches": [],
+      "stamina": 30,
+      "stuff": 25,
+      "stuffCur": 25,
+      "velocity": "86-88"
+     },
+     "scoutingAccuracy": "Very High",
+     "throwHand": "Left",
+     "workEthic": "H"
+    },
+    "rawOverallScore": 59.20899651871919,
+    "relieverComponent": null,
+    "rule5Eligible": false,
+    "runningScoreComponent": 0.4,
+    "starterComponent": null,
+    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1112",
+    "team": null,
+    "throwHand": "Left",
+    "type": "Hitter",
+    "wrcPlus": 128.0
+   },
+   {
     "age": 25,
     "batHand": "Left",
-    "battingScoreComponent": 28.44,
+    "battingScoreComponent": 27.97,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -15695,12 +15695,12 @@
     "inGameOverall": 45,
     "inGamePotential": 40,
     "level": "AAA",
-    "modelScore": 59.2,
+    "modelScore": 58.85,
     "name": "Quinn Barrow",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": 9.2,
+    "positionPlayerScore": 8.85,
     "rank": 26,
     "ratings": {
      "adaptability": null,
@@ -15760,7 +15760,7 @@
      "throwHand": "Right",
      "workEthic": "H"
     },
-    "rawOverallScore": 59.19511216696168,
+    "rawOverallScore": 58.846898950558625,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.39,
@@ -15769,7 +15769,100 @@
     "team": "Pittsburgh Triple Pirates Triple",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 120.0
+    "wrcPlus": 119.0
+   },
+   {
+    "age": 19,
+    "batHand": "Left",
+    "battingScoreComponent": 34.6,
+    "bestPosition": "1B",
+    "demand": null,
+    "drafted": false,
+    "draftedPick": null,
+    "draftedRound": null,
+    "draftedRoundPick": null,
+    "draftedTeam": null,
+    "era": null,
+    "fieldingScoreComponent": -9.2,
+    "id": "1061",
+    "inGameOverall": 45,
+    "inGamePotential": 45,
+    "level": "AAA",
+    "modelScore": 58.56,
+    "name": "Blake Calder",
+    "org": "Austin Armadillos",
+    "pitcherScore": null,
+    "position": "2B",
+    "positionPlayerScore": 8.56,
+    "rank": 27,
+    "ratings": {
+     "adaptability": null,
+     "batHand": "Left",
+     "batting": {
+      "avoidK": 40,
+      "avoidKCur": 25,
+      "babip": 40,
+      "babipCur": 45,
+      "contact": 40,
+      "contactCur": 35,
+      "eye": 75,
+      "eyeCur": 50,
+      "gap": 45,
+      "gapCur": 35,
+      "power": 70,
+      "powerCur": 60,
+      "running": 40,
+      "speed": 45,
+      "steal": 35
+     },
+     "fielding": {
+      "cArm": 55,
+      "cBlocking": 20,
+      "cFraming": 20,
+      "ifArm": 30,
+      "ifError": 40,
+      "ifRange": 30,
+      "ofArm": 30,
+      "ofError": 60,
+      "ofRange": 35,
+      "turnDp": 20
+     },
+     "greed": "H",
+     "injuryProne": "Normal",
+     "intelligence": "N",
+     "leadership": "N",
+     "loyalty": "L",
+     "pitching": {
+      "armSlot": "Normal",
+      "control": 30,
+      "controlCur": 20,
+      "groundballType": "FB",
+      "hra": 30,
+      "hraCur": 20,
+      "movement": 30,
+      "movementCur": 20,
+      "pbabip": 30,
+      "pbabipCur": 20,
+      "pitches": [],
+      "stamina": 45,
+      "stuff": 30,
+      "stuffCur": 20,
+      "velocity": "88-90"
+     },
+     "scoutingAccuracy": "Average",
+     "throwHand": "Right",
+     "workEthic": "N"
+    },
+    "rawOverallScore": 58.55576595945147,
+    "relieverComponent": null,
+    "rule5Eligible": true,
+    "runningScoreComponent": -2.26,
+    "starterComponent": null,
+    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1061",
+    "team": "Austin Triple Armadillos Triple",
+    "throwHand": "Right",
+    "type": "Hitter",
+    "wrcPlus": 129.0
    },
    {
     "age": 22,
@@ -15794,7 +15887,7 @@
     "pitcherScore": 8.47,
     "position": "SP",
     "positionPlayerScore": null,
-    "rank": 27,
+    "rank": 28,
     "ratings": {
      "adaptability": null,
      "batHand": "Right",
@@ -15888,7 +15981,7 @@
    {
     "age": 25,
     "batHand": "Right",
-    "battingScoreComponent": 57.7,
+    "battingScoreComponent": 58.36,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -15902,13 +15995,13 @@
     "inGameOverall": 65,
     "inGamePotential": 70,
     "level": "AAA",
-    "modelScore": 57.87,
+    "modelScore": 58.04,
     "name": "Dakota Kettering",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "LF",
-    "positionPlayerScore": 7.87,
-    "rank": 28,
+    "positionPlayerScore": 8.04,
+    "rank": 29,
     "ratings": {
      "adaptability": null,
      "batHand": "Right",
@@ -15967,7 +16060,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 57.872024941317946,
+    "rawOverallScore": 58.042386158595576,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -2.57,
@@ -15976,105 +16069,12 @@
     "team": "Austin Triple Armadillos Triple",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 163.0
-   },
-   {
-    "age": 19,
-    "batHand": "Left",
-    "battingScoreComponent": 33.64,
-    "bestPosition": "1B",
-    "demand": null,
-    "drafted": false,
-    "draftedPick": null,
-    "draftedRound": null,
-    "draftedRoundPick": null,
-    "draftedTeam": null,
-    "era": null,
-    "fieldingScoreComponent": -9.2,
-    "id": "1061",
-    "inGameOverall": 45,
-    "inGamePotential": 45,
-    "level": "AAA",
-    "modelScore": 57.8,
-    "name": "Blake Calder",
-    "org": "Austin Armadillos",
-    "pitcherScore": null,
-    "position": "2B",
-    "positionPlayerScore": 7.8,
-    "rank": 29,
-    "ratings": {
-     "adaptability": null,
-     "batHand": "Left",
-     "batting": {
-      "avoidK": 40,
-      "avoidKCur": 25,
-      "babip": 40,
-      "babipCur": 45,
-      "contact": 40,
-      "contactCur": 35,
-      "eye": 75,
-      "eyeCur": 50,
-      "gap": 45,
-      "gapCur": 35,
-      "power": 70,
-      "powerCur": 60,
-      "running": 40,
-      "speed": 45,
-      "steal": 35
-     },
-     "fielding": {
-      "cArm": 55,
-      "cBlocking": 20,
-      "cFraming": 20,
-      "ifArm": 30,
-      "ifError": 40,
-      "ifRange": 30,
-      "ofArm": 30,
-      "ofError": 60,
-      "ofRange": 35,
-      "turnDp": 20
-     },
-     "greed": "H",
-     "injuryProne": "Normal",
-     "intelligence": "N",
-     "leadership": "N",
-     "loyalty": "L",
-     "pitching": {
-      "armSlot": "Normal",
-      "control": 30,
-      "controlCur": 20,
-      "groundballType": "FB",
-      "hra": 30,
-      "hraCur": 20,
-      "movement": 30,
-      "movementCur": 20,
-      "pbabip": 30,
-      "pbabipCur": 20,
-      "pitches": [],
-      "stamina": 45,
-      "stuff": 30,
-      "stuffCur": 20,
-      "velocity": "88-90"
-     },
-     "scoutingAccuracy": "Average",
-     "throwHand": "Right",
-     "workEthic": "N"
-    },
-    "rawOverallScore": 57.79798687721883,
-    "relieverComponent": null,
-    "rule5Eligible": true,
-    "runningScoreComponent": -2.26,
-    "starterComponent": null,
-    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1061",
-    "team": "Austin Triple Armadillos Triple",
-    "throwHand": "Right",
-    "type": "Hitter",
-    "wrcPlus": 127.0
+    "wrcPlus": 164.0
    },
    {
     "age": 21,
     "batHand": "Right",
-    "battingScoreComponent": 36.15,
+    "battingScoreComponent": 36.29,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -16088,12 +16088,12 @@
     "inGameOverall": 30,
     "inGamePotential": 45,
     "level": "AA",
-    "modelScore": 56.91,
+    "modelScore": 56.9,
     "name": "Gray Pembroke",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": 6.91,
+    "positionPlayerScore": 6.9,
     "rank": 30,
     "ratings": {
      "adaptability": null,
@@ -16153,7 +16153,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 56.90859777388382,
+    "rawOverallScore": 56.898282965667484,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -3.01,
@@ -16162,7 +16162,7 @@
     "team": "Austin Double Armadillos Double",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 130.0
+    "wrcPlus": 131.0
    },
    {
     "age": 25,
@@ -16181,12 +16181,12 @@
     "inGameOverall": 60,
     "inGamePotential": 55,
     "level": "A",
-    "modelScore": 56.63,
+    "modelScore": 56.64,
     "name": "Gray Barrow",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": 6.63,
+    "positionPlayerScore": 6.64,
     "rank": 31,
     "ratings": {
      "adaptability": null,
@@ -16246,7 +16246,7 @@
      "throwHand": "Left",
      "workEthic": "H"
     },
-    "rawOverallScore": 56.6312223437595,
+    "rawOverallScore": 56.64026157147241,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -2.86,
@@ -16260,7 +16260,7 @@
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": 25.01,
+    "battingScoreComponent": 25.24,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -16274,12 +16274,12 @@
     "inGameOverall": 40,
     "inGamePotential": 60,
     "level": "R",
-    "modelScore": 56.24,
+    "modelScore": 56.41,
     "name": "Finley Thorne",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": 6.24,
+    "positionPlayerScore": 6.41,
     "rank": 32,
     "ratings": {
      "adaptability": null,
@@ -16339,7 +16339,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 56.24332575972321,
+    "rawOverallScore": 56.414424391454375,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.81,
@@ -16348,7 +16348,7 @@
     "team": null,
     "throwHand": "Left",
     "type": "Hitter",
-    "wrcPlus": 113.0
+    "wrcPlus": 114.0
    },
    {
     "age": 26,
@@ -16566,7 +16566,7 @@
    {
     "age": 21,
     "batHand": "Right",
-    "battingScoreComponent": -3.44,
+    "battingScoreComponent": -4.2,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -16580,12 +16580,12 @@
     "inGameOverall": 50,
     "inGamePotential": 45,
     "level": "AAA",
-    "modelScore": 55.23,
+    "modelScore": 55.24,
     "name": "Emery Ingram",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": 5.23,
+    "positionPlayerScore": 5.24,
     "rank": 35,
     "ratings": {
      "adaptability": null,
@@ -16645,7 +16645,7 @@
      "throwHand": "Right",
      "workEthic": "L"
     },
-    "rawOverallScore": 55.23247679483518,
+    "rawOverallScore": 55.23978852075343,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -1.71,
@@ -16654,7 +16654,7 @@
     "team": "Austin Triple Armadillos Triple",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 70.0
+    "wrcPlus": 68.0
    },
    {
     "age": 21,
@@ -16778,7 +16778,7 @@
    {
     "age": 24,
     "batHand": "Right",
-    "battingScoreComponent": 27.71,
+    "battingScoreComponent": 27.9,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -16792,12 +16792,12 @@
     "inGameOverall": 50,
     "inGamePotential": 40,
     "level": "AA",
-    "modelScore": 54.94,
+    "modelScore": 55.06,
     "name": "Oakley Lowell",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": 4.94,
+    "positionPlayerScore": 5.06,
     "rank": 37,
     "ratings": {
      "adaptability": null,
@@ -16857,7 +16857,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 54.935832512761856,
+    "rawOverallScore": 55.05593482942758,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -4.46,
@@ -16866,12 +16866,12 @@
     "team": "Milwaukee Double Brewers Double",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 117.0
+    "wrcPlus": 118.0
    },
    {
     "age": 23,
     "batHand": "Right",
-    "battingScoreComponent": 44.21,
+    "battingScoreComponent": 44.37,
     "bestPosition": "RF",
     "demand": null,
     "drafted": false,
@@ -16885,12 +16885,12 @@
     "inGameOverall": 60,
     "inGamePotential": 65,
     "level": "AAA",
-    "modelScore": 54.1,
+    "modelScore": 54.09,
     "name": "Morgan Ingram",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "1B",
-    "positionPlayerScore": 4.1,
+    "positionPlayerScore": 4.09,
     "rank": 38,
     "ratings": {
      "adaptability": null,
@@ -16950,7 +16950,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 54.0995094195323,
+    "rawOverallScore": 54.091727114306394,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -1.98,
@@ -16962,10 +16962,10 @@
     "wrcPlus": 143.0
    },
    {
-    "age": 25,
-    "batHand": "Left",
-    "battingScoreComponent": 31.39,
-    "bestPosition": "1B",
+    "age": 20,
+    "batHand": "Right",
+    "battingScoreComponent": 11.97,
+    "bestPosition": "C",
     "demand": null,
     "drafted": false,
     "draftedPick": null,
@@ -16973,86 +16973,86 @@
     "draftedRoundPick": null,
     "draftedTeam": null,
     "era": null,
-    "fieldingScoreComponent": -4.93,
-    "id": "1062",
-    "inGameOverall": 50,
-    "inGamePotential": 40,
-    "level": "AAA",
-    "modelScore": 53.85,
-    "name": "Casey Calder",
-    "org": "Austin Armadillos",
+    "fieldingScoreComponent": -1.53,
+    "id": "1099",
+    "inGameOverall": 30,
+    "inGamePotential": 65,
+    "level": "A",
+    "modelScore": 53.84,
+    "name": "Tatum Ellery",
+    "org": "Boise Bison",
     "pitcherScore": null,
-    "position": "SS",
-    "positionPlayerScore": 3.85,
+    "position": "2B",
+    "positionPlayerScore": 3.84,
     "rank": 39,
     "ratings": {
      "adaptability": null,
-     "batHand": "Left",
+     "batHand": "Right",
      "batting": {
-      "avoidK": 55,
-      "avoidKCur": 45,
-      "babip": 55,
-      "babipCur": 25,
-      "contact": 55,
-      "contactCur": 35,
-      "eye": 75,
-      "eyeCur": 70,
-      "gap": 50,
-      "gapCur": 30,
+      "avoidK": 50,
+      "avoidKCur": 40,
+      "babip": 40,
+      "babipCur": 20,
+      "contact": 45,
+      "contactCur": 30,
+      "eye": 45,
+      "eyeCur": 35,
+      "gap": 40,
+      "gapCur": 25,
       "power": 55,
-      "powerCur": 45,
-      "running": 60,
-      "speed": 25,
-      "steal": 25
+      "powerCur": 30,
+      "running": 30,
+      "speed": 45,
+      "steal": 50
      },
      "fielding": {
-      "cArm": 35,
-      "cBlocking": 20,
-      "cFraming": 20,
-      "ifArm": 40,
-      "ifError": 50,
-      "ifRange": 40,
-      "ofArm": 50,
-      "ofError": 40,
-      "ofRange": 25,
+      "cArm": 40,
+      "cBlocking": 55,
+      "cFraming": 50,
+      "ifArm": 60,
+      "ifError": 45,
+      "ifRange": 30,
+      "ofArm": 25,
+      "ofError": 25,
+      "ofRange": 50,
       "turnDp": 25
      },
      "greed": "N",
      "injuryProne": "Normal",
      "intelligence": "N",
      "leadership": "N",
-     "loyalty": "N",
+     "loyalty": "L",
      "pitching": {
       "armSlot": "Normal",
       "control": 20,
       "controlCur": 20,
       "groundballType": "EX GB",
-      "hra": 20,
+      "hra": 25,
       "hraCur": 20,
-      "movement": 20,
+      "movement": 25,
       "movementCur": 20,
-      "pbabip": 20,
+      "pbabip": 25,
       "pbabipCur": 20,
       "pitches": [],
-      "stamina": 35,
-      "stuff": 25,
+      "stamina": 30,
+      "stuff": 30,
       "stuffCur": 20,
-      "velocity": "94-96"
+      "velocity": "86-88"
      },
-     "scoutingAccuracy": "Very High",
+     "scoutingAccuracy": "High",
      "throwHand": "Right",
-     "workEthic": "N"
+     "workEthic": "H"
     },
-    "rawOverallScore": 53.84544670441716,
+    "rawOverallScore": 53.842751776231225,
     "relieverComponent": null,
-    "rule5Eligible": false,
-    "runningScoreComponent": -0.51,
+    "rule5Eligible": true,
+    "runningScoreComponent": -2.85,
     "starterComponent": null,
-    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1062",
-    "team": "Austin Triple Armadillos Triple",
+    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1099",
+    "team": "Boise Single Bison Single",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 124.0
+    "wrcPlus": 98.0
    },
    {
     "age": 23,
@@ -17159,10 +17159,10 @@
     "wrcPlus": null
    },
    {
-    "age": 20,
-    "batHand": "Right",
-    "battingScoreComponent": 11.83,
-    "bestPosition": "C",
+    "age": 25,
+    "batHand": "Left",
+    "battingScoreComponent": 30.89,
+    "bestPosition": "1B",
     "demand": null,
     "drafted": false,
     "draftedPick": null,
@@ -17170,91 +17170,91 @@
     "draftedRoundPick": null,
     "draftedTeam": null,
     "era": null,
-    "fieldingScoreComponent": -1.53,
-    "id": "1099",
-    "inGameOverall": 30,
-    "inGamePotential": 65,
-    "level": "A",
-    "modelScore": 53.77,
-    "name": "Tatum Ellery",
-    "org": "Boise Bison",
+    "fieldingScoreComponent": -4.93,
+    "id": "1062",
+    "inGameOverall": 50,
+    "inGamePotential": 40,
+    "level": "AAA",
+    "modelScore": 53.65,
+    "name": "Casey Calder",
+    "org": "Austin Armadillos",
     "pitcherScore": null,
-    "position": "2B",
-    "positionPlayerScore": 3.77,
+    "position": "SS",
+    "positionPlayerScore": 3.65,
     "rank": 41,
     "ratings": {
      "adaptability": null,
-     "batHand": "Right",
+     "batHand": "Left",
      "batting": {
-      "avoidK": 50,
-      "avoidKCur": 40,
-      "babip": 40,
-      "babipCur": 20,
-      "contact": 45,
-      "contactCur": 30,
-      "eye": 45,
-      "eyeCur": 35,
-      "gap": 40,
-      "gapCur": 25,
+      "avoidK": 55,
+      "avoidKCur": 45,
+      "babip": 55,
+      "babipCur": 25,
+      "contact": 55,
+      "contactCur": 35,
+      "eye": 75,
+      "eyeCur": 70,
+      "gap": 50,
+      "gapCur": 30,
       "power": 55,
-      "powerCur": 30,
-      "running": 30,
-      "speed": 45,
-      "steal": 50
+      "powerCur": 45,
+      "running": 60,
+      "speed": 25,
+      "steal": 25
      },
      "fielding": {
-      "cArm": 40,
-      "cBlocking": 55,
-      "cFraming": 50,
-      "ifArm": 60,
-      "ifError": 45,
-      "ifRange": 30,
-      "ofArm": 25,
-      "ofError": 25,
-      "ofRange": 50,
+      "cArm": 35,
+      "cBlocking": 20,
+      "cFraming": 20,
+      "ifArm": 40,
+      "ifError": 50,
+      "ifRange": 40,
+      "ofArm": 50,
+      "ofError": 40,
+      "ofRange": 25,
       "turnDp": 25
      },
      "greed": "N",
      "injuryProne": "Normal",
      "intelligence": "N",
      "leadership": "N",
-     "loyalty": "L",
+     "loyalty": "N",
      "pitching": {
       "armSlot": "Normal",
       "control": 20,
       "controlCur": 20,
       "groundballType": "EX GB",
-      "hra": 25,
+      "hra": 20,
       "hraCur": 20,
-      "movement": 25,
+      "movement": 20,
       "movementCur": 20,
-      "pbabip": 25,
+      "pbabip": 20,
       "pbabipCur": 20,
       "pitches": [],
-      "stamina": 30,
-      "stuff": 30,
+      "stamina": 35,
+      "stuff": 25,
       "stuffCur": 20,
-      "velocity": "86-88"
+      "velocity": "94-96"
      },
-     "scoutingAccuracy": "High",
+     "scoutingAccuracy": "Very High",
      "throwHand": "Right",
-     "workEthic": "H"
+     "workEthic": "N"
     },
-    "rawOverallScore": 53.77275990029956,
+    "rawOverallScore": 53.654932672986206,
     "relieverComponent": null,
-    "rule5Eligible": true,
-    "runningScoreComponent": -2.85,
+    "rule5Eligible": false,
+    "runningScoreComponent": -0.51,
     "starterComponent": null,
-    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1099",
-    "team": "Boise Single Bison Single",
+    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1062",
+    "team": "Austin Triple Armadillos Triple",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 98.0
+    "wrcPlus": 124.0
    },
    {
     "age": 24,
     "batHand": "Right",
-    "battingScoreComponent": 29.34,
+    "battingScoreComponent": 29.41,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -17268,12 +17268,12 @@
     "inGameOverall": 45,
     "inGamePotential": 55,
     "level": "A",
-    "modelScore": 53.29,
+    "modelScore": 53.33,
     "name": "Parker Quimby",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": 3.29,
+    "positionPlayerScore": 3.33,
     "rank": 42,
     "ratings": {
      "adaptability": null,
@@ -17333,7 +17333,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 53.291360835595015,
+    "rawOverallScore": 53.32576539656908,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -1.65,
@@ -17347,7 +17347,7 @@
    {
     "age": 22,
     "batHand": "Switch",
-    "battingScoreComponent": 30.9,
+    "battingScoreComponent": 30.94,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -17361,12 +17361,12 @@
     "inGameOverall": 65,
     "inGamePotential": 50,
     "level": "AAA",
-    "modelScore": 52.98,
+    "modelScore": 53.0,
     "name": "Indy Radley",
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": 2.98,
+    "positionPlayerScore": 3.0,
     "rank": 43,
     "ratings": {
      "adaptability": null,
@@ -17426,7 +17426,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 52.9774624523463,
+    "rawOverallScore": 53.00082127757529,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.37,
@@ -17440,7 +17440,7 @@
    {
     "age": 23,
     "batHand": "Right",
-    "battingScoreComponent": 12.95,
+    "battingScoreComponent": 13.05,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -17454,12 +17454,12 @@
     "inGameOverall": 50,
     "inGamePotential": 75,
     "level": "A",
-    "modelScore": 52.66,
+    "modelScore": 52.69,
     "name": "Finley Pembroke",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": 2.66,
+    "positionPlayerScore": 2.69,
     "rank": 44,
     "ratings": {
      "adaptability": null,
@@ -17519,7 +17519,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 52.65771886610917,
+    "rawOverallScore": 52.691213999059464,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -1.83,
@@ -17533,7 +17533,7 @@
    {
     "age": 21,
     "batHand": "Switch",
-    "battingScoreComponent": 14.54,
+    "battingScoreComponent": 14.68,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -17547,12 +17547,12 @@
     "inGameOverall": 35,
     "inGamePotential": 70,
     "level": "A",
-    "modelScore": 52.63,
+    "modelScore": 52.69,
     "name": "Avery Calder",
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": 2.63,
+    "positionPlayerScore": 2.69,
     "rank": 45,
     "ratings": {
      "adaptability": null,
@@ -17612,7 +17612,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 52.62930153732645,
+    "rawOverallScore": 52.68995471627951,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -4.46,
@@ -17645,7 +17645,7 @@
     "org": "Pittsburgh Pirates",
     "pitcherScore": 2.32,
     "position": "RP",
-    "positionPlayerScore": 2.04,
+    "positionPlayerScore": 2.03,
     "rank": 46,
     "ratings": {
      "adaptability": null,
@@ -18052,7 +18052,7 @@
    {
     "age": 17,
     "batHand": "Right",
-    "battingScoreComponent": 5.22,
+    "battingScoreComponent": 4.57,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -18066,12 +18066,12 @@
     "inGameOverall": 60,
     "inGamePotential": 45,
     "level": "INT",
-    "modelScore": 51.69,
+    "modelScore": 51.67,
     "name": "Emery Jessop",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": 1.69,
+    "positionPlayerScore": 1.67,
     "rank": 50,
     "ratings": {
      "adaptability": null,
@@ -18131,7 +18131,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 51.69437274678657,
+    "rawOverallScore": 51.67230642705073,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.51,
@@ -18140,7 +18140,7 @@
     "team": null,
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 88.0
+    "wrcPlus": 87.0
    },
    {
     "age": 22,
@@ -18224,7 +18224,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 51.66831266683603,
+    "rawOverallScore": 51.66951718649186,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -2.85,
@@ -18236,102 +18236,9 @@
     "wrcPlus": 100.0
    },
    {
-    "age": 23,
-    "batHand": "Switch",
-    "battingScoreComponent": 23.59,
-    "bestPosition": "1B",
-    "demand": null,
-    "drafted": false,
-    "draftedPick": null,
-    "draftedRound": null,
-    "draftedRoundPick": null,
-    "draftedTeam": null,
-    "era": null,
-    "fieldingScoreComponent": -3.81,
-    "id": "1093",
-    "inGameOverall": 65,
-    "inGamePotential": 65,
-    "level": "AA",
-    "modelScore": 51.6,
-    "name": "Noel Calder",
-    "org": "Boise Bison",
-    "pitcherScore": null,
-    "position": "2B",
-    "positionPlayerScore": 1.6,
-    "rank": 52,
-    "ratings": {
-     "adaptability": null,
-     "batHand": "Switch",
-     "batting": {
-      "avoidK": 50,
-      "avoidKCur": 50,
-      "babip": 60,
-      "babipCur": 50,
-      "contact": 55,
-      "contactCur": 50,
-      "eye": 75,
-      "eyeCur": 70,
-      "gap": 75,
-      "gapCur": 65,
-      "power": 45,
-      "powerCur": 20,
-      "running": 30,
-      "speed": 45,
-      "steal": 35
-     },
-     "fielding": {
-      "cArm": 60,
-      "cBlocking": 35,
-      "cFraming": 45,
-      "ifArm": 40,
-      "ifError": 20,
-      "ifRange": 55,
-      "ofArm": 30,
-      "ofError": 30,
-      "ofRange": 25,
-      "turnDp": 45
-     },
-     "greed": "N",
-     "injuryProne": "Normal",
-     "intelligence": "N",
-     "leadership": "N",
-     "loyalty": "N",
-     "pitching": {
-      "armSlot": "Normal",
-      "control": 30,
-      "controlCur": 20,
-      "groundballType": "FB",
-      "hra": 20,
-      "hraCur": 20,
-      "movement": 20,
-      "movementCur": 20,
-      "pbabip": 20,
-      "pbabipCur": 20,
-      "pitches": [],
-      "stamina": 30,
-      "stuff": 25,
-      "stuffCur": 20,
-      "velocity": "92-94"
-     },
-     "scoutingAccuracy": "Low",
-     "throwHand": "Left",
-     "workEthic": "N"
-    },
-    "rawOverallScore": 51.60468481970393,
-    "relieverComponent": null,
-    "rule5Eligible": false,
-    "runningScoreComponent": -2.85,
-    "starterComponent": null,
-    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1093",
-    "team": "Boise Double Bison Double",
-    "throwHand": "Left",
-    "type": "Hitter",
-    "wrcPlus": 112.0
-   },
-   {
     "age": 21,
     "batHand": "Right",
-    "battingScoreComponent": 10.52,
+    "battingScoreComponent": 10.65,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -18345,13 +18252,13 @@
     "inGameOverall": 40,
     "inGamePotential": 70,
     "level": "A",
-    "modelScore": 51.57,
+    "modelScore": 51.59,
     "name": "Blake Dunmore",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": 1.57,
-    "rank": 53,
+    "positionPlayerScore": 1.59,
+    "rank": 52,
     "ratings": {
      "adaptability": null,
      "batHand": "Right",
@@ -18410,7 +18317,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 51.5742502321165,
+    "rawOverallScore": 51.59313630225303,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.16,
@@ -18419,12 +18326,105 @@
     "team": "Milwaukee Single Brewers Single",
     "throwHand": "Right",
     "type": "Hitter",
-    "wrcPlus": 95.0
+    "wrcPlus": 96.0
+   },
+   {
+    "age": 23,
+    "batHand": "Switch",
+    "battingScoreComponent": 23.16,
+    "bestPosition": "1B",
+    "demand": null,
+    "drafted": false,
+    "draftedPick": null,
+    "draftedRound": null,
+    "draftedRoundPick": null,
+    "draftedTeam": null,
+    "era": null,
+    "fieldingScoreComponent": -3.81,
+    "id": "1093",
+    "inGameOverall": 65,
+    "inGamePotential": 65,
+    "level": "AA",
+    "modelScore": 51.56,
+    "name": "Noel Calder",
+    "org": "Boise Bison",
+    "pitcherScore": null,
+    "position": "2B",
+    "positionPlayerScore": 1.56,
+    "rank": 53,
+    "ratings": {
+     "adaptability": null,
+     "batHand": "Switch",
+     "batting": {
+      "avoidK": 50,
+      "avoidKCur": 50,
+      "babip": 60,
+      "babipCur": 50,
+      "contact": 55,
+      "contactCur": 50,
+      "eye": 75,
+      "eyeCur": 70,
+      "gap": 75,
+      "gapCur": 65,
+      "power": 45,
+      "powerCur": 20,
+      "running": 30,
+      "speed": 45,
+      "steal": 35
+     },
+     "fielding": {
+      "cArm": 60,
+      "cBlocking": 35,
+      "cFraming": 45,
+      "ifArm": 40,
+      "ifError": 20,
+      "ifRange": 55,
+      "ofArm": 30,
+      "ofError": 30,
+      "ofRange": 25,
+      "turnDp": 45
+     },
+     "greed": "N",
+     "injuryProne": "Normal",
+     "intelligence": "N",
+     "leadership": "N",
+     "loyalty": "N",
+     "pitching": {
+      "armSlot": "Normal",
+      "control": 30,
+      "controlCur": 20,
+      "groundballType": "FB",
+      "hra": 20,
+      "hraCur": 20,
+      "movement": 20,
+      "movementCur": 20,
+      "pbabip": 20,
+      "pbabipCur": 20,
+      "pitches": [],
+      "stamina": 30,
+      "stuff": 25,
+      "stuffCur": 20,
+      "velocity": "92-94"
+     },
+     "scoutingAccuracy": "Low",
+     "throwHand": "Left",
+     "workEthic": "N"
+    },
+    "rawOverallScore": 51.56421222632759,
+    "relieverComponent": null,
+    "rule5Eligible": false,
+    "runningScoreComponent": -2.85,
+    "starterComponent": null,
+    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1093",
+    "team": "Boise Double Bison Double",
+    "throwHand": "Left",
+    "type": "Hitter",
+    "wrcPlus": 111.0
    },
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": 12.2,
+    "battingScoreComponent": 12.29,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -18438,12 +18438,12 @@
     "inGameOverall": 45,
     "inGamePotential": 65,
     "level": "AA",
-    "modelScore": 51.45,
+    "modelScore": 51.47,
     "name": "Morgan Barrow",
     "org": "Boise Bison",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": 1.45,
+    "positionPlayerScore": 1.47,
     "rank": 54,
     "ratings": {
      "adaptability": null,
@@ -18503,7 +18503,7 @@
      "throwHand": "Left",
      "workEthic": "H"
     },
-    "rawOverallScore": 51.44705119669915,
+    "rawOverallScore": 51.471784809447044,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -4.31,
@@ -18512,12 +18512,12 @@
     "team": "Boise Double Bison Double",
     "throwHand": "Left",
     "type": "Hitter",
-    "wrcPlus": 98.0
+    "wrcPlus": 99.0
    },
    {
     "age": 22,
     "batHand": "Right",
-    "battingScoreComponent": 27.03,
+    "battingScoreComponent": 26.63,
     "bestPosition": "DH",
     "demand": null,
     "drafted": false,
@@ -18531,12 +18531,12 @@
     "inGameOverall": 55,
     "inGamePotential": 55,
     "level": "A",
-    "modelScore": 51.21,
+    "modelScore": 51.17,
     "name": "Oakley Calder",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": 1.21,
+    "positionPlayerScore": 1.17,
     "rank": 55,
     "ratings": {
      "adaptability": null,
@@ -18596,7 +18596,7 @@
      "throwHand": "Right",
      "workEthic": "H"
     },
-    "rawOverallScore": 51.21061438286666,
+    "rawOverallScore": 51.172761467576606,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -1.65,
@@ -18714,7 +18714,7 @@
    {
     "age": 19,
     "batHand": "Right",
-    "battingScoreComponent": -5.1,
+    "battingScoreComponent": -5.4,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -18793,7 +18793,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 51.05888024386972,
+    "rawOverallScore": 51.05776906305581,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.16,
@@ -19014,7 +19014,7 @@
    {
     "age": 26,
     "batHand": "Left",
-    "battingScoreComponent": 21.22,
+    "battingScoreComponent": 20.88,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -19028,12 +19028,12 @@
     "inGameOverall": 45,
     "inGamePotential": 50,
     "level": "AAA",
-    "modelScore": 50.63,
+    "modelScore": 50.62,
     "name": "Tatum Thorne",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": 0.63,
+    "positionPlayerScore": 0.62,
     "rank": 60,
     "ratings": {
      "adaptability": null,
@@ -19093,7 +19093,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 50.62995010137689,
+    "rawOverallScore": 50.61544212841306,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -1.71,
@@ -19103,99 +19103,6 @@
     "throwHand": "Right",
     "type": "Hitter",
     "wrcPlus": 108.0
-   },
-   {
-    "age": 20,
-    "batHand": "Right",
-    "battingScoreComponent": 4.84,
-    "bestPosition": "LF",
-    "demand": null,
-    "drafted": false,
-    "draftedPick": null,
-    "draftedRound": null,
-    "draftedRoundPick": null,
-    "draftedTeam": null,
-    "era": null,
-    "fieldingScoreComponent": -0.11,
-    "id": "1089",
-    "inGameOverall": 50,
-    "inGamePotential": 70,
-    "level": "AAA",
-    "modelScore": 50.6,
-    "name": "Jordan Garrow",
-    "org": "Boise Bison",
-    "pitcherScore": null,
-    "position": "C",
-    "positionPlayerScore": 0.6,
-    "rank": 61,
-    "ratings": {
-     "adaptability": null,
-     "batHand": "Right",
-     "batting": {
-      "avoidK": 60,
-      "avoidKCur": 40,
-      "babip": 30,
-      "babipCur": 40,
-      "contact": 45,
-      "contactCur": 40,
-      "eye": 75,
-      "eyeCur": 60,
-      "gap": 70,
-      "gapCur": 45,
-      "power": 35,
-      "powerCur": 20,
-      "running": 30,
-      "speed": 50,
-      "steal": 35
-     },
-     "fielding": {
-      "cArm": 20,
-      "cBlocking": 40,
-      "cFraming": 20,
-      "ifArm": 35,
-      "ifError": 20,
-      "ifRange": 35,
-      "ofArm": 20,
-      "ofError": 45,
-      "ofRange": 60,
-      "turnDp": 35
-     },
-     "greed": "N",
-     "injuryProne": "Durable",
-     "intelligence": "L",
-     "leadership": "H",
-     "loyalty": "N",
-     "pitching": {
-      "armSlot": "Normal",
-      "control": 20,
-      "controlCur": 20,
-      "groundballType": "EX GB",
-      "hra": 20,
-      "hraCur": 20,
-      "movement": 20,
-      "movementCur": 20,
-      "pbabip": 20,
-      "pbabipCur": 20,
-      "pitches": [],
-      "stamina": 40,
-      "stuff": 25,
-      "stuffCur": 20,
-      "velocity": "91-93"
-     },
-     "scoutingAccuracy": "Low",
-     "throwHand": "Right",
-     "workEthic": "N"
-    },
-    "rawOverallScore": 50.60412309438808,
-    "relieverComponent": null,
-    "rule5Eligible": false,
-    "runningScoreComponent": -2.74,
-    "starterComponent": null,
-    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1089",
-    "team": "Boise Triple Bison Triple",
-    "throwHand": "Right",
-    "type": "Hitter",
-    "wrcPlus": 87.0
    },
    {
     "age": 19,
@@ -19220,7 +19127,7 @@
     "pitcherScore": null,
     "position": "3B",
     "positionPlayerScore": 0.55,
-    "rank": 62,
+    "rank": 61,
     "ratings": {
      "adaptability": null,
      "batHand": "Right",
@@ -19279,7 +19186,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 50.546397414767654,
+    "rawOverallScore": 50.54690613228868,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -2.26,
@@ -19291,9 +19198,102 @@
     "wrcPlus": 82.0
    },
    {
+    "age": 20,
+    "batHand": "Left",
+    "battingScoreComponent": 6.88,
+    "bestPosition": "1B",
+    "demand": null,
+    "drafted": false,
+    "draftedPick": null,
+    "draftedRound": null,
+    "draftedRoundPick": null,
+    "draftedTeam": null,
+    "era": null,
+    "fieldingScoreComponent": -4.05,
+    "id": "1094",
+    "inGameOverall": 45,
+    "inGamePotential": 40,
+    "level": "AA",
+    "modelScore": 50.53,
+    "name": "Oakley Dunmore",
+    "org": "Boise Bison",
+    "pitcherScore": null,
+    "position": "LF",
+    "positionPlayerScore": 0.53,
+    "rank": 62,
+    "ratings": {
+     "adaptability": null,
+     "batHand": "Left",
+     "batting": {
+      "avoidK": 45,
+      "avoidKCur": 45,
+      "babip": 45,
+      "babipCur": 20,
+      "contact": 45,
+      "contactCur": 20,
+      "eye": 65,
+      "eyeCur": 60,
+      "gap": 70,
+      "gapCur": 65,
+      "power": 40,
+      "powerCur": 25,
+      "running": 40,
+      "speed": 35,
+      "steal": 35
+     },
+     "fielding": {
+      "cArm": 50,
+      "cBlocking": 50,
+      "cFraming": 25,
+      "ifArm": 60,
+      "ifError": 60,
+      "ifRange": 40,
+      "ofArm": 45,
+      "ofError": 45,
+      "ofRange": 30,
+      "turnDp": 25
+     },
+     "greed": "N",
+     "injuryProne": "Normal",
+     "intelligence": "N",
+     "leadership": "N",
+     "loyalty": "N",
+     "pitching": {
+      "armSlot": "Normal",
+      "control": 30,
+      "controlCur": 20,
+      "groundballType": "EX FB",
+      "hra": 20,
+      "hraCur": 20,
+      "movement": 20,
+      "movementCur": 20,
+      "pbabip": 20,
+      "pbabipCur": 20,
+      "pitches": [],
+      "stamina": 25,
+      "stuff": 20,
+      "stuffCur": 20,
+      "velocity": "89-91"
+     },
+     "scoutingAccuracy": "Very High",
+     "throwHand": "Right",
+     "workEthic": "N"
+    },
+    "rawOverallScore": 50.53313274050994,
+    "relieverComponent": null,
+    "rule5Eligible": true,
+    "runningScoreComponent": -2.43,
+    "starterComponent": null,
+    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1094",
+    "team": "Boise Double Bison Double",
+    "throwHand": "Right",
+    "type": "Hitter",
+    "wrcPlus": 85.0
+   },
+   {
     "age": 24,
     "batHand": "Right",
-    "battingScoreComponent": 16.11,
+    "battingScoreComponent": 16.15,
     "bestPosition": "DH",
     "demand": null,
     "drafted": false,
@@ -19372,7 +19372,7 @@
      "throwHand": "Right",
      "workEthic": "H"
     },
-    "rawOverallScore": 50.534756096355906,
+    "rawOverallScore": 50.53016178469849,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": 0.12,
@@ -19384,102 +19384,9 @@
     "wrcPlus": 104.0
    },
    {
-    "age": 20,
-    "batHand": "Left",
-    "battingScoreComponent": 7.07,
-    "bestPosition": "1B",
-    "demand": null,
-    "drafted": false,
-    "draftedPick": null,
-    "draftedRound": null,
-    "draftedRoundPick": null,
-    "draftedTeam": null,
-    "era": null,
-    "fieldingScoreComponent": -4.05,
-    "id": "1094",
-    "inGameOverall": 45,
-    "inGamePotential": 40,
-    "level": "AA",
-    "modelScore": 50.53,
-    "name": "Oakley Dunmore",
-    "org": "Boise Bison",
-    "pitcherScore": null,
-    "position": "LF",
-    "positionPlayerScore": 0.53,
-    "rank": 64,
-    "ratings": {
-     "adaptability": null,
-     "batHand": "Left",
-     "batting": {
-      "avoidK": 45,
-      "avoidKCur": 45,
-      "babip": 45,
-      "babipCur": 20,
-      "contact": 45,
-      "contactCur": 20,
-      "eye": 65,
-      "eyeCur": 60,
-      "gap": 70,
-      "gapCur": 65,
-      "power": 40,
-      "powerCur": 25,
-      "running": 40,
-      "speed": 35,
-      "steal": 35
-     },
-     "fielding": {
-      "cArm": 50,
-      "cBlocking": 50,
-      "cFraming": 25,
-      "ifArm": 60,
-      "ifError": 60,
-      "ifRange": 40,
-      "ofArm": 45,
-      "ofError": 45,
-      "ofRange": 30,
-      "turnDp": 25
-     },
-     "greed": "N",
-     "injuryProne": "Normal",
-     "intelligence": "N",
-     "leadership": "N",
-     "loyalty": "N",
-     "pitching": {
-      "armSlot": "Normal",
-      "control": 30,
-      "controlCur": 20,
-      "groundballType": "EX FB",
-      "hra": 20,
-      "hraCur": 20,
-      "movement": 20,
-      "movementCur": 20,
-      "pbabip": 20,
-      "pbabipCur": 20,
-      "pitches": [],
-      "stamina": 25,
-      "stuff": 20,
-      "stuffCur": 20,
-      "velocity": "89-91"
-     },
-     "scoutingAccuracy": "Very High",
-     "throwHand": "Right",
-     "workEthic": "N"
-    },
-    "rawOverallScore": 50.52937634720835,
-    "relieverComponent": null,
-    "rule5Eligible": true,
-    "runningScoreComponent": -2.43,
-    "starterComponent": null,
-    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1094",
-    "team": "Boise Double Bison Double",
-    "throwHand": "Right",
-    "type": "Hitter",
-    "wrcPlus": 86.0
-   },
-   {
     "age": 26,
     "batHand": "Switch",
-    "battingScoreComponent": 17.79,
+    "battingScoreComponent": 17.91,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -19493,13 +19400,13 @@
     "inGameOverall": 30,
     "inGamePotential": 40,
     "level": "AA",
-    "modelScore": 50.46,
+    "modelScore": 50.45,
     "name": "Quinn Radley",
     "org": "Milwaukee Brewers",
     "pitcherScore": null,
     "position": "CF",
-    "positionPlayerScore": 0.46,
-    "rank": 65,
+    "positionPlayerScore": 0.45,
+    "rank": 64,
     "ratings": {
      "adaptability": null,
      "batHand": "Switch",
@@ -19558,7 +19465,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 50.455347238830775,
+    "rawOverallScore": 50.45387791048357,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -2.85,
@@ -19572,7 +19479,7 @@
    {
     "age": 19,
     "batHand": "Left",
-    "battingScoreComponent": -6.86,
+    "battingScoreComponent": -7.46,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -19586,13 +19493,13 @@
     "inGameOverall": 30,
     "inGamePotential": 65,
     "level": "AA",
-    "modelScore": 50.45,
+    "modelScore": 50.44,
     "name": "Parker Fenwick",
     "org": "Boise Bison",
     "pitcherScore": 0.3,
     "position": "C",
-    "positionPlayerScore": 0.45,
-    "rank": 66,
+    "positionPlayerScore": 0.44,
+    "rank": 65,
     "ratings": {
      "adaptability": null,
      "batHand": "Left",
@@ -19651,7 +19558,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 50.44618987205206,
+    "rawOverallScore": 50.443666426529845,
     "relieverComponent": -26.38,
     "rule5Eligible": false,
     "runningScoreComponent": -3.75,
@@ -19660,7 +19567,7 @@
     "team": "Boise Double Bison Double",
     "throwHand": "Right",
     "type": "Two-way",
-    "wrcPlus": 64.0
+    "wrcPlus": 63.0
    },
    {
     "age": 19,
@@ -19685,7 +19592,7 @@
     "pitcherScore": null,
     "position": "C",
     "positionPlayerScore": 0.44,
-    "rank": 67,
+    "rank": 66,
     "ratings": {
      "adaptability": null,
      "batHand": "Right",
@@ -19744,7 +19651,7 @@
      "throwHand": "Left",
      "workEthic": "L"
     },
-    "rawOverallScore": 50.44030143949514,
+    "rawOverallScore": 50.43646844467605,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.28,
@@ -19756,9 +19663,102 @@
     "wrcPlus": 86.0
    },
    {
+    "age": 20,
+    "batHand": "Right",
+    "battingScoreComponent": 4.12,
+    "bestPosition": "LF",
+    "demand": null,
+    "drafted": false,
+    "draftedPick": null,
+    "draftedRound": null,
+    "draftedRoundPick": null,
+    "draftedTeam": null,
+    "era": null,
+    "fieldingScoreComponent": -0.11,
+    "id": "1089",
+    "inGameOverall": 50,
+    "inGamePotential": 70,
+    "level": "AAA",
+    "modelScore": 50.39,
+    "name": "Jordan Garrow",
+    "org": "Boise Bison",
+    "pitcherScore": null,
+    "position": "C",
+    "positionPlayerScore": 0.39,
+    "rank": 67,
+    "ratings": {
+     "adaptability": null,
+     "batHand": "Right",
+     "batting": {
+      "avoidK": 60,
+      "avoidKCur": 40,
+      "babip": 30,
+      "babipCur": 40,
+      "contact": 45,
+      "contactCur": 40,
+      "eye": 75,
+      "eyeCur": 60,
+      "gap": 70,
+      "gapCur": 45,
+      "power": 35,
+      "powerCur": 20,
+      "running": 30,
+      "speed": 50,
+      "steal": 35
+     },
+     "fielding": {
+      "cArm": 20,
+      "cBlocking": 40,
+      "cFraming": 20,
+      "ifArm": 35,
+      "ifError": 20,
+      "ifRange": 35,
+      "ofArm": 20,
+      "ofError": 45,
+      "ofRange": 60,
+      "turnDp": 35
+     },
+     "greed": "N",
+     "injuryProne": "Durable",
+     "intelligence": "L",
+     "leadership": "H",
+     "loyalty": "N",
+     "pitching": {
+      "armSlot": "Normal",
+      "control": 20,
+      "controlCur": 20,
+      "groundballType": "EX GB",
+      "hra": 20,
+      "hraCur": 20,
+      "movement": 20,
+      "movementCur": 20,
+      "pbabip": 20,
+      "pbabipCur": 20,
+      "pitches": [],
+      "stamina": 40,
+      "stuff": 25,
+      "stuffCur": 20,
+      "velocity": "91-93"
+     },
+     "scoutingAccuracy": "Low",
+     "throwHand": "Right",
+     "workEthic": "N"
+    },
+    "rawOverallScore": 50.386903014676186,
+    "relieverComponent": null,
+    "rule5Eligible": false,
+    "runningScoreComponent": -2.74,
+    "starterComponent": null,
+    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1089",
+    "team": "Boise Triple Bison Triple",
+    "throwHand": "Right",
+    "type": "Hitter",
+    "wrcPlus": 85.0
+   },
+   {
     "age": 24,
     "batHand": "Switch",
-    "battingScoreComponent": -8.7,
+    "battingScoreComponent": -8.69,
     "bestPosition": "LF",
     "demand": null,
     "drafted": false,
@@ -19772,12 +19772,12 @@
     "inGameOverall": 45,
     "inGamePotential": 50,
     "level": "A",
-    "modelScore": 50.28,
+    "modelScore": 50.27,
     "name": "Morgan Norcross",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "3B",
-    "positionPlayerScore": 0.28,
+    "positionPlayerScore": 0.27,
     "rank": 68,
     "ratings": {
      "adaptability": null,
@@ -19837,7 +19837,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 50.282293634390875,
+    "rawOverallScore": 50.27102511193485,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -1.84,
@@ -19847,99 +19847,6 @@
     "throwHand": "Right",
     "type": "Hitter",
     "wrcPlus": 62.0
-   },
-   {
-    "age": 20,
-    "batHand": "Right",
-    "battingScoreComponent": 10.49,
-    "bestPosition": "1B",
-    "demand": null,
-    "drafted": false,
-    "draftedPick": null,
-    "draftedRound": null,
-    "draftedRoundPick": null,
-    "draftedTeam": null,
-    "era": null,
-    "fieldingScoreComponent": -6.97,
-    "id": "1010",
-    "inGameOverall": 40,
-    "inGamePotential": 60,
-    "level": "AAA",
-    "modelScore": 50.26,
-    "name": "Kai Dunmore",
-    "org": "Milwaukee Brewers",
-    "pitcherScore": null,
-    "position": "1B",
-    "positionPlayerScore": 0.26,
-    "rank": 69,
-    "ratings": {
-     "adaptability": null,
-     "batHand": "Right",
-     "batting": {
-      "avoidK": 45,
-      "avoidKCur": 30,
-      "babip": 55,
-      "babipCur": 60,
-      "contact": 50,
-      "contactCur": 45,
-      "eye": 60,
-      "eyeCur": 50,
-      "gap": 60,
-      "gapCur": 60,
-      "power": 45,
-      "powerCur": 40,
-      "running": 40,
-      "speed": 20,
-      "steal": 60
-     },
-     "fielding": {
-      "cArm": 20,
-      "cBlocking": 60,
-      "cFraming": 30,
-      "ifArm": 55,
-      "ifError": 25,
-      "ifRange": 35,
-      "ofArm": 40,
-      "ofError": 60,
-      "ofRange": 45,
-      "turnDp": 35
-     },
-     "greed": "N",
-     "injuryProne": "Normal",
-     "intelligence": "N",
-     "leadership": "H",
-     "loyalty": "N",
-     "pitching": {
-      "armSlot": "Normal",
-      "control": 20,
-      "controlCur": 20,
-      "groundballType": "EX GB",
-      "hra": 25,
-      "hraCur": 20,
-      "movement": 25,
-      "movementCur": 20,
-      "pbabip": 25,
-      "pbabipCur": 20,
-      "pitches": [],
-      "stamina": 25,
-      "stuff": 20,
-      "stuffCur": 20,
-      "velocity": "84-86"
-     },
-     "scoutingAccuracy": "Average",
-     "throwHand": "Right",
-     "workEthic": "L"
-    },
-    "rawOverallScore": 50.255727840480766,
-    "relieverComponent": null,
-    "rule5Eligible": false,
-    "runningScoreComponent": -1.67,
-    "starterComponent": null,
-    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1010",
-    "team": "Milwaukee Triple Brewers Triple",
-    "throwHand": "Right",
-    "type": "Hitter",
-    "wrcPlus": 95.0
    },
    {
     "age": 20,
@@ -19964,7 +19871,7 @@
     "pitcherScore": 0.25,
     "position": "RP",
     "positionPlayerScore": null,
-    "rank": 70,
+    "rank": 69,
     "ratings": {
      "adaptability": null,
      "batHand": "Right",
@@ -20047,8 +19954,101 @@
    },
    {
     "age": 20,
+    "batHand": "Right",
+    "battingScoreComponent": 10.41,
+    "bestPosition": "1B",
+    "demand": null,
+    "drafted": false,
+    "draftedPick": null,
+    "draftedRound": null,
+    "draftedRoundPick": null,
+    "draftedTeam": null,
+    "era": null,
+    "fieldingScoreComponent": -6.97,
+    "id": "1010",
+    "inGameOverall": 40,
+    "inGamePotential": 60,
+    "level": "AAA",
+    "modelScore": 50.24,
+    "name": "Kai Dunmore",
+    "org": "Milwaukee Brewers",
+    "pitcherScore": null,
+    "position": "1B",
+    "positionPlayerScore": 0.24,
+    "rank": 70,
+    "ratings": {
+     "adaptability": null,
+     "batHand": "Right",
+     "batting": {
+      "avoidK": 45,
+      "avoidKCur": 30,
+      "babip": 55,
+      "babipCur": 60,
+      "contact": 50,
+      "contactCur": 45,
+      "eye": 60,
+      "eyeCur": 50,
+      "gap": 60,
+      "gapCur": 60,
+      "power": 45,
+      "powerCur": 40,
+      "running": 40,
+      "speed": 20,
+      "steal": 60
+     },
+     "fielding": {
+      "cArm": 20,
+      "cBlocking": 60,
+      "cFraming": 30,
+      "ifArm": 55,
+      "ifError": 25,
+      "ifRange": 35,
+      "ofArm": 40,
+      "ofError": 60,
+      "ofRange": 45,
+      "turnDp": 35
+     },
+     "greed": "N",
+     "injuryProne": "Normal",
+     "intelligence": "N",
+     "leadership": "H",
+     "loyalty": "N",
+     "pitching": {
+      "armSlot": "Normal",
+      "control": 20,
+      "controlCur": 20,
+      "groundballType": "EX GB",
+      "hra": 25,
+      "hraCur": 20,
+      "movement": 25,
+      "movementCur": 20,
+      "pbabip": 25,
+      "pbabipCur": 20,
+      "pitches": [],
+      "stamina": 25,
+      "stuff": 20,
+      "stuffCur": 20,
+      "velocity": "84-86"
+     },
+     "scoutingAccuracy": "Average",
+     "throwHand": "Right",
+     "workEthic": "L"
+    },
+    "rawOverallScore": 50.242269746239785,
+    "relieverComponent": null,
+    "rule5Eligible": false,
+    "runningScoreComponent": -1.67,
+    "starterComponent": null,
+    "statsPlusUrl": "https://statsplus.net/goldenfx/player/1010",
+    "team": "Milwaukee Triple Brewers Triple",
+    "throwHand": "Right",
+    "type": "Hitter",
+    "wrcPlus": 95.0
+   },
+   {
+    "age": 20,
     "batHand": "Left",
-    "battingScoreComponent": 1.43,
+    "battingScoreComponent": 1.12,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,
@@ -20127,7 +20127,7 @@
      "throwHand": "Left",
      "workEthic": "H"
     },
-    "rawOverallScore": 50.20375744287161,
+    "rawOverallScore": 50.202294882259,
     "relieverComponent": -22.68,
     "rule5Eligible": false,
     "runningScoreComponent": -3.16,
@@ -20141,7 +20141,7 @@
    {
     "age": 23,
     "batHand": "Left",
-    "battingScoreComponent": -3.06,
+    "battingScoreComponent": -3.2,
     "bestPosition": "C",
     "demand": null,
     "drafted": false,
@@ -20234,7 +20234,7 @@
    {
     "age": 25,
     "batHand": "Switch",
-    "battingScoreComponent": -6.15,
+    "battingScoreComponent": -6.14,
     "bestPosition": "1B",
     "demand": null,
     "drafted": false,

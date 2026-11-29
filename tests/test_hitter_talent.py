@@ -156,3 +156,35 @@ def test_righties_face_left_handed_pitchers_more_than_lefties():
 
     mix = hitter_talent.load().platoon_mix
     assert mix["R"] > mix["S"] > mix["L"]
+
+
+def _ratings(**over):
+    return {**dict.fromkeys(hitter_talent.RATINGS, 50), **over}
+
+
+def test_elite_power_with_elite_eye_walks_more_than_eye_alone(model):
+    plain = model.rates(_ratings(eye=80, power=50))["bb"]
+    slugger = model.rates(_ratings(eye=80, power=80))["bb"]
+    assert slugger > plain * 1.1
+    # an average Eye gets little of it
+    assert model.rates(_ratings(eye=50, power=80))["bb"] < model.rates(_ratings(eye=50, power=50))["bb"] * 1.08
+
+
+def test_walks_never_fall_as_power_or_eye_rises(model):
+    for eye in range(20, 81, 5):
+        walks = [float(model.rates(_ratings(eye=eye, power=p))["bb"]) for p in range(20, 81, 5)]
+        assert walks == sorted(walks)
+    for power in range(20, 81, 5):
+        walks = [float(model.rates(_ratings(eye=e, power=power))["bb"]) for e in range(20, 81, 5)]
+        assert walks == sorted(walks)
+
+
+def test_an_artifact_without_the_joint_shift_reads_its_tables_alone(model):
+    import json
+
+    bare = json.loads((hitter_talent.ARTIFACTS_DIR / f"{hitter_talent.ARTIFACT}.json").read_text())
+    bare.pop("joint")
+    flat = hitter_talent.HitterTalent(bare)
+    assert float(flat.rates(_ratings(eye=80, power=80))["bb"]) == pytest.approx(flat.tables["bb"][80 - 20])
+    # at Power 50 the shift is zero, so both read the same
+    assert float(model.rates(_ratings(eye=65))["bb"]) == pytest.approx(float(flat.rates(_ratings(eye=65))["bb"]))

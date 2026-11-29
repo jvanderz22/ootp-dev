@@ -8,11 +8,12 @@ Each rating drives one rate, the way OOTP uses them:
     hit   non-HR hits per ball in play         BABIP    ball in play = contact - HR
     xbh   doubles + triples per non-HR hit     Gap
 
-The rates chain into a PA's outcomes, so interactions come from the game's own
-arithmetic rather than a fitted term: a hitter who strikes out more has fewer
-balls for his Power and BABIP to act on. Outcomes are valued with linear
-weights fit to the league's team-season runs, and expressed as wRC+ against
-the MLB average.
+The rates chain into a PA's outcomes, so most interactions come from the
+game's own arithmetic: a hitter who strikes out more has fewer balls for his
+Power and BABIP to act on. One is fitted (the `joint` shift, added in the
+logit): elite Power with elite Eye draws more walks than Eye alone says.
+Outcomes are valued with linear weights fit to the league's team-season runs,
+and expressed as wRC+ against the MLB average.
 
 Current ratings come with platoon splits in a league snapshot. A hitter who
 has them is scored on each side's events, blended at the share of PA his
@@ -42,6 +43,22 @@ LOW, HIGH = 20, 80
 STEPS = np.arange(LOW, HIGH + 1, 5)
 
 
+def _clip(rating):
+    return np.clip(np.asarray(rating, dtype=float), LOW, HIGH)
+
+
+def _interp_grid(grid, x, y):
+    """Bilinear read of `grid` (indexed [x step][y step] over STEPS) at
+    ratings `x`, `y`, already clipped to 20-80."""
+    x, y = np.broadcast_arrays(np.asarray(x, dtype=float), np.asarray(y, dtype=float))
+    fx, fy = (x - LOW) / 5, (y - LOW) / 5
+    i = np.clip(np.floor(fx).astype(int), 0, len(STEPS) - 2)
+    j = np.clip(np.floor(fy).astype(int), 0, len(STEPS) - 2)
+    tx, ty = fx - i, fy - j
+    return ((1 - tx) * (1 - ty) * grid[i, j] + tx * (1 - ty) * grid[i + 1, j]
+            + (1 - tx) * ty * grid[i, j + 1] + tx * ty * grid[i + 1, j + 1])
+
+
 def outcomes(k, bb, hr, hit, xbh, triple_share):
     """Per-PA event rates from the five component rates (arrays or floats)."""
     contact = 1 - k - bb
@@ -68,6 +85,13 @@ class HitterTalent:
     def __init__(self, artifact: dict):
         self.version = artifact["version"]
         self.tables = {name: np.asarray(artifact["tables"][name]) for name in COMPONENTS}
+        # {component: {rating: [[logit shift at (own, rating)]]}} over STEPS,
+        # for a rating whose effect depends on the component's own; the
+        # tables are read with that rating at 50
+        self.joint = {
+            name: {rating: np.asarray(g) for rating, g in grids.items()}
+            for name, grids in artifact.get("joint", {}).items()
+        }
         self.weights = artifact["linear_weights"]
         self.triple_share = artifact["triple_share"]
         self.mlb_runs_per_pa = artifact["mlb_runs_per_pa"]
@@ -87,8 +111,15 @@ class HitterTalent:
         the line between the two steps around it."""
         out = {}
         for name, rating in COMPONENTS.items():
-            value = np.clip(np.asarray(ratings[rating], dtype=float), LOW, HIGH)
-            out[name] = np.interp(value, STEPS, self.tables[name][STEPS - LOW])
+            own = _clip(ratings[rating])
+            rate = np.interp(own, STEPS, self.tables[name][STEPS - LOW])
+            grids = self.joint.get(name)
+            if grids:
+                logit = np.log(rate / (1 - rate))
+                for other, grid in grids.items():
+                    logit = logit + _interp_grid(grid, own, _clip(ratings[other]))
+                rate = 1 / (1 + np.exp(-logit))
+            out[name] = rate
         return out
 
     def events(self, ratings: dict) -> dict:
