@@ -754,6 +754,8 @@ type Query {
     "add each engine's score and rank (the Compare view)"
     compare: Boolean = false
   ): RankedPlayerPage!
+  "One player's row of the league ranking (the Roster page's player card)."
+  leagueSnapshotPlayer(leagueId: ID!, method: String!, id: ID!): RankedPlayer
   leagueOrgs(leagueId: ID!): [LeagueTeam!]!
   "Farm systems ranked against each other by the potential model, best first."
   leagueOrgRankings(leagueId: ID!): [OrgProspectSummary!]!

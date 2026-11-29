@@ -1241,24 +1241,36 @@ def _snapshot_side_tables(ctx):
         raw = list(csv.DictReader(f))
     game_players = GamePlayers(raw).game_players_by_id
     team_names = _team_display_names(ctx)
-    meta = {}
-    for r in raw:
-        rid = r.get("ID")
-        if not rid:
-            continue
-        team_id = r.get("snap_team_id") or ""
-        org_id = r.get("snap_org_id") or ""
-        meta[rid] = {
-            "org_id": org_id,
-            "team_id": team_id,
-            # prefer the "City Nickname" from teams.csv; fall back to the plain
-            # ORG name the snapshot join wrote.
-            "org": team_names.get(org_id) or r.get("ORG") or None,
-            "team": team_names.get(team_id) or None,
-            "level": r.get("Lev") or None,
-            "rule_5_eligible": r.get("rule_5_eligible") == "1",
-        }
+    meta = {r["ID"]: _snapshot_meta(r, team_names) for r in raw if r.get("ID")}
     return game_players, meta
+
+
+def _snapshot_meta(r, team_names) -> dict:
+    """The roster/org identity of one snapshot row."""
+    team_id = r.get("snap_team_id") or ""
+    org_id = r.get("snap_org_id") or ""
+    return {
+        "org_id": org_id,
+        "team_id": team_id,
+        # prefer the "City Nickname" from teams.csv; fall back to the plain
+        # ORG name the snapshot join wrote.
+        "org": team_names.get(org_id) or r.get("ORG") or None,
+        "team": team_names.get(team_id) or None,
+        "level": r.get("Lev") or None,
+        "rule_5_eligible": r.get("rule_5_eligible") == "1",
+    }
+
+
+def _league_row_payload(rank, row, game_player, meta, league_url, source) -> dict:
+    payload = _player_payload(rank, row, None, game_player, source)
+    payload["org_id"] = meta.get("org_id", "")
+    payload["team_id"] = meta.get("team_id", "")
+    payload["org"] = meta.get("org")
+    payload["team"] = meta.get("team")
+    payload["level"] = meta.get("level")
+    payload["rule_5_eligible"] = meta.get("rule_5_eligible", False)
+    payload["stats_plus_url"] = statsplus_player_url(league_url, row["id"])
+    return payload
 
 
 def _league_run_stamp(ctx, method):
@@ -1322,18 +1334,12 @@ def _league_built_rows(league_id: str, method: str) -> list:
     game_players, meta = _snapshot_side_tables(ctx)
     league_url = lg.get("league_url")
     source = _source(None, league_id, method)
-    built = []
-    for i, row in enumerate(ranked):
-        payload = _player_payload(i + 1, row, None, game_players.get(row["id"]), source)
-        m = meta.get(row["id"], {})
-        payload["org_id"] = m.get("org_id", "")
-        payload["team_id"] = m.get("team_id", "")
-        payload["org"] = m.get("org")
-        payload["team"] = m.get("team")
-        payload["level"] = m.get("level")
-        payload["rule_5_eligible"] = m.get("rule_5_eligible", False)
-        payload["stats_plus_url"] = statsplus_player_url(league_url, row["id"])
-        built.append(payload)
+    built = [
+        _league_row_payload(
+            i + 1, row, game_players.get(row["id"]), meta.get(row["id"], {}), league_url, source,
+        )
+        for i, row in enumerate(ranked)
+    ]
 
     with _league_payload_lock:
         _league_payload_cache[key] = {"stamp": stamp, "rows": built}
@@ -1382,6 +1388,37 @@ def league_snapshot_players_page(
 
         rows = model_compare.with_comparison(rows, league_id=league_id, method=method)
     return _filter_sort_page(rows, filter, sort, page, page_size, all_rows)
+
+
+def league_snapshot_player(league_id: str, method: str, player_id):
+    """One player's row of the league ranking - the player card off the Roster
+    page. Served from the built-rows cache when it is warm; otherwise built from
+    that player's stored result and snapshot row alone, so a cold process
+    doesn't build all ~11k payloads to show one card. A stale run falls back to
+    the full build (which re-scores it). None if the player isn't ranked."""
+    lg, ctx = _league_ctx(league_id)
+    if not ctx.data_file.exists():
+        return None
+    pid = str(player_id)
+    key = (league_id, method, ranking_engine.current())
+    stamp = _league_run_stamp(ctx, method)
+    with _league_payload_lock:
+        hit = _league_payload_cache.get(key)
+    if stamp is None or (hit is not None and hit["stamp"] == stamp):
+        rows = _league_built_rows(league_id, method)
+        return next((r for r in rows if r["id"] == pid), None)
+
+    row = results_store.load_result(results_store.LEAGUE, league_id, method, pid)
+    if row is None:
+        return None
+    with open(ctx.data_file, newline="") as f:
+        snap = next((r for r in csv.DictReader(f) if r.get("ID") == pid), None)
+    game_player = GamePlayers([snap]).game_players_by_id.get(pid) if snap else None
+    meta = _snapshot_meta(snap, _team_display_names(ctx)) if snap else {}
+    return _league_row_payload(
+        row["model_rank"], row, game_player, meta, lg.get("league_url"),
+        _source(None, league_id, method),
+    )
 
 
 def league_org_rankings(league_id: str) -> list:

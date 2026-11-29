@@ -68,6 +68,11 @@ async def resolve_league_snapshot(_, __, league_id):
     return await _off_loop(service.league_snapshot_payload, league_id)
 
 
+@query.field("leagueSnapshotPlayer")
+async def resolve_league_snapshot_player(_, __, league_id, method, id):
+    return await _off_loop(service.league_snapshot_player, league_id, method, id)
+
+
 @query.field("leagueSnapshotPlayers")
 async def resolve_league_snapshot_players(
     _,

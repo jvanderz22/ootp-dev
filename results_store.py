@@ -221,10 +221,7 @@ def load_results(scope, scope_id, method, with_breakdown=False, engine=None) -> 
     tables show (`_BREAKDOWN_KEYS`). The breakdown and ledger themselves are
     left out unless asked for - only the detail view and the CLI's verbose
     mode use them."""
-    select = ", ".join(
-        [f"{c} AS {k}" for c, k in _RESULT_KEYS.items()]
-        + [f"json_extract(breakdown, '{path}') AS \"{k}\"" for k, path in _BREAKDOWN_KEYS.items()]
-    )
+    select = _result_select()
     if with_breakdown:
         select += ", breakdown, ledger"
     rows = db.query(
@@ -238,6 +235,24 @@ def load_results(scope, scope_id, method, with_breakdown=False, engine=None) -> 
             r["breakdown"] = json.loads(r["breakdown"])
             r["ledger"] = json.loads(r["ledger"]) if r["ledger"] else None
     return out
+
+
+def _result_select() -> str:
+    return ", ".join(
+        [f"{c} AS {k}" for c, k in _RESULT_KEYS.items()]
+        + [f"json_extract(breakdown, '{path}') AS \"{k}\"" for k, path in _BREAKDOWN_KEYS.items()]
+    )
+
+
+def load_result(scope, scope_id, method, player_id, engine=None):
+    """One player's row of the run, as `load_results` shapes it, plus its
+    `model_rank` - or None."""
+    row = db.query_one(
+        f"SELECT model_rank, {_result_select()} FROM run_results WHERE scope = ? "
+        "AND scope_id = ? AND method = ? AND engine = ? AND player_id = ?",
+        (scope, scope_id, method, _engine(engine), str(player_id)),
+    )
+    return dict(row) if row else None
 
 
 def load_breakdown(scope, scope_id, method, player_id, engine=None):

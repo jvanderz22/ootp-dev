@@ -312,6 +312,15 @@ export const LEAGUE_SNAPSHOT_PLAYERS = gql`
   }
 `;
 
+export const LEAGUE_SNAPSHOT_PLAYER = gql`
+  ${PLAYER_FIELDS}
+  query LeagueSnapshotPlayer($leagueId: ID!, $method: String!, $id: ID!) {
+    leagueSnapshotPlayer(leagueId: $leagueId, method: $method, id: $id) {
+      ...PlayerFields
+    }
+  }
+`;
+
 export const LEAGUE_ORG_RANKINGS = gql`
   ${PLAYER_FIELDS}
   query LeagueOrgRankings($leagueId: ID!) {

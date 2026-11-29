@@ -21,6 +21,7 @@ import {
   LEAGUE_REFRESH_STATUS,
   LEAGUE_SCORING_PROGRESS,
   LEAGUE_SNAPSHOT,
+  LEAGUE_SNAPSHOT_PLAYER,
   LEAGUE_SNAPSHOT_PLAYERS,
   LEAGUE_VIEW_DETAIL,
   LEAGUES,
@@ -575,6 +576,22 @@ export class ApiService {
         }),
       );
       return res.data!.leagueSnapshotPlayers;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
+  /** One player's row of the league ranking, or null if he isn't ranked. */
+  async leagueSnapshotPlayer(leagueId: string, method: string, id: string): Promise<RankedPlayer | null> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.query<{ leagueSnapshotPlayer: RankedPlayer | null }>({
+          query: LEAGUE_SNAPSHOT_PLAYER,
+          variables: { leagueId, method, id },
+          fetchPolicy: 'network-only',
+        }),
+      );
+      return res.data!.leagueSnapshotPlayer;
     } catch (e) {
       unwrap(e);
     }

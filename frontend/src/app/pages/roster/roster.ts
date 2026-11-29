@@ -4,9 +4,8 @@ import { DecimalPipe, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { DrawerModule } from 'primeng/drawer';
 
 import { ApiService } from '../../core/api';
-import { RankedPlayer, RankedQuery, Roster, RosterArm, RosterBench, RosterPlayer } from '../../core/api.types';
+import { RankedPlayer, Roster, RosterArm, RosterBench, RosterPlayer } from '../../core/api.types';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
-import { DEFAULT_SORT } from '../../core/ranked-columns';
 import { routeParam } from '../../core/route-param';
 import { TradeListStore } from '../../core/trade-list-store';
 import { Viewport } from '../../core/viewport';
@@ -17,25 +16,6 @@ const HAND_TABS: TabItem[] = [
   { label: 'vs RHP', value: 'vR' },
   { label: 'vs LHP', value: 'vL' },
 ];
-
-/** A name search for one player, to open his card off the org's ranking. */
-function lookup(name: string): RankedQuery {
-  return {
-    view: 'modeled',
-    search: name,
-    positions: [],
-    bestPositions: [],
-    batHands: [],
-    throwHands: [],
-    teams: [],
-    levels: [],
-    hideDrafted: false,
-    rule5Only: false,
-    numericFilters: [],
-    sortField: DEFAULT_SORT.modeled.field,
-    sortOrder: DEFAULT_SORT.modeled.order,
-  };
-}
 
 /**
  * Org → Best 26: the org's best 26 on current ratings, its whole org (minors
@@ -172,10 +152,7 @@ export class RosterPage {
     this.opening.set(p.id);
     this.error.set(null);
     try {
-      const page = await this.api.leagueSnapshotPlayersPage(
-        this.leagueId(), 'overall', 'ORG', this.orgId(), lookup(p.name), 0, 50,
-      );
-      const row = page.rows.find((r) => r.id === p.id);
+      const row = await this.api.leagueSnapshotPlayer(this.leagueId(), 'overall', p.id);
       if (row) this.panelPlayer.set(row);
       else this.error.set(`${p.name} isn't in the current ranking.`);
     } catch (e) {

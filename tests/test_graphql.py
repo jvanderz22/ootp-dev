@@ -373,6 +373,19 @@ def test_league_snapshot_queries(client):
     assert by_id["100"]["team"] == "Milwaukee Brewers"
     assert by_id["100"]["level"] == "MLB"
     assert by_id["200"]["org"] == "Pittsburgh Pirates"
+
+    # one player's card: the same row, from the warm cache or built alone cold
+    one_q = (
+        "query($l: ID!, $id: ID!) { leagueSnapshotPlayer(leagueId: $l, method: \"overall\","
+        " id: $id) { id name rank type modelScore drafted draftedTeam org team level } }"
+    )
+    assert gql(client, one_q, l=lid, id="200")["leagueSnapshotPlayer"] == by_id["200"]
+    from web import service
+
+    service._league_payload_cache.clear()
+    assert gql(client, one_q, l=lid, id="200")["leagueSnapshotPlayer"] == by_id["200"]
+    assert not service._league_payload_cache  # built without the whole league
+    assert gql(client, one_q, l=lid, id="999")["leagueSnapshotPlayer"] is None
     assert by_id["200"]["team"] == "Indianapolis Indians"
     assert by_id["200"]["level"] == "A"
 
