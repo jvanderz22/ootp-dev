@@ -143,8 +143,8 @@ export function battingSkillRows(p: RankedPlayer): RatingRow[] {
   if (!b) return [];
   return withParts([
     { label: 'Contact', potential: b['contact'], current: b['contactCur'] },
-    { label: 'BABIP', potential: b['babip'], current: b['babipCur'], part: true },
     { label: 'Avoid K', potential: b['avoidK'], current: b['avoidKCur'], part: true },
+    { label: 'BABIP', potential: b['babip'], current: b['babipCur'], part: true },
     { label: 'Gap', potential: b['gap'], current: b['gapCur'] },
     { label: 'Power', potential: b['power'], current: b['powerCur'] },
     { label: 'Eye', potential: b['eye'], current: b['eyeCur'] },
@@ -217,8 +217,8 @@ export interface SplitRow {
 // Same order as battingSkillRows / pitchingSkillRows; `true` marks a part.
 const BATTING_SPLIT_SPEC: [string, keyof SplitScores, boolean?][] = [
   ['Contact', 'contact'],
-  ['BABIP', 'babip', true],
   ['Avoid K', 'avoidK', true],
+  ['BABIP', 'babip', true],
   ['Gap', 'gap'],
   ['Power', 'power'],
   ['Eye', 'eye'],
