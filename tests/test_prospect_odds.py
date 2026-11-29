@@ -125,17 +125,41 @@ def test_he_never_realizes_more_than_his_ceiling_or_his_war_now(players):
             assert 0 <= odds.expected(parts) <= max(ceiling, readiness)
 
 
-def test_the_board_weighs_upside_over_present_production(players):
-    # what he's expected to add by developing counts `upside` times (2026-11-11)
+def test_the_board_adds_upside_for_his_ceiling_past_a_regular(players):
+    # 2026-11-28: weight x sqrt(the share of the gap he's expected to close)
+    # x his ceiling past a regular's (or his WAR now)
     odds, player = prospect_odds.load(), players[0]
-    gamma = odds.a["upside"]
-    assert gamma > 1
-    for ceiling, readiness, age in ((5.0, 1.0, 23.0), (6.5, -0.5, 21.0), (3.0, 3.5, 24.0)):
+    weight, bar = odds.a["upside"]["weight"], odds.a["upside"]["bar"]
+    for ceiling, readiness, age in ((5.0, 1.0, 23.0), (6.5, -0.5, 21.0), (3.0, 3.5, 24.0), (1.5, 0.5, 23.0)):
         lines, value, parts = odds.reaching(player, ceiling, readiness, readiness - 1, "hitter", age)
         held, expected = parts["held"], odds.expected(parts)
-        assert value == pytest.approx(held + gamma * max(expected - held, 0) if expected > held else expected)
+        share = min(max(expected - held, 0) / parts["gap"], 1) if parts["gap"] > 0 else 0
+        surplus = max(ceiling - max(bar["hitter"], parts["now"]), 0)
+        assert value == pytest.approx(expected + weight * np.sqrt(share) * surplus)
         upside = [amount for kind, label, amount, _, _ in lines if label == "Upside"]
         assert sum(upside) == pytest.approx(value - expected)
+        if ceiling <= bar["hitter"] or ceiling <= readiness:
+            assert not upside
+    # the same prospect: more upside the further his ceiling clears a regular
+    low = odds.reaching(player, 2.5, 0.0, -1.0, "hitter", 21.0)[1]
+    high = odds.reaching(player, 4.0, 0.0, -1.0, "hitter", 21.0)[1]
+    assert high > low
+    # a reliever's bar is a regular hitter's, not his own fifth of a WAR
+    assert bar["RP"] == bar["hitter"] > odds.a["regular"]["RP"]
+
+
+def test_the_fit_scores_upside_as_the_board_does(players):
+    # the fit's value (what the held-out check ranks) is the board's line
+    odds = prospect_odds.load()
+    rows = [(4.0, 0.5, "hitter"), (2.0, 0.8, "SP"), (3.5, -1.0, "RP"), (1.0, 0.2, "hitter")]
+    frame = pd.DataFrame([{"war_pot": c, "readiness": r, "group": g} for c, r, g in rows])
+    expected, held = np.array([1.2, 0.6, 0.4, 0.3]), np.array([0.2, 0.3, 0.0, 0.1])
+    got = fit.upside(frame, expected, held)
+    for i, (c, r, g) in enumerate(rows):
+        gap, now = max(c - max(r, 0), 0), max(r, 0)
+        share = min(max(expected[i] - held[i], 0) / gap, 1) if gap > 0 else 0
+        want = odds.a["upside"]["weight"] * np.sqrt(share) * max(c - max(odds.a["upside"]["bar"][g], now), 0)
+        assert got[i] == pytest.approx(want)
 
 
 def test_a_prospects_glove_counts_at_half_and_his_playing_time_scales_it(players):

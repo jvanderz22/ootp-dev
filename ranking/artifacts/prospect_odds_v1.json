@@ -5,21 +5,21 @@
  "log_floor": 0.1,
  "reference_war": 3.0,
  "close": {
-  "intercept": -0.6595,
+  "intercept": -0.7255,
   "coef": {
-   "log potential": -0.001,
-   "developed": 0.5926,
-   "SP": -0.4071,
-   "RP": -0.1442,
-   "WE H": 0.496,
-   "WE L": -0.0468,
-   "INT H": 0.0021,
-   "INT L": -0.3695,
-   "fragile": -0.8148,
-   "durable": 0.1051,
-   "AD H": 0.1293,
-   "AD L": -0.0416,
-   "years": 0.3833
+   "log potential": -0.0009,
+   "developed": 0.5916,
+   "SP": -0.4074,
+   "RP": -0.1788,
+   "WE H": 0.4841,
+   "WE L": -0.1916,
+   "INT H": 0.0994,
+   "INT L": -0.1946,
+   "fragile": -0.7615,
+   "durable": 0.0939,
+   "AD H": 0.1177,
+   "AD L": 0.0081,
+   "years": 0.3658
   },
   "developed_clip": [
    -4.0,
@@ -35,11 +35,11 @@
   ]
  },
  "keep": {
-  "intercept": 0.0361,
+  "intercept": 0.0234,
   "coef": {
-   "age": -0.3169,
-   "years": -0.4174,
-   "now": 0.505
+   "age": -0.3168,
+   "years": -0.4344,
+   "now": 0.4687
   },
   "now_clip": 3.0
  },
@@ -136,7 +136,14 @@
    "MLB": 6
   }
  },
- "upside": 2.0,
+ "upside": {
+  "weight": 1.0,
+  "bar": {
+   "hitter": 1.707,
+   "SP": 1.981,
+   "RP": 1.707
+  }
+ },
  "judgment": {
   "kept": [
    "ScoutingAccuracyModifier",
@@ -180,154 +187,154 @@
    "a, today's reading": {
     "rank": {
      "board": {
-      "rho": 0.42,
-      "top 25": 2.07,
-      "top 50": 1.964,
-      "top 100": 1.671
+      "rho": 0.417,
+      "top 25": 2.012,
+      "top 50": 1.948,
+      "top 100": 1.678
      },
      "expected": {
-      "rho": 0.593,
-      "top 25": 2.877,
-      "top 50": 2.485,
-      "top 100": 2.184
+      "rho": 0.583,
+      "top 25": 2.813,
+      "top 50": 2.473,
+      "top 100": 2.139
      },
-     "value (upside x2)": {
-      "rho": 0.556,
-      "top 25": 2.73,
-      "top 50": 2.34,
-      "top 100": 2.037
+     "value (upside)": {
+      "rho": 0.549,
+      "top 25": 2.662,
+      "top 50": 2.291,
+      "top 100": 2.019
      }
     },
     "glove": {
-     "bat only": 0.809,
-     "glove 0-25%": 1.02,
-     "glove 25-45%": 1.236,
-     "glove 45%+": 1.083,
-     "catchers": 0.813
+     "bat only": 0.928,
+     "glove 0-25%": 0.964,
+     "glove 25-45%": 1.084,
+     "glove 45%+": 1.074,
+     "catchers": 0.855
     }
    },
    "a, the glove at half and playing time": {
     "rank": {
      "board": {
-      "rho": 0.42,
-      "top 25": 2.07,
-      "top 50": 1.964,
-      "top 100": 1.671
+      "rho": 0.417,
+      "top 25": 2.012,
+      "top 50": 1.948,
+      "top 100": 1.678
      },
      "expected": {
-      "rho": 0.571,
-      "top 25": 2.837,
-      "top 50": 2.515,
-      "top 100": 2.157
+      "rho": 0.561,
+      "top 25": 2.796,
+      "top 50": 2.478,
+      "top 100": 2.12
      },
-     "value (upside x2)": {
-      "rho": 0.539,
-      "top 25": 2.656,
-      "top 50": 2.33,
-      "top 100": 2.025
+     "value (upside)": {
+      "rho": 0.534,
+      "top 25": 2.546,
+      "top 50": 2.333,
+      "top 100": 2.026
      }
     },
     "glove": {
-     "bat only": 0.87,
-     "glove 0-25%": 0.892,
-     "glove 25-45%": 1.122,
-     "glove 45%+": 1.323,
-     "catchers": 1.096
+     "bat only": 1.044,
+     "glove 0-25%": 0.875,
+     "glove 25-45%": 0.958,
+     "glove 45%+": 1.239,
+     "catchers": 1.153
     }
    },
    "mlb, today's reading": {
     "rank": {
      "board": {
-      "rho": 0.362,
-      "top 25": 4.086,
-      "top 50": 3.524,
-      "top 100": 2.807
+      "rho": 0.357,
+      "top 25": 3.926,
+      "top 50": 3.495,
+      "top 100": 2.792
      },
      "expected": {
-      "rho": 0.466,
-      "top 25": 6.007,
-      "top 50": 5.033,
-      "top 100": 3.717
+      "rho": 0.462,
+      "top 25": 6.188,
+      "top 50": 5.032,
+      "top 100": 3.649
      },
-     "value (upside x2)": {
-      "rho": 0.45,
-      "top 25": 5.561,
-      "top 50": 4.196,
-      "top 100": 3.39
+     "value (upside)": {
+      "rho": 0.447,
+      "top 25": 5.458,
+      "top 50": 4.096,
+      "top 100": 3.342
      }
     },
     "glove": {
-     "bat only": 1.04,
-     "glove 0-25%": 0.943,
-     "glove 25-45%": 1.219,
-     "glove 45%+": 0.827,
-     "catchers": 0.416
+     "bat only": 1.208,
+     "glove 0-25%": 0.873,
+     "glove 25-45%": 1.087,
+     "glove 45%+": 0.812,
+     "catchers": 0.418
     }
    },
    "mlb, the glove at half and playing time": {
     "rank": {
      "board": {
-      "rho": 0.362,
-      "top 25": 4.086,
-      "top 50": 3.524,
-      "top 100": 2.807
+      "rho": 0.357,
+      "top 25": 3.926,
+      "top 50": 3.495,
+      "top 100": 2.792
      },
      "expected": {
-      "rho": 0.455,
-      "top 25": 5.925,
-      "top 50": 4.956,
-      "top 100": 3.626
+      "rho": 0.45,
+      "top 25": 5.97,
+      "top 50": 5.061,
+      "top 100": 3.617
      },
-     "value (upside x2)": {
-      "rho": 0.438,
-      "top 25": 5.499,
-      "top 50": 4.271,
-      "top 100": 3.362
+     "value (upside)": {
+      "rho": 0.437,
+      "top 25": 5.468,
+      "top 50": 4.298,
+      "top 100": 3.368
      }
     },
     "glove": {
-     "bat only": 1.121,
-     "glove 0-25%": 0.826,
-     "glove 25-45%": 1.105,
-     "glove 45%+": 1.003,
-     "catchers": 0.555
+     "bat only": 1.362,
+     "glove 0-25%": 0.792,
+     "glove 25-45%": 0.957,
+     "glove 45%+": 0.933,
+     "catchers": 0.558
     }
    }
   },
   "pitcher_share": {
    "board": [
-    0.19,
-    0.42,
-    0.37,
-    0.398,
-    0.521
+    0.16,
+    0.41,
+    0.39,
+    0.422,
+    0.511
    ],
    "expected": [
-    0.56,
-    0.61,
+    0.55,
+    0.59,
     0.78,
-    0.672,
-    0.626
+    0.693,
+    0.624
    ],
    "value": [
-    0.47,
-    0.62,
-    0.745,
-    0.618,
-    0.589
+    0.33,
+    0.6,
+    0.665,
+    0.61,
+    0.588
    ]
   }
  },
  "meta": {
-  "created_at": "2026-11-21T20:37:10+00:00",
+  "created_at": "2026-11-29T01:28:39+00:00",
   "league": "yfmlb",
   "exports": [
    2038,
    2041
   ],
   "prospects": {
-   "rows": 6496,
-   "players": 2557
+   "rows": 6771,
+   "players": 2657
   }
  }
 }

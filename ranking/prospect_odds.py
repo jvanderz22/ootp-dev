@@ -19,9 +19,11 @@ three years on, as the fit has them. The parts stay visible: the card's lines
 are his WAR now and what he keeps of it, then the gap and what he closes of
 it.
 
-The board ranks on more than that expectation: what he's expected to add by
-developing counts UPSIDE times (2026-11-11, you: upside over present
-production), on its own ledger line. Judgment also holds two of the closing
+The board ranks on more than that expectation: an upside line for what he'd
+be past a regular if he gets there (2026-11-28, you: the chance of making a
+starter is worth more than the little a filler arm has left) - his ceiling
+past a regular's, times the square root of the share of the gap he's
+expected to close. Judgment also holds two of the closing
 odds' columns (the artifact's close judgment): the share of the gap he closes
 doesn't fall as his ceiling rises, and a starter's penalty sets the board's
 pitcher mix. A teen: no export settles one, and a teen in the minors is
@@ -131,8 +133,9 @@ class ProspectOdds:
         at_21 = self._odds("close", self.close_columns(player, odds_ceiling, developed, group))
         close = at_21 * self.age_curve(age)
         plays = self.playing(hitter, developed, age)
+        bar = self.a["upside"]["bar"][group]
         out = {"now": now, "keep": keep, "gap": gap, "close_21": at_21, "close": close, "glove": cut,
-               "odds_ceiling": odds_ceiling, "plays": plays, "raw": keep * now + close * gap,
+               "ceiling": ceiling, "odds_ceiling": odds_ceiling, "surplus": max(ceiling - max(bar, now), 0.0), "plays": plays, "raw": keep * now + close * gap,
                "prospect": (keep * now + close * gap) * plays, "held": keep * now * plays,
                "bridged": self.bridged(age), "draft": None}
         if out["bridged"] > 0:
@@ -175,9 +178,15 @@ class ProspectOdds:
         return parts["prospect"] if not w else w * parts["draft"] + (1 - w) * parts["prospect"]
 
     def upside(self, parts) -> float:
-        """What the board adds for upside: (UPSIDE - 1) x what he's expected
-        to add to the WAR now he keeps, never below none."""
-        return (self.a["upside"] - 1) * max(self.expected(parts) - parts["held"], 0.0)
+        """What the board adds for upside: the weight x sqrt(the share of the
+        gap he's expected to close) x his whole ceiling past a regular's
+        (a reliever's bar is a regular hitter's) or his WAR now
+        (ranking/fitting/prospect_odds.py's `upside`)."""
+        gap = parts["gap"]
+        if gap <= 0:
+            return 0.0
+        share = min(max(self.expected(parts) - parts["held"], 0.0) / gap, 1.0)
+        return self.a["upside"]["weight"] * float(np.sqrt(share)) * parts["surplus"]
 
     def reaching(self, player, ceiling, readiness, developed, group, age, switch=None, hitter=None) -> tuple:
         """(ledger lines, value, parts) for one side: lines are (kind, label,
@@ -204,7 +213,7 @@ class ProspectOdds:
             lines.append(("add", "Runway", expected - parts["prospect"], f"age {age:.1f}", None))
         upside = self.upside(parts)
         if upside:
-            lines.append(("add", "Upside", upside, f"x{self.a['upside']:g}", None))
+            lines.append(("add", "Upside", upside, f"{parts['ceiling']:.1f} WAR ceiling", None))
         factor = 1.0
         if switch:
             lines.append(("scale", "Switch hitter", switch[1], None, None))

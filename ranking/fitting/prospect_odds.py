@@ -88,7 +88,7 @@ RIDGE = 1e-3
 # - "log potential" 0: the share of the gap he closes doesn't fall as his
 #   ceiling rises (the data's -0.80 rests on a few dozen 5+ ceilings, judged
 #   at 25, before a high ceiling usually pays off)
-# - "SP" -0.40 (the data's -0.93): with UPSIDE, 6 starters in the 2042
+# - "SP" -0.40 (the data's -0.93): with 2026-11-11's x2 upside, 6 starters in the 2042
 #   board's top 25 (at least 5, you'd take 10-12) and 36 pitchers in its top
 #   100 (about 30-35); a softer penalty adds pitchers to the top 100 faster
 #   than to the top 25
@@ -98,11 +98,14 @@ CLOSE_JUDGMENT = {"log potential": 0.0, "SP": -0.40}
 # it takes the older prospects' shortfall instead (-1.07)
 KEEP_JUDGMENT = {"age": -0.31}
 JUDGMENT_SD = 0.01
-# judgment (2026-11-11, you): the board weighs what he's expected to add by
-# developing this many times what he keeps of his WAR now - upside over
-# present production. Held out on A it costs about a seventh of the top 25's
-# realized WAR (plans/prospect-odds-plan.md, "Upside")
-UPSIDE = 2.0
+# judgment (2026-11-28, you: the chance of making a starter is worth more
+# than the little a filler arm has left): the board adds, for upside, his
+# ceiling past a regular's (UPSIDE_BAR) times the square root of the share
+# of the gap he's expected to close, UPSIDE_WEIGHT times - a long shot's
+# chance of the top falls slower than his mean. It replaces 2026-11-11's x2
+# on what he's expected to add; held out it ranks about as well
+# (plans/prospect-odds-plan.md, "Upside on the ceiling")
+UPSIDE_WEIGHT = 1.0
 FOLDS = 5
 BOOTSTRAPS = 50
 # a player who reached his ceiling: realized this share of it or more
@@ -257,6 +260,10 @@ def describe(d: pd.DataFrame):
 
 # a regular, on the full-time scale (draft_odds_v1's "regular")
 REGULAR = {"hitter": 1.707, "SP": 1.981, "RP": 0.187}
+# the upside's bar: a regular's WAR; a reliever's is a regular hitter's
+# (judgment: his own regular is a fifth of a WAR, so nearly any reliever's
+# ceiling would count as upside)
+UPSIDE_BAR = {"hitter": REGULAR["hitter"], "SP": REGULAR["SP"], "RP": REGULAR["hitter"]}
 AHEAD_BINS = [-99, -1.5, -0.5, 0.5, 1.5, 99]
 
 
@@ -388,11 +395,26 @@ class GapFit:
         return keep * now_war(d).values + close * gap(d).values
 
     def value(self, d: pd.DataFrame) -> np.ndarray:
-        """What the board ranks on: what he keeps of his WAR now, plus UPSIDE
-        x what he's expected to add by developing, with the judgment."""
+        """What the board ranks on: his expectation plus the upside
+        (`upside`), with the judgment."""
         keep, _ = self.parts(d)
-        held = keep * now_war(d).values
-        return held + UPSIDE * (self.predict(d) - held)
+        held, expected = keep * now_war(d).values, self.predict(d)
+        return expected + upside(d, expected, held)
+
+
+def surplus(d: pd.DataFrame) -> np.ndarray:
+    """His whole ceiling (the glove counted in full: `war_full` in the odds'
+    view) past a regular's (UPSIDE_BAR) or his WAR now, whichever is higher."""
+    ceiling = d.war_full if "war_full" in d else d.war_pot
+    return np.maximum(ceiling.values - np.maximum(d.group.map(UPSIDE_BAR).values, now_war(d).values), 0.0)
+
+
+def upside(d: pd.DataFrame, expected, held) -> np.ndarray:
+    """UPSIDE_WEIGHT x sqrt(the share of the gap he's expected to close) x
+    his `surplus`; ranking/prospect_odds.py's `upside` on the board."""
+    g = gap(d).values
+    share = np.where(g > 0, np.clip(np.maximum(expected - held, 0.0) / np.maximum(g, 1e-9), 0.0, 1.0), 0.0)
+    return UPSIDE_WEIGHT * np.sqrt(share) * surplus(d)
 
 
 # the playing-time factor (2026-11-21, plans/draft-glove-plan.md; the model is
@@ -411,7 +433,8 @@ def odds_view(d: pd.DataFrame) -> pd.DataFrame:
     draft board; the fit itself is on the whole)."""
     hitter = d.group == "hitter"
     cut = lambda glove: np.where(hitter, (1 - board_odds.GLOVE_WEIGHT) * glove.clip(lower=0), 0.0)   # noqa: E731
-    return d.assign(war_pot=d.war_pot - cut(d.pot_glove), readiness=d.readiness - cut(d.now_glove))
+    return d.assign(war_full=d.war_pot, war_pot=d.war_pot - cut(d.pot_glove),
+                    readiness=d.readiness - cut(d.now_glove))
 
 
 def plays_design(d: pd.DataFrame) -> pd.DataFrame:
@@ -508,7 +531,7 @@ def held_out(d: pd.DataFrame, scale=None, pool=None, outcome="a") -> tuple:
         pred[test] = model.predict(view[test] if pool is not None else d[test]) * factor
         value[test] = model.value(view[test] if pool is not None else d[test]) * factor
     scale = 1.0 if scale is None else scale
-    scores = {"board": d.board.values, "expected": pred * scale, f"value (upside x{UPSIDE:g})": value * scale}
+    scores = {"board": d.board.values, "expected": pred * scale, "value (upside)": value * scale}
     rows = []
     for key, s in scores.items():
         for year, g in d.groupby("class"):
@@ -646,8 +669,10 @@ def main(argv=None):
         "plays": pt.block(plays_w, plays_design(pool.head(1)).columns, plays_ref, regular_pa=pt.REGULAR_PA,
                           seasons=PLAYS_SEASONS, clip=list(draft_odds.READINESS_CLIP), age_center=PLAYS_AGE,
                           level_center=PLAYS_LEVEL, levels=LEVELS),
-        # what the board ranks on: kept x WAR now + upside x (E - kept x WAR now)
-        "upside": UPSIDE,
+        # what the board ranks on: E + weight x sqrt(share of the gap he's
+        # expected to close) x (ceiling - max(bar for his group, WAR now))+,
+        # the ceiling with the glove in full
+        "upside": {"weight": UPSIDE_WEIGHT, "bar": UPSIDE_BAR},
         "judgment": {"kept": list(draft_odds.KEPT), "velocity_steps": [list(x) for x in board_odds.VELOCITY_STEPS],
                      "replaces": list(board_odds.REPLACES)},
         "regular": draft.regular,

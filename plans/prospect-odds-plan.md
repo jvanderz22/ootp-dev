@@ -360,6 +360,40 @@ Lovell in YFMLB; Ellison in WBF), and gloves are overvalued (Maddux).
   25 has 7 starters; the top 100 has 43 pitchers, 33 aged 20 and under,
   47 aged 21–23 and 20 aged 24 and over.
 
+### Upside on the ceiling (2026-11-28)
+
+You, on Michaud (SS, 21, A-, 20/50) under Marriott (SP, 25, AA, 35/40):
+the chance of making a starter is worth more than the little a filler arm
+has left.
+- **Why the ×2 got it backwards.** It doubled what he's expected to add,
+  which is his chance × his gap. Michaud closes 5% of a 2.7 WAR gap (his bat
+  now is −3.75 WAR), so his upside was +0.24. Marriott's was +0.22, for
+  climbing toward a 2.0 ceiling.
+- **The data backs the low odds.** Hitters around 21 with a bat now at
+  −2.5 or below and a 2.5+ ceiling (13 looks) realized below even the fit's
+  prediction (−0.02 to −0.88 against +0.24 to +0.38). The 8 closest matches
+  to Michaud made 0.85 MLB WAR between them. So the change is in the upside,
+  not the odds.
+- **Decided: upside = √(share of the gap he's expected to close) × (his
+  ceiling − a regular's)**, never below 0, weight 1. It replaces the ×2.
+  - The ceiling counts his glove in full. The bar is the higher of a
+    regular's WAR and his WAR now: hitters 1.71, starters 1.98. Relievers
+    use the hitters' 1.71, because their own regular (0.19) let nearly any
+    closer count as upside, and closers flooded the top 50.
+  - The square root: a long shot's chance of the top falls slower than his
+    mean.
+  - The card's line is "Upside +0.4 · 3.1 WAR ceiling".
+- **Held out**, glove at half and playing time, top 25 / 50 / 100: outcome
+  A 2.55 / 2.33 / 2.03 (×2: 2.61 / 2.31 / 2.01); MLB WAR 5.47 / 4.30 / 3.37
+  (×2: 5.52 / 4.25 / 3.34). A wash. Weight 1.5 cost 0.2 WAR in the top 25,
+  and 2 cost 0.3.
+- **The refit** ran on the current fly_data (6,771 rows, up from 6,496).
+  Only the makeup terms moved much.
+- **On yfmlb 2042-11** (the potential pool, under a year of service):
+  - Michaud 1,772 → 924, Marriott 974 → 1,033.
+  - The top 25 still has 5 starters. The top 100 has 40 pitchers, as
+    before (38 SP + 2 RP, was 36 + 4). The starter penalty stays at −0.40.
+
 ## Open questions
 
 1. **The gap form.** *Recommend it.* The draft's multiplier form overshoots
