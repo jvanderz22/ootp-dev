@@ -1174,3 +1174,18 @@ def test_the_active_roster_and_its_moves(client):
     assert got["bestWar"] < 0
     resp = client.post("/graphql", json={"query": '{ roster(leagueId: "%s", orgId: "46", view: "x") { war } }' % lid})
     assert "isn't one of" in resp.json()["errors"][0]["message"]
+
+
+def test_a_league_lists_the_models_it_scores_on(client, monkeypatch):
+    from ranking import artifacts
+
+    monkeypatch.setattr(artifacts, "own_files", lambda league: ["hitter_talent_v1"] if league == "wbf" else [])
+    for name in ("wbf", "other"):
+        gql(client, f'mutation {{ createLeague(name: "{name}", leagueUrl: "{name}") {{ id }} }}')
+    models = {lg["id"]: {m["key"]: m["own"] for m in lg["models"]}
+              for lg in gql(client, "{ leagues { id models { key own } } }")["leagues"]}
+    assert models["wbf"]["hitting"] is True and models["wbf"]["fielding"] is False
+    assert models["wbf"]["replacement"] is True  # its own prices
+    assert not any(models["other"].values())
+    assert list(models["other"]) == ["hitting", "pitching", "running", "fielding", "value", "draft",
+                                     "prospect", "replacement"]

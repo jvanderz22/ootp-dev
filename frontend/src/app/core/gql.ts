@@ -112,6 +112,10 @@ const LEAGUE_FIELDS = gql`
     tokenExpires
     gameLeagueIds
     myOrgId
+    models {
+      key
+      own
+    }
   }
 `;
 

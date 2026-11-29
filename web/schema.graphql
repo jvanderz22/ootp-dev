@@ -31,6 +31,18 @@ type League {
   gameLeagueIds: [Int!]!
   "The user's own org in this league (the Org tab's default), or null."
   myOrgId: ID
+  "Each fitted model the league scores on, and whether it's the league's own fit."
+  models: [LeagueModel!]!
+}
+
+"""
+One fitted model a league scores on: `own` when the league has its own fit,
+else it reads the default league's (yfmlb's).
+"""
+type LeagueModel {
+  "hitting | pitching | running | fielding | value | draft | prospect | replacement"
+  key: String!
+  own: Boolean!
 }
 
 """

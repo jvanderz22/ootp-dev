@@ -435,11 +435,30 @@ def _league_updated_at(league_id: str):
     return (meta or {}).get("fetched_at")
 
 
+def league_models(league_id: str) -> list:
+    """[{"key", "own"}]: each fitted model the league scores on, and whether
+    it's the league's own fit or the default league's (ranking/artifacts.py,
+    plans/league-models-plan.md). The default league's are all "own": False."""
+    from ranking import (artifacts, draft_odds, fielding_talent, hitter_talent, pitcher_talent,
+                         prospect_odds, running_talent, value)
+
+    own = set(artifacts.own_files(league_id))
+    out = [{"key": key, "own": name in own} for key, name in (
+        ("hitting", hitter_talent.ARTIFACT), ("pitching", pitcher_talent.ARTIFACT),
+        ("running", running_talent.ARTIFACT), ("fielding", fielding_talent.ARTIFACT),
+        ("value", value.ARTIFACT), ("draft", draft_odds.ARTIFACT), ("prospect", prospect_odds.ARTIFACT),
+    )]
+    prices = (value._replacement_artifact() or {}).get("leagues", {})
+    out.append({"key": "replacement", "own": league_id != artifacts.DEFAULT_LEAGUE and league_id in prices})
+    return out
+
+
 def _league_payload(league: dict) -> dict:
     return {
         **leagues.public_league(league),
         "class_names": leagues.class_names_for_league(league["id"]),
         "updated_at": _league_updated_at(league["id"]),
+        "models": league_models(league["id"]),
     }
 
 
@@ -455,6 +474,7 @@ def list_leagues():
             **leagues.public_league(lg),
             "class_names": sorted(buckets[lg["id"]]),
             "updated_at": _league_updated_at(lg["id"]),
+            "models": league_models(lg["id"]),
         }
         for lg in all_leagues
     ]

@@ -5,7 +5,26 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api';
 import { ClassStore } from '../core/class-store';
 import { LeagueStore } from '../core/league-store';
-import { GameLeagueOption, League, LeagueTeam } from '../core/api.types';
+import { GameLeagueOption, League, LeagueModel, LeagueTeam } from '../core/api.types';
+
+const MODEL_LABELS: Record<LeagueModel['key'], string> = {
+  hitting: 'Hitting',
+  pitching: 'Pitching',
+  running: 'Running',
+  fielding: 'Fielding',
+  value: 'WAR',
+  draft: 'Draft',
+  prospect: 'Prospect',
+  replacement: 'Replacement',
+};
+
+/** The models whose `own` is `own`, as one line; '' for none. */
+function modelLine(league: League, own: boolean): string {
+  return (league.models ?? [])
+    .filter((m) => m.own === own)
+    .map((m) => MODEL_LABELS[m.key] ?? m.key)
+    .join(' · ');
+}
 
 interface LeagueDraft {
   id: string | null;
@@ -101,6 +120,12 @@ type SettingsTab = 'leagues' | 'classes';
                   <span class="warn">no token</span>
                 }
               </div>
+              @if (ownModels(l); as own) {
+                <div class="muted small">Own models: {{ own }}</div>
+                @if (defaultModels(l); as rest) {
+                  <div class="muted small">yfmlb: {{ rest }}</div>
+                }
+              }
               <div class="chips">
                 @for (c of l.classNames; track c) { <span class="chip">{{ c }}</span> }
                 @if (l.classNames.length === 0) { <span class="muted small">no classes</span> }
@@ -351,6 +376,16 @@ export class SettingsPage implements OnInit {
   protected readonly classStore = inject(ClassStore);
 
   protected readonly tab = signal<SettingsTab>('leagues');
+
+  /** The league's own fits ('' when it scores on the default league's alone,
+   *  so the card shows nothing), and the rest. */
+  protected ownModels(l: League): string {
+    return modelLine(l, true);
+  }
+
+  protected defaultModels(l: League): string {
+    return modelLine(l, false);
+  }
 
   protected readonly busy = signal(false);
 

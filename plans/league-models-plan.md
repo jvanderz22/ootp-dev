@@ -383,4 +383,6 @@ its wRC+ calibration moves from (+1.37, ×0.969) to (+2.53, ×0.958).
 1. ~~**Hard switch or shrinkage?**~~ Outright replacement (2026-11-29).
 2. **The minimums.** First guesses above; the gate is the real test.
 3. ~~**Archives without BABIP**~~ Out of the talent fits (2026-11-29).
-4. ~~**A Settings line**~~ On the league settings page (2026-11-29).
+4. ~~**A Settings line**~~ On the league settings page (2026-11-29). Built:
+   each league card lists its own models and, under them, the ones it reads
+   from yfmlb (`League.models`); a league with no fits of its own shows none.

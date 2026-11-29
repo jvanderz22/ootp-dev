@@ -9,6 +9,11 @@ export interface DraftClass {
   leagueName: string | null;
 }
 
+export interface LeagueModel {
+  key: 'hitting' | 'pitching' | 'running' | 'fielding' | 'value' | 'draft' | 'prospect' | 'replacement';
+  own: boolean;
+}
+
 export interface League {
   id: string;
   name: string;
@@ -30,6 +35,9 @@ export interface League {
   gameLeagueIds: number[];
   /** The user's own org here (the Org tab's default); null when unset. */
   myOrgId: string | null;
+  /** Each fitted model the league scores on; `own` when it's the league's
+   *  own fit, else the default league's. */
+  models: LeagueModel[];
 }
 
 /** One OOTP in-game league found in a stored snapshot — an option for a
