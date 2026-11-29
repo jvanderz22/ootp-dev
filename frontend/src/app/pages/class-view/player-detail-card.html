@@ -14,9 +14,6 @@
     @if (orgLine(); as ol) {
       <span class="muted">{{ ol }}</span>
     }
-    @if (p.demand) {
-      <span class="muted">Demand {{ p.demand }}</span>
-    }
     @if (p.statsPlusUrl; as spUrl) {
       <a class="splus-link" [href]="spUrl" target="_blank" rel="noopener noreferrer"
         (click)="$event.stopPropagation()">StatsPlus ↗</a>
@@ -166,6 +163,11 @@
             <div class="stat">
               <span>{{ m[0] }}</span
               ><b>{{ m[1] }}</b>
+            </div>
+          }
+          @if (p.demand) {
+            <div class="stat">
+              <span>Demand</span><b>{{ p.demand }}</b>
             </div>
           }
         </div>
