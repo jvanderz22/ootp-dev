@@ -47,7 +47,9 @@ draftee near MLB-ready from 21 on keeps only half the penalty of his age from
 21.5 to 22 (POLISH). The checks judge the board with
 them on.
 The makeup columns are tapered by potential WAR as ranking/development.py
-tapers them (decided 2026-11-09), so a fitted factor is its full-weight value.
+tapers them (decided 2026-11-09), so a fitted factor is its full-weight value;
+a fragile draftee's isn't, and is held at FRAGILE's judgment by side
+(2026-11-29).
 Fit on draftees with MIN_POTENTIAL_WAR or more: below that the board barely
 ranks them and neither outcome has anything to say.
 
@@ -153,6 +155,16 @@ MAKEUP = {
     "fragile": lambda d: d.prone.isin(["Fragile", "Wrecked"]),
     "durable": lambda d: d.prone.isin(["Durable", "Iron Man"]),
 }
+# judgment (2026-11-29, you): a fragile draftee's factor by side, held fixed
+# (an offset, so the rest is fit around it) and untapered - an injury costs a
+# star as much as a fringe arm. Pooled and tapered, the fit had x0.72, x0.89
+# at a 5+ WAR ceiling. By side, untapered, on classes 2033-37: pitchers x0.68
+# (90% x0.46-0.99) on value now and x0.49 (x0.26-0.73) on MLB WAR to 26, the
+# loss coming before the majors (established fragile starters make as many
+# starts as normal ones); hitters, 18 of them, too few to read
+FRAGILE = {"fragile P": 0.6, "fragile H": 0.85}
+# the mean fit's makeup columns: MAKEUP's, with fragile split by side (FRAGILE)
+MEAN_MAKEUP = [label for label in MAKEUP if label != "fragile"] + list(FRAGILE)
 # the board's lines the odds don't replace (plans/draft-odds-plan.md, C2): they
 # stay on top of the odds as judgment, so the balance and the held-out checks
 # judge the board with them on - these as the ledger has them, and a
@@ -432,21 +444,26 @@ def design(d: pd.DataFrame) -> pd.DataFrame:
     for label, w in ages.items():
         cols[f"readiness x age {label}"] = cols["readiness"] * w
     for label, test in MAKEUP.items():
-        cols[label] = test(d).astype(float) * taper
+        if label != "fragile":
+            cols[label] = test(d).astype(float) * taper
+    fragile, pitcher = MAKEUP["fragile"](d).astype(float), (d.group != "hitter").astype(float)
+    cols["fragile P"], cols["fragile H"] = fragile * pitcher, fragile * (1 - pitcher)
     return pd.DataFrame(cols, index=d.index)
 
 
 def fit(d: pd.DataFrame, outcome: str, reliever: float = None) -> PoissonRegressor:
-    """The Poisson fit, the teens' readiness weight held at TEEN_READINESS (an
-    offset, so the rest is fit around it) and the reliever factor set to
-    `reliever` when given."""
+    """The Poisson fit, the teens' readiness weight held at TEEN_READINESS and
+    a fragile draftee's at FRAGILE (offsets, so the rest is fit around them)
+    and the reliever factor set to `reliever` when given."""
     x, y = design(d), d[outcome].clip(lower=0).values
     teen = x[f"readiness x age {AGE_LABELS[0]}"].values
-    free = x.drop(columns=f"readiness x age {AGE_LABELS[0]}").assign(readiness=x.readiness - teen)
-    offset = np.exp(np.log(TEEN_READINESS) * teen)
+    free = x.drop(columns=[f"readiness x age {AGE_LABELS[0]}", *FRAGILE]).assign(readiness=x.readiness - teen)
+    log_offset = np.log(TEEN_READINESS) * teen + sum(np.log(f) * x[label].values for label, f in FRAGILE.items())
+    offset = np.exp(log_offset)
     model = PoissonRegressor(alpha=ALPHA, max_iter=5000).fit(free.values, y / offset, sample_weight=offset)
     coef = dict(zip(free.columns, model.coef_))
     coef[f"readiness x age {AGE_LABELS[0]}"] = np.log(TEEN_READINESS) - coef["readiness"]
+    coef.update({label: np.log(f) for label, f in FRAGILE.items()})
     model.coef_, model.n_features_in_ = np.array([coef[c] for c in x.columns]), x.shape[1]
     if reliever is not None:
         model.coef_[_column("RP")] = np.log(reliever)
@@ -976,7 +993,8 @@ def main(argv=None):
         "age": {"date": list(board_odds.AGE_DATE), "knots": list(AGE_KNOTS), "reference": AGE_REFERENCE,
                 "factor": {label: round(float(np.exp(coef[f"age {label}"])), 4) for label in AGE_LABELS},
                 "by_potential": {label: round(float(coef[f"age {label} x potential"]), 4) for label in AGE_LABELS}},
-        "makeup": {label: round(float(np.exp(coef[label])), 4) for label in MAKEUP},
+        # tapered by his ceiling, but for fragile (FRAGILE: by side, untapered)
+        "makeup": {label: round(float(np.exp(coef[label])), 4) for label in MEAN_MAKEUP},
         "taper": [development.FULL_WEIGHT_WAR, development.TAPERED_WAR, development.TAPERED_WEIGHT],
         "pitcher_balance": round(balance[0], 4),
         # x (his value / war) ^ ramp on top, his value as the board has it
@@ -995,7 +1013,7 @@ def main(argv=None):
         "judgment": {"kept": list(KEPT), "velocity_steps": [list(s) for s in board_odds.VELOCITY_STEPS],
                      "replaces": list(board_odds.REPLACES), "polish": POLISH,
                      "pitcher_polish": PITCHER_POLISH,
-                     "teen_readiness": TEEN_READINESS, "age_22_factor": AGE_22_FACTOR,
+                     "teen_readiness": TEEN_READINESS, "age_22_factor": AGE_22_FACTOR, "fragile": FRAGILE,
                      "glove_weight": board_odds.GLOVE_WEIGHT, "share_cap": board_odds.SHARE_CAP},
         # a regular, on the full-time scale: the card's "chance he becomes a regular"
         "regular": regular,

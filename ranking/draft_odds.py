@@ -8,7 +8,8 @@ past classes' value now: the ceiling's base rate, then a factor each for how
 developed he already is (readiness: his current ratings' full-time WAR - a
 hitter's bat lines alone, 2026-11-20, since his glove is at its ceiling), his
 age, his role and his makeup (tapered by the ceiling, as ranking/development.py
-tapers it). His age is his draft age - on May 1 of the draft year, from his
+tapers it, but for fragile: by side and untapered, 2026-11-29). His age is his
+draft age - on May 1 of the draft year, from his
 date of birth - blended between the fit's age knots, so a player who's nearly
 22 reads mostly as a 22 (decided 2026-11-11). Readiness weighs by age, more
 from 21 on; and a draftee near MLB-ready from 21 on keeps only half the
@@ -114,6 +115,9 @@ MAKEUP = {
     "fragile": ("injury_prone", ("Fragile", "Wrecked")), "durable": ("injury_prone", ("Durable", "Iron Man")),
 }
 GROWTH_ONLY = {"AD H": ("adaptibility", ("H",)), "AD L": ("adaptibility", ("L",))}
+# the mean fit's fragile columns, by side (2026-11-29): untapered, held at the
+# fit's judgment (ranking/fitting/draft_odds.py, FRAGILE)
+FRAGILE_BY_SIDE = {"fragile P": True, "fragile H": False}
 # the card's labels for the makeup lines, by the rating's value
 MAKEUP_LABELS = {
     "work_ethic": {"H": "Work ethic", "L": "Work ethic"},
@@ -296,7 +300,7 @@ class DraftOdds:
     def mean_columns(self, player, ceiling, readiness, group, age) -> dict:
         """The Poisson fit's columns (ranking/fitting/draft_odds.py's
         `design`) for one side of him, `age` his draft age."""
-        lp, taper = self.log_potential(ceiling), development.weight(ceiling)
+        lp = self.log_potential(ceiling)
         cols = {"log potential": lp, "readiness": self.readiness(readiness),
                 "SP": float(group == "SP"), "RP": float(group == "RP")}
         ages = self.ages(age)
@@ -306,9 +310,22 @@ class DraftOdds:
             cols[f"age {label} x potential"] = lp * w
         for label, w in ages.items():
             cols[f"readiness x age {label}"] = cols["readiness"] * w
-        for label, (attr, values) in MAKEUP.items():
-            cols[label] = float(getattr(player, attr) in values) * taper
+        cols.update(self.makeup(player, ceiling, group))
         return cols
+
+    def makeup(self, player, ceiling, group) -> dict:
+        """{column: weight} of the mean fit's makeup columns for one side of
+        him: MAKEUP's, tapered by his ceiling, but for fragile - split by
+        side (FRAGILE_BY_SIDE) and at full weight, since an injury costs a
+        star as much as a fringe arm."""
+        taper = development.weight(ceiling)
+        out = {label: float(getattr(player, attr) in values) * taper
+               for label, (attr, values) in MAKEUP.items() if label != "fragile"}
+        attr, values = MAKEUP["fragile"]
+        fragile = float(getattr(player, attr) in values)
+        for label, pitcher in FRAGILE_BY_SIDE.items():
+            out[label] = fragile * float(pitcher == (group != "hitter"))
+        return out
 
     def growth_columns(self, player, ceiling, readiness, group, pitches, age) -> dict:
         """The growth odds' columns (`growth_design`), read at the reference
@@ -439,11 +456,10 @@ class DraftOdds:
             lines.append(("scale", "Starter", a["role"]["SP"], None, None))
         elif group == "RP":
             lines.append(("scale", "Reliever", a["role"]["RP"], None, None))
-        taper = development.weight(ceiling)
-        for label, (attr, values) in MAKEUP.items():
-            value = getattr(player, attr)
-            if value in values:
-                lines.append(("scale", MAKEUP_LABELS[attr][value], a["makeup"][label] ** taper, None, None))
+        for label, w in self.makeup(player, ceiling, group).items():
+            if w:
+                attr = MAKEUP["fragile" if label in FRAGILE_BY_SIDE else label][0]
+                lines.append(("scale", MAKEUP_LABELS[attr][getattr(player, attr)], a["makeup"][label] ** w, None, None))
         factor = 1.0
         if switch:
             lines.append(("scale", "Switch hitter", switch[1], None, None))

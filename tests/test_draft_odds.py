@@ -150,6 +150,30 @@ def test_a_draft_age_reads_between_the_knots(rows):
     assert odds.ages(19.5) == pytest.approx({"18": 0.5, "22": 0.0})
 
 
+def test_a_fragile_draftee_pays_in_full_by_side(rows):
+    # judgment (2026-11-29): fragile is held at FRAGILE by side and untapered
+    # - an injury costs a star as much as a fringe arm - while the rest of his
+    # makeup still tapers with his ceiling
+    odds = draft_odds.load()
+    assert {label: odds.a["makeup"][label] for label in fit.FRAGILE} == fit.FRAGILE
+    assert odds.a["judgment"]["fragile"] == fit.FRAGILE
+    player = GamePlayer({**rows[0], "Prone": "Fragile", "WE": "H"})
+
+    def lines(ceiling, group):
+        growth = odds.growth_columns(player, ceiling, 0.0, group, 3, 21.0)
+        return dict((label, value) for _, label, value, _, _ in
+                    odds.reaching(player, ceiling, 0.0, group, growth, 21.0)[0])
+
+    for ceiling in (1.5, 7.0):
+        assert lines(ceiling, "SP")["Fragile"] == pytest.approx(fit.FRAGILE["fragile P"])
+        assert lines(ceiling, "RP")["Fragile"] == pytest.approx(fit.FRAGILE["fragile P"])
+        assert lines(ceiling, "hitter")["Fragile"] == pytest.approx(fit.FRAGILE["fragile H"])
+    assert lines(7.0, "SP")["Work ethic"] < lines(1.5, "SP")["Work ethic"]
+    assert "Fragile" not in dict((label, v) for _, label, v, _, _ in odds.reaching(
+        GamePlayer({**rows[0], "Prone": "Normal"}), 3.0, 0.0, "SP",
+        odds.growth_columns(GamePlayer({**rows[0], "Prone": "Normal"}), 3.0, 0.0, "SP", 3, 21.0), 21.0)[0])
+
+
 def test_a_draftee_near_mlb_ready_keeps_half_his_age_penalty_from_21_5(rows):
     # judgment (2026-11-11): half the penalty of his age from 21.5 to 22 eased
     # - none at -2 WAR now, half from -0.5 up (2026-11-21, readiness the bat
