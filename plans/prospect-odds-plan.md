@@ -393,6 +393,22 @@ has left.
   - Michaud 1,772 → 924, Marriott 974 → 1,033.
   - The top 25 still has 5 starters. The top 100 has 40 pitchers, as
     before (38 SP + 2 RP, was 36 + 4). The starter penalty stays at −0.40.
+- **Then weight 1.5** (you: a good balance).
+  - A bigger weight lifts everyone with a ceiling past a regular, and 428
+    prospects have a higher ceiling than Michaud's 3.1. So the weight moves
+    him little: 924 at 1, 809 at 1.5, 750 at 2, 677 at 3.
+  - Held out, it costs about a fifth of the top 25's MLB WAR by 3. A
+    smaller power on the share (¼, or none at half the weight) got him to
+    about 700–820 for about nothing held out, but added 4 pitchers to the
+    top 100.
+  - At 1.5, held out, top 25 / 50 / 100: outcome A 2.40 / 2.30 / 1.98, MLB
+    WAR 4.86 / 4.30 / 3.11.
+  - On yfmlb: Michaud 809, Marriott 1,125. The top 25 has 6 starters, the
+    top 100 41 pitchers.
+  - Teens: 3 in the top 25, 6 in the top 50 (was 4: Dickens and Saldana
+    join), 17 in the top 100. The 80-POT kids sit at 51–100: Solano 63,
+    Traado 71, Kim 73, Arambula 96. A teen is mostly on the bridge's draft
+    odds, so his share of the gap, and with it his upside, stays modest.
 
 ## Open questions
 

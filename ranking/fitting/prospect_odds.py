@@ -103,9 +103,11 @@ JUDGMENT_SD = 0.01
 # ceiling past a regular's (UPSIDE_BAR) times the square root of the share
 # of the gap he's expected to close, UPSIDE_WEIGHT times - a long shot's
 # chance of the top falls slower than his mean. It replaces 2026-11-11's x2
-# on what he's expected to add; held out it ranks about as well
+# on what he's expected to add. 1.5 (2026-11-28, you: a good balance): held
+# out about 0.15 WAR off the top 25's realized A at 1 (which ranked as well
+# as the x2), for 6 teens in the 2042 board's top 50 against 4
 # (plans/prospect-odds-plan.md, "Upside on the ceiling")
-UPSIDE_WEIGHT = 1.0
+UPSIDE_WEIGHT = 1.5
 FOLDS = 5
 BOOTSTRAPS = 50
 # a player who reached his ceiling: realized this share of it or more
