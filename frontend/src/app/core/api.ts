@@ -35,6 +35,7 @@ import {
   REORDER_PLAYERS,
   ROSTER,
   ROSTER_MOVES,
+  ROSTER_ORDERS,
   LEAGUE_ROSTERS,
   SOLVE_LEAGUE_ROSTERS,
   REPROCESS_DRAFT_CLASS,
@@ -67,6 +68,7 @@ import {
   RankingSource,
   Roster,
   RosterMoves,
+  RosterOrder,
   LeagueRosters,
   ScoreBreakdown,
   TradeList,
@@ -486,6 +488,27 @@ export class ApiService {
         }),
       );
       return res.data!.roster;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
+  /** A lineup's best five batting orders, searched on each call (never cached). */
+  async rosterOrders(
+    leagueId: string,
+    orgId: string,
+    view: 'forty' | 'best' | 'active',
+    hand: 'vR' | 'vL',
+  ): Promise<RosterOrder[] | null> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.query<{ rosterOrders: RosterOrder[] | null }>({
+          query: ROSTER_ORDERS,
+          variables: { leagueId, orgId, view, hand },
+          fetchPolicy: 'no-cache',
+        }),
+      );
+      return res.data!.rosterOrders;
     } catch (e) {
       unwrap(e);
     }

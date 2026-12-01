@@ -243,8 +243,9 @@ def positions(lineups) -> list:
 
 
 pen_role = pitcher_program.pen_role
-# the page's shape: a stored page (web/service.py) from another is rebuilt
-PAGE_VERSION = 2
+# the page's shape, or how it's built (3: the batting order's runners and
+# three-batter pen): a stored page (web/service.py) from another is rebuilt
+PAGE_VERSION = 3
 # call-ups listed for the bullpen
 PEN_CALL_UPS = 10
 # the bullpen spot a call-up is valued at: middle relief

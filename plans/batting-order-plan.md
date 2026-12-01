@@ -60,20 +60,21 @@ playing it:
 - **The opponent's bullpen** (added 2026-11-22, your idea):
   - The starter goes 5.6 innings: the value model's workload fit for a
     60-Stamina starter.
-  - After that, each inning's reliever is the hand that holds that inning's
-    hitters to the fewest runs, 70% of the time. Otherwise he's whoever's
-    up, at the league's 28.4% lefty relievers (yfmlb, 83 of 292).
-  - A reliever works the inning, about what the three-batter minimum asks.
-    So bunched hitters who can't hit the same hand give a matchup reliever
-    an inning to attack.
+  - After that, relievers face three batters at a time (rebuilt 2026-11-30;
+    it was one reliever an inning). Each three in a row draws the hand they
+    hit worse, 70% of the time. Otherwise it's whoever's up, at the league's
+    28.4% lefty relievers (yfmlb, 83 of 292).
+  - The chain doesn't know where a reliever came in, so a hitter's chance
+    of facing a lefty averages the three threes he's in. So bunched hitters
+    who can't hit the same hand give a matchup reliever three in a row.
   - It also rewards the counter you raised: a righty slotted where an
     opponent would bring in a lefty gets the platoon edge, because the
     reliever faces everyone due up that inning.
 - **Baserunning:** the lead runner takes the extra base on a hit, tags from
-  third, or is doubled off at rates scaled from a 20 to an 80. The runner's
-  rating is read as that of the hitter batting just ahead. The double play
-  uses the batter's Speed; the extra base uses RUN. Steals, errors and wild
-  pitches aren't modeled.
+  third, or is doubled off at rates scaled from a 20 to an 80. Each base's
+  runner is a blend of the hitters batting ahead (rebuilt 2026-11-30; it
+  was the man just ahead). The double play uses the batter's Speed; the
+  extra base uses RUN. Steals, errors and wild pitches aren't modeled.
 - **Exact innings:** each inning is an absorbing chain that cycles through
   the order, so its runs and the next leadoff solve exactly on one lap
   (24-state solves, no truncation).
@@ -224,9 +225,88 @@ On the pages:
 - The League leaderboard has a **PH** column after DH. Its tooltip gives
   each pinch hitter's share of games. With it, the ten columns add up to Hit.
 
+## Runners and the bullpen, rebuilt (2026-11-30)
+
+Your question: why San Diego's vs-RHP order led off Tohias Melendez (Speed
+20, RUN 25) and batted five lefties in a row, 2nd through 6th.
+
+**Who's on base.** The simulator's runners by name, eight yfmlb clubs'
+lineups: the share of the time each base's runner bats so many slots ahead.
+
+| Base | 1 ahead | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| 1st | 72% | 23% | 6% | | |
+| 2nd | 24% | 44% | 26% | 7% | |
+| 3rd | 6% | 31% | 37% | 21% | 6% |
+
+- The old model read every runner as the man just ahead, so a slow
+  leadoff man's legs were charged only on #2's hits.
+- Now each base blends those hitters (`RUNNER_AHEAD`). The rates are linear
+  in a runner's rating, so the blend is exact for a mix over who's on.
+- It barely moved San Diego. Even with runners tracked by name, the
+  simulator with no matchup relievers has Melendez worth about 4 runs a
+  season leading off: he bats with the bases empty, out of double plays.
+
+**The bullpen was the gap.**
+- With matchups off, the Markov game and the simulator agreed on moving
+  Melendez: -4.2 and -3.0, -4.5 and -4.6 runs a season.
+- With them on, the simulator had the alternatives 3-5 runs better than the
+  Markov game did. One reliever an inning missed what three batters at a
+  time do to a run of lefties: about 2.5-3.5 runs a season for each three
+  in a row, near BP's quarter of a win.
+- Now each three in a row draws its reliever, as in the simulator and the
+  hitter program. The pen's cost on a toy nine (five platoon lefties, four
+  platoon righties, runs a season):
+
+| Order | Simulated | Markov now | Markov before |
+|---|---|---|---|
+| Lefties bunched | 49.2 ± 3.2 | 51.9 | 32.0 |
+| Alternated | 27.1 ± 3.2 | 27.0 | 13.7 |
+
+**San Diego vs RHP** (live, active roster), runs a season against the old
+order (Melendez, Williams, Potthoff, Avelar, Davis, Koch, Reddon, Mcalpine,
+Jackson):
+
+| Order | Markov now | Simulated |
+|---|---|---|
+| Avelar 1, Melendez 2 | -0.1 | -0.1 ± 2.4 |
+| Potthoff 1, Melendez 2 | +1.0 | +0.1 ± 2.4 |
+| Avelar 1, Melendez 4 | -0.2 | +1.2 ± 2.4 |
+| Potthoff 1, Avelar 2, Melendez 4 | +0.2 | +0.7 ± 2.4 |
+| Melendez 5th | -0.2 | -1.4 ± 2.4 |
+
+Before, the Markov game had all of these 2.5-4.6 runs behind.
+- The new best: Potthoff, Melendez, Williams, Avelar, Davis, Reddon, Koch,
+  Mcalpine, Jackson. Simulated +2.2 ± 2.4 over the old.
+- Avelar 1st through 4th is within about 1.5 runs. The top of this order
+  is a near tie, not a finding.
+
+**All 64 yfmlb lineups:** the best order's gain over wRC+ order is a median
+5.3 runs a season (max 15.5), from 4.4 (12.3). The pen's cost is a median
+6.7. The best hitter bats 1st-4th in 59. A lineup's solve is 0.41s, from
+0.26s.
+
+Considered and dropped: a tie-break toward a conventional order within 3
+runs, charging each three-in-a-row of one hand. With the bullpen fixed the
+model prices those runs itself, so it would count them twice.
+
+**A wider search** (same day, with the top five below):
+- The swap/move search stops at the first order nothing a step away beats.
+  Scoring the steps around the best five it finds too (`WIDEN`) beats it in
+  13 of 64 yfmlb lineups, by a median 0.5 runs a season (max 1.9).
+- A lineup's solve is 0.64s.
+- San Diego vs RHP is now Melendez, Williams, Potthoff, Avelar, Davis,
+  Reddon, Mcalpine, Koch, Jackson. Against the Potthoff-first order above:
+  +0.9 Markov, +1.4 ± 2.0 simulated (150,000 games). With six lefties, four
+  in a row costs no more than spreading them.
+
 ## On the Roster page
 
 - Lineups are in the best order.
+- **Top 5** under each lineup (2026-11-30): its five best orders, searched
+  when opened (`rosterOrders`). Never stored or cached. Each row shows runs
+  a season against the lineup's order, with the slots that differ in bold.
+  The lineup's own order is added last if it isn't in the five.
 - **OBP** column on desktop, the profile behind each slot.
 - **"+N runs"** in each lineup's header: the order's gain over best to
   worst by wRC+, when it's at least half a run.

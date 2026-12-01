@@ -37,6 +37,30 @@
       }
     </tbody>
   </table>
+  <button type="button" class="top-toggle" [attr.aria-expanded]="topOpen(l.hand)" (click)="toggleTop(l.hand)">
+    <span class="chev" [class.open]="topOpen(l.hand)">▸</span>Top 5
+  </button>
+  @if (topOpen(l.hand)) {
+    @if (ordersFor(l.hand); as orders) {
+      <table class="rt orders">
+        <thead><tr><th class="num">Δ Runs</th><th>Order</th></tr></thead>
+        <tbody>
+          @for (o of orders; track $index) {
+            <tr [class.shown]="o.shown">
+              <td class="num strong">{{ signed(o.delta) }}</td>
+              <td class="ord"><span class="seq">
+                @for (s of o.spots; track s.order) {
+                  <span [class.moved]="moved(l, s)">{{ lastName(s.player.name) }}</span>
+                }
+              </span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="small muted">Searching…</p>
+    }
+  }
 </ng-template>
 
 <ng-template #roleCell let-b>

@@ -610,6 +610,23 @@ type RosterLineup {
   exposure: Float!
 }
 
+"One of a lineup's best batting orders, searched on request."
+type RosterOrder {
+  "runs a game"
+  runs: Float!
+  "runs a season over the order on the Roster page (negative: fewer)"
+  delta: Float!
+  "the order on the Roster page"
+  shown: Boolean!
+  spots: [RosterOrderSpot!]!
+}
+
+type RosterOrderSpot {
+  order: Int!
+  position: String!
+  player: RosterPlayer!
+}
+
 "A bench player's rest days at one position."
 type RosterBackup {
   position: String!
@@ -797,6 +814,8 @@ type Query {
   tradeListPlayers(leagueId: ID!, listId: ID!): RankedPlayerPage!
   "One org's 26 on current ratings, view forty (the best 26 of its 40-man roster), best (the whole org, the injured left off) or active (the active roster as it stands); null before the league's first snapshot."
   roster(leagueId: ID!, orgId: ID!, view: String = "best"): Roster
+  "The best five batting orders for one of an org's lineups (hand vR | vL) in a Roster view, then the page's order when it isn't among them; searched on each request; null before the first snapshot."
+  rosterOrders(leagueId: ID!, orgId: ID!, view: String = "best", hand: String!): [RosterOrder!]
   "The moves that add the most WAR to an org's active roster; null before the first snapshot."
   rosterMoves(leagueId: ID!, orgId: ID!): RosterMoves
   "Every org's best 26 (view best) or active roster (view active), best first; null before the first snapshot. Never solves: see solveLeagueRosters."

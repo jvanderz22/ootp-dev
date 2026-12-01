@@ -1020,6 +1020,20 @@ def test_roster_solves_an_org_and_reports_its_holes(client):
     assert "No backup C" in bats["notes"] and any(n.startswith("No C vs") for n in bats["notes"])
 
 
+def test_roster_orders_search_a_lineup_on_request(client):
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    q = """query($l: ID!, $o: ID!, $h: String!) { rosterOrders(leagueId: $l, orgId: $o, hand: $h) {
+        runs delta shown spots { order position player { id name } } } }"""
+    assert gql(client, q, l=lid, o="52", h="vR")["rosterOrders"] is None   # no snapshot yet
+    _seed_snapshot(lid)
+    # the fixture's org 52 is one right fielder: one order, the page's
+    got = gql(client, q, l=lid, o="52", h="vR")["rosterOrders"]
+    assert len(got) == 1 and got[0]["shown"] and got[0]["delta"] == 0
+    assert [s["player"]["id"] for s in got[0]["spots"]] == ["200"] and got[0]["runs"] > 0
+    resp = client.post("/graphql", json={"query": '{ rosterOrders(leagueId: "%s", orgId: "52", hand: "R") { runs } }' % lid})
+    assert "isn't one of" in resp.json()["errors"][0]["message"]
+
+
 def test_roster_rejects_an_unknown_org(client):
     lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
     _seed_snapshot(lid)

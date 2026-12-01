@@ -119,6 +119,34 @@ h4 {
 }
 .rt tbody tr:hover td { background: var(--bg-elev-2); }
 .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+
+/* --- a lineup's top five orders -------------------------------------------- */
+.top-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+.top-toggle:hover { color: var(--text); }
+.chev { display: inline-block; transition: transform 0.15s; }
+.chev.open { transform: rotate(90deg); }
+.orders td { vertical-align: top; }
+.orders .num { width: 1%; }
+.orders .ord { white-space: normal; }
+.orders .seq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  color: var(--text-dim);
+}
+.orders .moved { color: var(--text); font-weight: 600; }
+.orders tr.shown td:first-child { box-shadow: inset 2px 0 var(--accent, var(--text-dim)); }
 .strong { font-weight: 600; }
 .n { width: 1.5em; text-align: right !important; }
 .pos, .role { width: 1%; font-weight: 600; }

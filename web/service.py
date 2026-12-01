@@ -956,6 +956,37 @@ def league_roster(league_id: str, org_id: str, view: str = "best"):
     return _roster_cached((league_id, org, view, meta.get("fetched_at")), build)
 
 
+def roster_orders(league_id: str, org_id: str, view: str = "best", hand: str = "vR"):
+    """The best few batting orders for one of an org's lineups on its Roster
+    page (roster/lineup.py `top`), searched on each call: never stored or
+    cached. Each order's runs a season are against the page's order. None
+    before a snapshot."""
+    from roster import lineup as lineup_program
+    from roster.inputs import org_rows, read
+
+    if hand not in lineup_program.HANDS:
+        raise InvalidInput(f"Hand {hand!r} isn't one of {', '.join(lineup_program.HANDS)}.")
+    page = league_roster(league_id, org_id, view)
+    if page is None:
+        return None
+    lg, ctx, org, _ = _org_snapshot(league_id, org_id)
+    spots = next((l["spots"] for l in page["lineups"] if l["hand"] == hand), [])
+    # the lineup's hitters, read from their rows alone: each one's reads don't
+    # depend on the rest of the org
+    ids = {s["player"]["id"] for s in spots}
+    hitters = {x.id: x for x in read([r for r in org_rows(ctx.data_file, int(org)) if str(r.get("ID")) in ids])[0]}
+    if any(s["player"]["id"] not in hitters for s in spots):
+        raise InvalidInput("The lineup's hitters aren't all in the snapshot; reload the page.")
+    lineup = [(s["position"], hitters[s["player"]["id"]]) for s in spots]
+    players = {s["player"]["id"]: s["player"] for s in spots}
+    shown = [x.id for _, x in lineup]
+    orders, runs = lineup_program.top(lineup, hand)
+    return [{"runs": round(o["runs"], 3), "delta": round((o["runs"] - runs) * lineup_program.GAMES, 1),
+             "shown": [x.id for _, x in o["order"]] == shown,
+             "spots": [{"order": n, "position": pos, "player": players[x.id]} for n, (pos, x) in enumerate(o["order"], 1)]}
+            for o in orders]
+
+
 # Each org's Roster page from the league solve's plans, written in the
 # background once the leaderboard is stored (building a page is ~2s an org,
 # mostly its batting orders and next man up), so a page opens without a

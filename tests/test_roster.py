@@ -533,6 +533,25 @@ def test_the_on_base_man_leads_off_and_the_slugger_hits_in_the_middle():
     assert got["runs"] >= max(got["usual"], got["by_wrc"]) - 1e-9
 
 
+def test_the_top_orders_lead_with_the_best_and_are_distinct():
+    from roster.lineup import best, top
+
+    table = _bat("table setter", wrc=115, bb=0.16, hr=0.015)
+    slugger = _bat("slugger", wrc=130, bb=0.07, hr=0.075)
+    rest = [_bat(f"avg {i}", wrc=100 - i, hr=0.03 - 0.002 * i) for i in range(7)]
+    lineup = [("DH", x) for x in [slugger, table, *rest]]
+    shown = best(lineup, "vR")["order"]
+    orders, runs = top(shown, "vR")
+    assert len(orders) == 5 and orders[0]["order"] == shown
+    assert len({tuple(x.name for _, x in o["order"]) for o in orders}) == 5
+    assert [o["runs"] for o in orders] == sorted((o["runs"] for o in orders), reverse=True)
+    assert orders[0]["runs"] == pytest.approx(runs)
+    # an order that isn't among the best comes last
+    worst = list(reversed(shown))
+    orders, runs = top(worst, "vR")
+    assert len(orders) == 6 and orders[-1]["order"] == worst and orders[-1]["runs"] == runs
+
+
 def test_a_short_lineup_still_orders():
     from roster.lineup import best
 
@@ -566,6 +585,39 @@ def test_matchup_relievers_cost_a_lineup_that_cant_hit_lefties():
     stacked, mixed = best(lefty_bats, "vR"), best(balanced, "vR")
     # nine bats who can't hit lefties lose more late than a mixed nine
     assert stacked["exposure"] > mixed["exposure"] > 0
+
+
+def test_a_blend_of_runners_is_the_transitions_at_the_blended_ratings():
+    import numpy as np
+    from roster.lineup import Game, average_events, transitions
+
+    avg = average_events()
+    speeds = [20, 80, 35, 65, 50, 25, 75, 40, 60]
+    game = Game([(avg, 50, s) for s in speeds])
+    order = np.array([list(range(9))])
+    T, R, _ = game._slots(order, (0.0,), np.zeros_like(order))
+    x = game.runners(order)[0, 4]   # slot 5: the runners are mostly slots 2-4
+    want_T, want_R, _ = transitions(avg, 50, tuple(20 + 60 * v for v in x))
+    assert np.allclose(T[0, 4], want_T) and np.allclose(R[0, 4], want_R)
+    # first is mostly the man just ahead (65), second two ahead (35)
+    share = lambda r: (r - 20) / 60
+    assert x[0] == pytest.approx(0.72 * share(65) + 0.23 * share(35) + 0.05 * share(80))
+    assert x[1] == pytest.approx(0.24 * share(65) + 0.44 * share(35) + 0.26 * share(80) + 0.06 * share(20))
+
+
+def test_matchup_relievers_take_more_from_a_run_of_one_hand():
+    from roster.lineup import Game
+
+    lefties = [(_platoon(f"L{i}", "vL").events, 50, 50) for i in range(5)]
+    righties = [(_platoon(f"R{i}", "vR").events, 50, 50) for i in range(4)]
+    bunched, mixed = list(range(9)), [0, 5, 1, 6, 2, 7, 3, 8, 4]
+    game = Game(lefties + righties, "vR")
+    flat = game.without_matchups()
+    cost = lambda order: (flat.runs(order) - game.runs(order)) * 162
+    # runs a season, as the batter-by-batter simulator has them (40,000
+    # games, +/- 3): five lefties in a row give lefty relievers their pick
+    assert cost(bunched) == pytest.approx(49.2, abs=6)
+    assert cost(mixed) == pytest.approx(27.1, abs=6)
 
 
 def test_the_simulator_agrees_with_the_markov_model():

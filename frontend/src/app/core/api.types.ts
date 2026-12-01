@@ -543,6 +543,17 @@ export interface RosterLineup {
   exposure: number;
 }
 
+/** One of a lineup's best batting orders, searched on request. */
+export interface RosterOrder {
+  /** runs a game */
+  runs: number;
+  /** runs a season over the order on the page */
+  delta: number;
+  /** the order on the page */
+  shown: boolean;
+  spots: { order: number; position: string; player: { id: string; name: string } }[];
+}
+
 export interface RosterBench {
   role: string;
   /** IF | OF | UT: covers 2+ of 2B/3B/SS, of the outfield, or both */

@@ -940,6 +940,17 @@ export const SOLVE_LEAGUE_ROSTERS = gql`
   }
 `;
 
+export const ROSTER_ORDERS = gql`
+  query RosterOrders($leagueId: ID!, $orgId: ID!, $view: String, $hand: String!) {
+    rosterOrders(leagueId: $leagueId, orgId: $orgId, view: $view, hand: $hand) {
+      runs
+      delta
+      shown
+      spots { order position player { id name } }
+    }
+  }
+`;
+
 export const ROSTER_MOVES = gql`
   ${ROSTER_PLAYER_FIELDS}
   query RosterMoves($leagueId: ID!, $orgId: ID!) {

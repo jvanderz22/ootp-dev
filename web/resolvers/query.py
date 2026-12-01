@@ -167,6 +167,11 @@ async def resolve_roster(_, __, league_id, org_id, view="best"):
     return out
 
 
+@query.field("rosterOrders")
+async def resolve_roster_orders(_, __, league_id, org_id, hand, view="best"):
+    return await _off_loop(service.roster_orders, league_id, org_id, view, hand)
+
+
 @query.field("rosterMoves")
 async def resolve_roster_moves(_, __, league_id, org_id):
     return await _off_loop(service.roster_moves, league_id, org_id)

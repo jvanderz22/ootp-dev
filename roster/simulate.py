@@ -3,7 +3,7 @@ to check the Markov model in roster/lineup.py and go where it can't.
 
 What it does that the Markov model approximates:
 - Runners are tracked by name, so the extra base and tagging up use the
-  actual runner's baserunning, not the man batting ahead's.
+  actual runner's baserunning, not a blend of the hitters batting ahead.
 - The opponent manages his bullpen batter by batter. When the starter's
   innings are up he brings in the hand that's worse for the next three
   hitters `matchup` of the time (else whoever's up, at the league's share of
@@ -30,15 +30,6 @@ PH_MARGIN = 0.02
 # pinch hits a game at most (roster/hitters.py MAX_PINCH)
 MAX_PH = 3
 
-# run values per PA used by the managers to judge a matchup (the hitter
-# talent model's linear weights, rounded)
-_WEIGHTS = {"bb": 0.38, "single": 0.39, "double": 0.79, "triple": 1.2, "hr": 1.59, "k": -0.12, "out": -0.08}
-
-
-def _value(events) -> float:
-    return sum(events.get(e, 0.0) * w for e, w in _WEIGHTS.items())
-
-
 class Sim:
     def __init__(self, hitters, starter="vR", matchup=None, bench=(), eligible=None):
         """`hitters` as for `lineup.Game`, in batting order; `bench` the
@@ -55,7 +46,7 @@ class Sim:
         m = len(self.hitters)
         self.events = [{h: game._events(i, h) for h in L.HANDS} for i in range(m)]
         self.cum = [{h: self._cumulative(self.events[i][h]) for h in L.HANDS} for i in range(m)]
-        self.value = [{h: _value(self.events[i][h]) for h in L.HANDS} for i in range(m)]
+        self.value = [{h: L.value(self.events[i][h]) for h in L.HANDS} for i in range(m)]
         self.pinch_hits = 0
 
     @staticmethod

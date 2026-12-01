@@ -4,7 +4,7 @@ import { DecimalPipe, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { DrawerModule } from 'primeng/drawer';
 
 import { ApiService } from '../../core/api';
-import { RankedPlayer, Roster, RosterArm, RosterBench, RosterPlayer } from '../../core/api.types';
+import { RankedPlayer, Roster, RosterArm, RosterBench, RosterLineup, RosterOrder, RosterPlayer } from '../../core/api.types';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { routeParam } from '../../core/route-param';
 import { abbreviatePlayerName } from '../../core/player-stats';
@@ -31,6 +31,10 @@ const HAND_TABS: TabItem[] = [
  *
  * Phones: the lineups are two tabs, and each table keeps its key columns with
  * the rest on a line under the name.
+ *
+ * Each lineup expands to its top five orders, searched when it's opened
+ * (never ahead of time, never cached): runs a season against the lineup's
+ * order, each slot that differs from it marked.
  */
 @Component({
   selector: 'app-roster',
@@ -63,6 +67,50 @@ export class RosterPage {
     return this.narrow() ? all.filter((l) => l.hand === this.hand()) : all;
   });
 
+  /** Each open lineup's top five orders: null while they're searched. */
+  protected readonly topOrders = signal<Partial<Record<'vR' | 'vL', RosterOrder[] | null>>>({});
+
+  protected ordersFor(hand: 'vR' | 'vL'): RosterOrder[] | null | undefined {
+    return this.topOrders()[hand];
+  }
+
+  protected topOpen(hand: 'vR' | 'vL'): boolean {
+    return hand in this.topOrders();
+  }
+
+  /** Open a lineup's top five (searched afresh each time), or close it. */
+  protected async toggleTop(hand: 'vR' | 'vL'): Promise<void> {
+    const { [hand]: _, ...rest } = this.topOrders();
+    if (this.topOpen(hand)) {
+      this.topOrders.set(rest);
+      return;
+    }
+    this.error.set(null);
+    this.topOrders.set({ ...rest, [hand]: null });
+    const org = this.orgId();
+    try {
+      const got = await this.api.rosterOrders(this.leagueId(), org, this.view, hand);
+      if (org === this.orgId() && this.topOpen(hand)) this.topOrders.update((t) => ({ ...t, [hand]: got ?? [] }));
+    } catch (e) {
+      this.error.set((e as Error).message);
+      this.topOrders.update(({ [hand]: _, ...t }) => t);
+    }
+  }
+
+  /** Whether an order puts someone else in this slot than the lineup does. */
+  protected moved(l: RosterLineup, s: RosterOrder['spots'][number]): boolean {
+    return l.spots[s.order - 1]?.player.id !== s.player.id;
+  }
+
+  /** Runs a season against the lineup's order: +0.4, −0.2, 0.0. */
+  protected signed(x: number): string {
+    return x > 0.05 ? `+${x.toFixed(1)}` : x < -0.05 ? `−${(-x).toFixed(1)}` : '0.0';
+  }
+
+  protected lastName(name: string): string {
+    return name.split(' ').slice(-1)[0];
+  }
+
   /** The card's player, and the one being looked up for it. */
   protected readonly panelPlayer = signal<RankedPlayer | null>(null);
   protected readonly opening = signal<string | null>(null);
@@ -84,6 +132,7 @@ export class RosterPage {
     this.loading.set(true);
     this.error.set(null);
     if (this.roster()?.orgId !== org) this.roster.set(null);
+    this.topOrders.set({});
     try {
       const r = await this.api.roster(league, org, this.view);
       if (org === this.orgId()) this.roster.set(r);
