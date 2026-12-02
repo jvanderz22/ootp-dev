@@ -29,8 +29,9 @@ Held out on the past classes, with the odds' mean held fixed, pitchers whose
 range topped out at 96-97 realized about 16% more than predicted and at 98-99
 about 59% (36 pitchers); slower arms realized at least what was predicted.
 The steps take about half of that, by the bottom of his range, as legacy's
-PitcherVelocityModifier reads it. Stuff gets no line: the low end beat the
-odds and the high end added nothing, so its legacy cuts are dropped.
+PitcherVelocityModifier reads it. The legacy Stuff cuts are dropped (the
+low end beat the odds and the high end added nothing); low potential Stuff
+gets its own judgment instead, STUFF_STEPS.
 """
 import json
 import re
@@ -46,6 +47,19 @@ ARTIFACT = "draft_odds_v1"
 # (lowest bottom of his range, factor), checked from the top; below the last
 # step he's x1.00
 VELOCITY_STEPS = ((100, 1.15), (98, 1.12), (96, 1.10), (94, 1.05))
+# judgment (2026-12-01, you): a cut for low potential Stuff, (highest Stuff,
+# factor), checked from the bottom; above the last step he's x1.00. It
+# scales the odds boards' ceiling, as the Control floor does, so the odds,
+# the share cap, Upside and the card all read the cut ceiling (as a line
+# after the odds, the cap and Upside gave back about a fifth of it). The
+# pitcher model adds Movement to Stuff on its own, so a Stuff 30 / Movement
+# 80 arm (yfmlb 2043's Allemang, POT 45) read as a 3.3 ERA starter and went
+# 10th; no line in the stats has Stuff under 35 with Movement 65+, and nine
+# past yfmlb classes held 13 draftees at Stuff 30 or less (one reached MLB),
+# so the data can't size it. At 35 they beat the odds (McDonald 35/70/70,
+# 15 MLB WAR by 26). Velocity overlaps little: four in five Stuff 40-or-less
+# arms get no velocity step, so it already widens the gap only ~5%
+STUFF_STEPS = ((20, 0.25), (25, 0.35), (30, 0.5), (35, 0.7), (40, 0.85))
 # judgment (2026-11-21, you): the share of a hitter's glove (fielding and
 # utility at potential, when worth anything) his odds work from. The bat has
 # the range of outcomes; a glove is static and pays only if the bat gets him
@@ -199,6 +213,17 @@ def velocity_factor(velocity, knuckleball=False) -> float:
         return 1.0
     bottom = int(found[0])
     return next((factor for low, factor in VELOCITY_STEPS if bottom >= low), 1.0)
+
+
+def stuff_factor(stuff) -> float:
+    """The cut his potential Stuff takes (STUFF_STEPS); 1 when it's unrated."""
+    try:
+        stuff = int(stuff)
+    except (TypeError, ValueError):
+        return 1.0
+    if stuff <= 0:
+        return 1.0
+    return next((factor for high, factor in STUFF_STEPS if stuff <= high), 1.0)
 
 
 def _top_velocity(velocity) -> float:

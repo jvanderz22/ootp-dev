@@ -676,6 +676,7 @@ def main(argv=None):
         # the ceiling with the glove in full
         "upside": {"weight": UPSIDE_WEIGHT, "bar": UPSIDE_BAR},
         "judgment": {"kept": list(draft_odds.KEPT), "velocity_steps": [list(x) for x in board_odds.VELOCITY_STEPS],
+                     "stuff_steps": [list(x) for x in board_odds.STUFF_STEPS],
                      "replaces": list(board_odds.REPLACES)},
         "regular": draft.regular,
         "check": {"held_out": checks,

@@ -513,7 +513,8 @@ def report_fit(label, d, outcome, model):
 
 def kept(d: pd.DataFrame) -> np.ndarray:
     """The product of each draftee's KEPT factors (1 where a line is absent),
-    and a pitcher's velocity upside."""
+    and a pitcher's velocity upside (his low-Stuff cut is in the ceiling,
+    with the Control floor)."""
     lines = np.array([np.prod([f.get(k, 1.0) for k in KEPT]) for f in d.factors])
     velocity = np.array([board_odds.velocity_factor(v) for v in d.velo])
     return lines * np.where(d.group == "hitter", 1.0, velocity)
@@ -1011,6 +1012,7 @@ def main(argv=None):
         # the judgment on top of the odds (ranking/draft_odds.py): these
         # ledger lines kept, a pitcher's velocity upside, and what's replaced
         "judgment": {"kept": list(KEPT), "velocity_steps": [list(s) for s in board_odds.VELOCITY_STEPS],
+                     "stuff_steps": [list(s) for s in board_odds.STUFF_STEPS],
                      "replaces": list(board_odds.REPLACES), "polish": POLISH,
                      "pitcher_polish": PITCHER_POLISH,
                      "teen_readiness": TEEN_READINESS, "age_22_factor": AGE_22_FACTOR, "fragile": FRAGILE,

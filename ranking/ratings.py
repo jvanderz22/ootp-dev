@@ -132,6 +132,10 @@ class RatingsView:
         """Control on the profile's side (0 when not exported)."""
         return getattr(player, self.attrs["control"]) or 0
 
+    def stuff(self, player) -> int:
+        """Stuff on the profile's side (0 when not exported)."""
+        return getattr(player, self.attrs["stuff"]) or 0
+
     def pitch_grades(self, player) -> list:
         """His best pitch grades, best first (ranking.pitcher_talent.top_pitches)."""
         pitches = player.get_pitches() if self.ratings == "potential" else player.get_ovr_pitches()

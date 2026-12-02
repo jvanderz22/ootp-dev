@@ -32,6 +32,13 @@ def test_velocity_is_an_upside_never_a_penalty(velocity, factor):
     assert draft_odds.velocity_factor("99-101", knuckleball=True) == 1.0
 
 
+@pytest.mark.parametrize("stuff, factor", [
+    (80, 1.0), (45, 1.0), (40, 0.85), (35, 0.7), (30, 0.5), (25, 0.35), (20, 0.25), (0, 1.0), (None, 1.0), ("-", 1.0),
+])
+def test_low_potential_stuff_is_cut_from_40_down(stuff, factor):
+    assert draft_odds.stuff_factor(stuff) == factor
+
+
 def test_the_board_reads_the_columns_the_fit_was_fit_on(rows):
     # the runtime's columns are the fit's design matrices, row for row
     odds, view = draft_odds.load(), RatingsView("potential")

@@ -405,6 +405,11 @@ class Value(BatchStage):
         floors = [("Control floor", floor, f"Control {control}")] if floor < 1 else []
         self._modifiers(state, side, PITCHING, war)
         if self.odds:
+            # the odds boards' ceiling: low potential Stuff is cut (STUFF_STEPS)
+            stuff = self.ratings.stuff(player)
+            low = draft_odds.stuff_factor(stuff)
+            if low < 1:
+                floors.append(("Stuff floor", low, f"Stuff {stuff}"))
             return self._odds(state, side, PITCHING, war, side.role, floors)
         return self._modified(state, side, war, PITCHING, self._development(state, war), floors, adjustments)
 
