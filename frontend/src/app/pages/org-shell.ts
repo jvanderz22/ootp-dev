@@ -8,7 +8,7 @@ import { routeParam } from '../core/route-param';
 import { TabItem, TabsComponent } from './tabs';
 
 /**
- * Org: one org's hub - its optimal 26 (Roster), its players on current
+ * Org: one org's hub - its rosters (Roster: 40 Man, Active, Org, Moves), its players on current
  * ratings, and its prospects. Any org, your own by default: another team's
  * roster shows what it needs. The picker switches org and keeps the sub-tab.
  * Until the league has a my org, a star sets the shown one (the default for
@@ -95,10 +95,7 @@ export class OrgShellPage {
   protected readonly tabs = computed<TabItem[]>(() => {
     const base = ['/league', this.leagueId(), 'org', this.orgId()];
     return [
-      { label: '40 Man', short: '40', link: [...base, '40-man'] },
-      { label: 'Active', link: [...base, 'active'] },
-      { label: 'Org', link: [...base, 'roster'] },
-      { label: 'Moves', link: [...base, 'moves'] },
+      { label: 'Roster', link: [...base, 'roster'] },
       { label: 'Players', link: [...base, 'players'] },
       { label: 'Prospects', short: 'Farm', link: [...base, 'prospects'] },
     ];
@@ -120,11 +117,14 @@ export class OrgShellPage {
     }
   }
 
-  /** Another org, on the same sub-tab. */
+  /** Another org, on the same sub-tab (and Roster's own sub-tab). */
   protected pick(orgId: string): void {
     if (!orgId || orgId === this.orgId()) return;
-    const tab = this.route.firstChild?.snapshot.url[0]?.path ?? 'roster';
-    void this.router.navigate(['/league', this.leagueId(), 'org', orgId, tab]);
+    const tab: string[] = [];
+    for (let r = this.route.firstChild; r; r = r.firstChild) {
+      tab.push(...r.snapshot.url.map((s) => s.path));
+    }
+    void this.router.navigate(['/league', this.leagueId(), 'org', orgId, ...(tab.length ? tab : ['roster'])]);
   }
 
   protected async setMine(): Promise<void> {

@@ -267,7 +267,7 @@ export class RosterWarPage implements OnDestroy {
   }
 
   protected orgLink(t: RosterTeam): unknown[] {
-    return ['/league', this.leagueId(), 'org', t.orgId, 'roster'];
+    return ['/league', this.leagueId(), 'org', t.orgId, 'roster', 'org'];
   }
 
   /** The open tooltip (tap; phones have no hover): an org's holes (its id),

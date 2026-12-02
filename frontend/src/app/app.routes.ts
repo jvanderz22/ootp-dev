@@ -46,26 +46,39 @@ export const routes: Routes = [
             path: 'org/:orgId',
             loadComponent: () => import('./pages/org-shell').then((m) => m.OrgShellPage),
             children: [
-              { path: '', pathMatch: 'full', redirectTo: '40-man' },
+              { path: '', pathMatch: 'full', redirectTo: 'roster' },
               {
-                path: '40-man',
-                data: { view: 'forty' },
-                loadComponent: () => import('./pages/roster/roster').then((m) => m.RosterPage),
-              },
-              {
+                // the roster optimizer's views (plans/roster-optimizer-plan.md)
                 path: 'roster',
-                data: { view: 'best' },
-                loadComponent: () => import('./pages/roster/roster').then((m) => m.RosterPage),
+                loadComponent: () =>
+                  import('./pages/roster/roster-shell').then((m) => m.RosterShellPage),
+                children: [
+                  { path: '', pathMatch: 'full', redirectTo: '40-man' },
+                  {
+                    path: '40-man',
+                    data: { view: 'forty' },
+                    loadComponent: () => import('./pages/roster/roster').then((m) => m.RosterPage),
+                  },
+                  {
+                    path: 'active',
+                    data: { view: 'active' },
+                    loadComponent: () => import('./pages/roster/roster').then((m) => m.RosterPage),
+                  },
+                  {
+                    path: 'org',
+                    data: { view: 'best' },
+                    loadComponent: () => import('./pages/roster/roster').then((m) => m.RosterPage),
+                  },
+                  {
+                    path: 'moves',
+                    loadComponent: () => import('./pages/roster/moves').then((m) => m.MovesPage),
+                  },
+                ],
               },
-              {
-                path: 'active',
-                data: { view: 'active' },
-                loadComponent: () => import('./pages/roster/roster').then((m) => m.RosterPage),
-              },
-              {
-                path: 'moves',
-                loadComponent: () => import('./pages/roster/moves').then((m) => m.MovesPage),
-              },
+              // the roster views' paths before they moved under Roster
+              { path: '40-man', redirectTo: 'roster/40-man' },
+              { path: 'active', redirectTo: 'roster/active' },
+              { path: 'moves', redirectTo: 'roster/moves' },
               {
                 path: 'players',
                 data: { method: 'overall', scope: 'org' },
