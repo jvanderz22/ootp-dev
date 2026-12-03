@@ -1,5 +1,4 @@
 import re
-from sklearn import linear_model
 from modifiers.base_rank_modifier import BaseRankModifier
 
 DEMAND_INFLATION_MODIFIER = 1.06
@@ -17,17 +16,26 @@ def parse_demand(demand):
 base_modifier_min = 0.4
 
 
+class _Line:
+    """The line through two points - what a least-squares fit on two points
+    gives, without loading scikit-learn at import time."""
+
+    def __init__(self, xs, ys):
+        (x0,), (x1,) = xs
+        self.slope = (ys[1] - ys[0]) / (x1 - x0)
+        self.intercept = ys[0] - self.slope * x0
+
+    def predict(self, rows):
+        return [self.intercept + self.slope * row[0] for row in rows]
+
+
 def create_demand_modifier_model(x, y, min_value=base_modifier_min):
     x_splits = [
         [[x[i] * DEMAND_INFLATION_MODIFIER], [x[i + 1] * DEMAND_INFLATION_MODIFIER]]
         for (i, _v) in enumerate(x[:-1])
     ]
     y_splits = [[y[i], y[i + 1]] for (i, _v) in enumerate(y[:-1])]
-    models = []
-    for i, split in enumerate(x_splits):
-        reg = linear_model.LinearRegression()
-        reg.fit(split, y_splits[i])
-        models.append(reg)
+    models = [_Line(split, y_splits[i]) for i, split in enumerate(x_splits)]
 
     return {"models": models, "x_range": x_splits, "min_value": min_value}
 

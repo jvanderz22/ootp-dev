@@ -2156,6 +2156,29 @@ def _collect_season_snapshots_logged() -> None:
         print(f"[season snapshot] skipped: {exc}", flush=True)
 
 
+def rescore_stale_rankings() -> None:
+    """Re-score every stored class and league ranking the current model hasn't
+    scored - after a deploy that changed it, all of them. Otherwise each one
+    re-scores on its first view, seconds per class and longer per league. Runs
+    on the warm-up thread at startup: nothing to do on an ordinary wake. The
+    default engine goes first, newest classes first."""
+    engines = sorted(ranking_engine.ENGINES, key=lambda e: e != ranking_engine.DEFAULT_ENGINE)
+    try:
+        for engine in engines:
+            with ranking_engine.using(engine):
+                for name in reversed(DraftClassContext.list_classes()):
+                    if pipeline.score_if_stale(DraftClassContext(name), engine):
+                        print(f"[startup] re-scored {name} ({engine})", flush=True)
+                for lg in leagues.load_leagues():
+                    ctx = league_snapshot.LeagueSnapshotContext(lg["id"])
+                    for method in league_snapshot.LEAGUE_RANKING_METHODS:
+                        if ctx.data_file.exists() and not league_snapshot.ranked_method_is_fresh(ctx, method):
+                            league_snapshot.ranked_rows(ctx, method)
+                            print(f"[startup] re-scored {lg['id']} {method} ({engine})", flush=True)
+    except Exception as exc:  # best effort - the next view re-scores instead
+        print(f"[startup] re-scoring skipped: {exc}", flush=True)
+
+
 def start_season_snapshot_collection() -> None:
     """Run `collect_season_snapshots` on a background thread (app startup)."""
     threading.Thread(target=_collect_season_snapshots_logged, daemon=True).start()

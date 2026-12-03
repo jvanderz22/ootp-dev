@@ -3,8 +3,9 @@
 The attribute models train lazily from training_data/*.csv on first use and then
 cache on the scorer instance. Building a fresh scorer per web request would
 retrain ~13 XGBoost models every time, so hand out memoized instances keyed by
-their constructor arguments. `warm()` is called at server startup to pay the
-training cost once, up front.
+their constructor arguments. `warm()` pays the training cost once, up front -
+the server runs it on a background thread (`start_background_warm`) so it can
+take requests while the models train.
 """
 import threading
 from functools import lru_cache
@@ -18,16 +19,31 @@ from scoring.position_player_scorer import PositionPlayerScorer
 # OOM kill; holding this lock keeps peak usage to one pass at a time.
 HEAVY_SCORING_LOCK = threading.Lock()
 
+# Clear while a background warm-up runs. A scorer handed out meanwhile would
+# train its own copy of every model alongside it, so the lookups wait instead.
+_warmed = threading.Event()
+_warmed.set()
+
+
+def get_position_player_scorer(score_type: str = "potential") -> PositionPlayerScorer:
+    _warmed.wait()
+    return _position_player_scorer(score_type)
+
+
+def get_pitcher_scorer(
+    score_type: str = "potential", rp_multiplier: float = RP_OVERALL_MODIFIER
+) -> PitcherScorer:
+    _warmed.wait()
+    return _pitcher_scorer(score_type, rp_multiplier)
+
 
 @lru_cache(maxsize=None)
-def get_position_player_scorer(score_type: str = "potential") -> PositionPlayerScorer:
+def _position_player_scorer(score_type: str) -> PositionPlayerScorer:
     return PositionPlayerScorer(score_type)
 
 
 @lru_cache(maxsize=None)
-def get_pitcher_scorer(
-    score_type: str = "potential", rp_multiplier: float = RP_OVERALL_MODIFIER
-) -> PitcherScorer:
+def _pitcher_scorer(score_type: str, rp_multiplier: float) -> PitcherScorer:
     return PitcherScorer(type=score_type, rp_multiplier=rp_multiplier)
 
 
@@ -38,10 +54,29 @@ def warm() -> None:
     # A single synthetic player is enough to force every lazy model to train.
     sample = GamePlayers([_SAMPLE_ROW]).game_players[0]
     for score_type in ("potential", "overall"):
-        get_position_player_scorer(score_type).score(sample)
+        _position_player_scorer(score_type).score(sample)
     for score_type in ("potential", "overall"):
         for rp_multiplier in (RP_OVERALL_MODIFIER, RP_OVERALL_MODIFIER - 0.1):
-            get_pitcher_scorer(score_type, rp_multiplier).score(sample)
+            _pitcher_scorer(score_type, rp_multiplier).score(sample)
+
+
+def start_background_warm(then=None) -> None:
+    """Run `warm()` on a background thread, then `then()` if given. Scorer
+    lookups block until the warm-up is done; a failed warm-up only means the
+    models train on first use instead."""
+    _warmed.clear()
+
+    def run():
+        try:
+            warm()
+        except Exception as exc:  # best effort
+            print(f"[startup] model warm-up skipped: {exc}", flush=True)
+        finally:
+            _warmed.set()
+        if then is not None:
+            then()
+
+    threading.Thread(target=run, daemon=True, name="model-warm").start()
 
 
 # Minimal row covering the fields the scorers read; values are mid-scale ratings.

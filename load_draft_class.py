@@ -3,9 +3,6 @@ import getopt
 import os
 import sys
 
-import pandas as pd
-from bs4 import BeautifulSoup
-
 from context import DraftClassContext
 
 VALID_RANKING_METHODS = ("draft_class", "potential", "overall")
@@ -29,6 +26,10 @@ class DatasetFormatError(ValueError):
 
 def create_csv(file_path, draft_class_path):
     """Parse an OOTP HTML scouting report into the dataset CSV shape."""
+    # Imported here so the web server doesn't load them at startup.
+    import pandas as pd
+    from bs4 import BeautifulSoup
+
     header = []
     data = []
     soup = BeautifulSoup(open(file_path), "html.parser")

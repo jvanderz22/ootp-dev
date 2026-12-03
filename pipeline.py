@@ -115,19 +115,27 @@ def class_results(ctx, with_breakdown=False):
     scored now if the class is processed but not by this engine's current model
     yet - say, it was processed before the engine existed, or before a deploy
     changed the model. None if it isn't processed."""
-    from scoring.model_cache import HEAVY_SCORING_LOCK
-
     engine = ranking_engine.current()
     results = results_store.class_results(ctx, with_breakdown, engine)
     if results is not None:
         return results
-    if not _is_processed(ctx):
-        return None
+    score_if_stale(ctx, engine)
+    return results_store.class_results(ctx, with_breakdown, engine)
+
+
+def score_if_stale(ctx, engine) -> bool:
+    """Score a processed class whose stored `engine` run is missing or stale -
+    say a deploy changed the model. Whether it scored."""
+    from scoring.model_cache import HEAVY_SCORING_LOCK
+
+    if not _is_processed(ctx) or _has_current_run(ctx, engine):
+        return False
     with HEAVY_SCORING_LOCK:
         # re-check: a concurrent request may have scored it while we waited
-        if not _has_current_run(ctx, engine):
-            _write_player_scores(ctx, load_player_data(ctx), engine)
-    return results_store.class_results(ctx, with_breakdown, engine)
+        if _has_current_run(ctx, engine):
+            return False
+        _write_player_scores(ctx, load_player_data(ctx), engine)
+    return True
 
 
 def process_class(ctx) -> None:

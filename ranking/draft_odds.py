@@ -39,7 +39,7 @@ from collections import Counter
 from datetime import date
 
 import numpy as np
-from scipy import special, stats
+from scipy import special
 
 from ranking import artifacts, development, playing_time
 

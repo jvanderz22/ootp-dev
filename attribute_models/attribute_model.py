@@ -1,8 +1,9 @@
 from abc import ABC, abstractmethod, abstractproperty
-from sklearn.model_selection import train_test_split
 from models.game_players import PLAYER_FIELDS
-import xgboost as xgb
 import csv
+
+# xgboost is imported where it's used, not here: it drags in scikit-learn and
+# scipy, which together are most of the web server's cold-start import time.
 
 
 class AttributeModel(ABC):
@@ -62,6 +63,8 @@ class AttributeModel(ABC):
             rows.append([getattr(player, mapping[field]) for field in fields])
             row_index.append(i)
         if rows:
+            import xgboost as xgb
+
             predictions = self.model.predict(xgb.DMatrix(rows))
             for j, i in enumerate(row_index):
                 value = float(predictions[j])
@@ -75,6 +78,8 @@ class AttributeModel(ABC):
         return self._model
 
     def create_model(self):
+        import xgboost as xgb
+
         model_properties = self.fields
         independent_variables = []
         y = []
@@ -94,6 +99,8 @@ class AttributeModel(ABC):
             "monotone_constraints": tuple([1 for i in model_properties]),
         }
         if self.test_data is None:
+            from sklearn.model_selection import train_test_split
+
             x_train, x_test, y_train, y_test = train_test_split(
                 independent_variables, y, random_state=1
             )

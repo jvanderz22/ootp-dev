@@ -130,12 +130,12 @@ async def _open_database():
 
 
 async def _warm_models():
-    try:
-        from scoring.model_cache import warm
+    # On a background thread, so the server takes requests while the models
+    # train; then it re-scores any ranking a deploy left stale.
+    from scoring.model_cache import start_background_warm
+    from web.service import rescore_stale_rankings
 
-        warm()
-    except Exception as exc:  # best effort - models train on first request instead
-        print(f"[startup] model warm-up skipped: {exc}")
+    start_background_warm(then=rescore_stale_rankings)
 
 
 async def _collect_season_snapshots():

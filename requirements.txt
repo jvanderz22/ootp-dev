@@ -4,7 +4,10 @@ scikit-learn
 threadpoolctl  # roster/lineup.py (comes with scikit-learn; imported directly)
 pandas
 beautifulsoup4
-xgboost
+# Linux (the Fly image) gets the CPU-only build: the default Linux wheel bundles
+# CUDA + NCCL (~650 MB) that a CPU VM never uses but still loads on every cold start.
+xgboost-cpu; sys_platform == "linux"
+xgboost; sys_platform != "linux"
 
 # Web layer
 ariadne>=0.23,<0.24
