@@ -1,8 +1,9 @@
 """The season sim (plans/season-sim-plan.md): the rest of the season and the
 playoffs, played many times over from each club's ratings-based strength.
 
-- **Games played are banked;** the rest of the schedule is last season's
-  (StatsPlus lists only games played), less what each pair has played.
+- **Games played are banked;** the rest is the season's own schedule, from
+  OOTP's schedule grid report (season/schedule.py), or last season's less
+  what each pair has played when the grid isn't stored.
 - **Each game's odds** come from the clubs' run profiles (season/teams.py),
   the starters in turn, the home park, and the fitted calibration
   (season/fit.py): expected runs each way, Pythagenpat, then the fitted
@@ -21,6 +22,7 @@ import numpy as np
 from season import fit as F
 from season import games as G
 from season import playoffs as P
+from season import schedule as season_schedule
 
 SIMS = 10_000
 CHUNK = 2_000
@@ -32,22 +34,27 @@ class Schedule:
     season: int
     banked: list            # [Game] played this season, before the date
     remaining: list         # [Game] still to play (scores blank)
+    source: str = "grid"    # where the rest came from: "grid" / "last season"
 
 
 def schedule(league, date, base=None) -> Schedule:
     """The season `date` is in, or the next one when its regular season is
-    over: the games banked before `date`, and the rest from last season's
-    schedule."""
+    over: the games banked before `date`, and the rest. The rest is the
+    season's own schedule (season/schedule.py, OOTP's schedule grid) from
+    `date` on when it's stored, else last season's less what's banked."""
     season = int(date[:4])
     played = [g for g in G.read(league, season, base) if g.game_type == G.REGULAR]
     if played and date > played[-1].date and any(g.game_type == G.PLAYOFF for g in G.read(league, season, base)):
         season += 1   # the offseason: next season, nothing banked
         played = []
+    banked = [g for g in played if g.date < date]
+    grid = [g for g in season_schedule.read(league, season, base) if g.game_type == G.REGULAR]
+    if grid:
+        return Schedule(season, banked, [g for g in grid if g.date >= date], "grid")
     template = [g for g in G.read(league, season - 1, base) if g.game_type == G.REGULAR]
     if not template:
-        raise ValueError(f"No {season - 1} schedule in the game log to play {season} from.")
-    banked = [g for g in played if g.date < date]
-    return Schedule(season, banked, _rest(template, banked, season))
+        raise ValueError(f"No {season} schedule stored and no {season - 1} games to play it from.")
+    return Schedule(season, banked, _rest(template, banked, season), "last season")
 
 
 def _rest(template, banked, season) -> list:

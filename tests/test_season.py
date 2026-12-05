@@ -99,3 +99,42 @@ def test_talent_spread_nets_out_luck():
     talent, resid, luck = F.talent_sd(case, list(range(len(games))), q, w)
     # coin flips: whatever spread shows is luck
     assert talent < 0.02 and abs(resid - luck) < 0.02
+
+
+GRID = """<table><tr>
+<td class="gt" align="center">M</td><td class="gt" align="center">D</td>
+<td class="gt" align="center">AAA</td><td class="gt" align="center">BBB</td>
+<td class="gt" align="center">CCC</td><td class="gt" align="center">DDD</td>
+</tr>
+<tr><td class="ge">3</td><td class="ge">30</td>
+<td class="gh"><a href="../teams/team_2.html">BBB</a></td><td class="ga"><a href="../teams/team_1.html">AAA</a></td>
+<td class="go"></td><td class="go"></td></tr>
+<tr><td class="ge">4</td><td class="ge">6</td>
+<td class="ga"><a href="../teams/team_3.html">CCC</a></td><td class="gh"><a href="../teams/team_4.html">DDD</a></td>
+<td class="gh"><a href="../teams/team_1.html">AAA</a></td><td class="ga"><a href="../teams/team_2.html">BBB</a></td></tr>
+<tr><td class="ge">7</td><td class="ge">14</td>
+<td class="gh"><a href="../teams/team_4.html">DDD</a></td><td class="go"></td>
+<td class="go"></td><td class="ga"><a href="../teams/team_1.html">AAA</a></td></tr>
+</table>"""
+
+
+def test_schedule_grid_reads_home_and_spring_training():
+    from season import schedule as SC
+
+    games = SC.parse(GRID, 2043)
+    got = [(g.date, g.home, g.away, g.game_type) for g in games]
+    # a gh cell: the column's club is home; 3/30 is before the break, so spring
+    assert got == [("2043-03-30", 1, 2, SC.SPRING),
+                   ("2043-04-06", 2, 4, G.REGULAR), ("2043-04-06", 3, 1, G.REGULAR),
+                   ("2043-07-14", 1, 4, G.REGULAR)]
+
+
+def test_regular_season_starts_after_the_spring_break_not_the_all_star_break():
+    from datetime import date
+
+    from season import schedule as SC
+
+    days = [date(2043, 3, 30), date(2043, 3, 31), date(2043, 4, 6), date(2043, 7, 10), date(2043, 7, 15)]
+    assert SC.regular_start(days) == date(2043, 4, 6)
+    # no spring training on the grid: everything is the regular season
+    assert SC.regular_start([date(2043, 4, 6), date(2043, 4, 7), date(2043, 7, 15)]) == date(2043, 4, 6)

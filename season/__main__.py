@@ -42,7 +42,9 @@ def main(argv=None):
     teams = F.teams_for(args.league, date, path, base)
     result = sim.run(args.league, date, teams, base, sims=args.sims, seed=args.seed)
     banked = sum(b[0] for b in result.banked.values())
-    print(f"{args.league} from {date} ({path.name}): {args.sims:,} sims, {banked} games banked\n")
+    source = sim.schedule(args.league, date, base).source
+    print(f"{args.league} from {date} ({path.name}): {args.sims:,} sims, {banked} games banked, "
+          f"the rest from {'the schedule grid' if source == 'grid' else source + chr(39) + 's schedule'}\n")
     print(report(result))
 
 

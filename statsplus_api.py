@@ -346,13 +346,38 @@ def fetch_players(league_url: str, auth, timeout: float = 60.0) -> str:
     return _get_api_text(_api_url(league_url, "players"), auth, timeout=timeout)
 
 
-def fetch_game_history(league_url: str, auth, timeout: float = 120.0) -> str:
-    """Raw CSV text from `GET /api/gamehistory/`: every big-league game ever
-    played (no future games, and `?year=` returns nothing). Checked live
-    2026-12-05: `runs0` / `starter0` are the AWAY club's and `runs1` /
-    `starter1` the home club's, the reverse of the public client's notes.
-    Read it through `season.games`, which names the sides."""
-    return _get_api_text(_api_url(league_url, "gamehistory"), auth, timeout=timeout)
+def fetch_game_history(league_url: str, auth, year=None, timeout: float = 120.0) -> str:
+    """Raw CSV text from `GET /api/gamehistory/`: big-league games played,
+    every season or one `year`. No unplayed games, by any filter (checked
+    live 2026-12-05). One request every 5 minutes per team: an early one
+    comes back as "Request too soon" text, which parses to no games.
+    `runs0` / `starter0` are the AWAY club's and `runs1` / `starter1` the
+    home club's (the wiki agrees; the public client's notes have it
+    backwards). Read it through `season.games`, which names the sides."""
+    params = {"year": int(year)} if year is not None else None
+    return _get_api_text(_api_url(league_url, "gamehistory"), auth, params=params, timeout=timeout)
+
+
+def schedule_grid_url(league_url: str, league_id) -> str:
+    """OOTP's HTML report of the season's schedule, as StatsPlus hosts it:
+    one row a date, one column a club (season.schedule)."""
+    return (normalize_league_url(league_url).rstrip("/")
+            + f"/reports/news/html/leagues/league_{int(league_id)}_schedule_grid.html")
+
+
+def fetch_schedule_grid(league_url: str, league_id, timeout: float = 60.0) -> str:
+    """The schedule grid's HTML. A public static page: no auth is sent."""
+    import httpx
+
+    url = schedule_grid_url(league_url, league_id)
+    try:
+        resp = httpx.get(url, headers={"User-Agent": _USER_AGENT, "Accept": "text/html"},
+                         timeout=timeout, follow_redirects=True)
+    except httpx.HTTPError as exc:
+        raise StatsPlusError(f"Couldn't reach {url}: {exc}") from exc
+    if resp.status_code != 200:
+        raise StatsPlusError(f"{url} answered HTTP {resp.status_code}.")
+    return resp.text
 
 
 def fetch_league_date(league_url: str, auth, timeout: float = 30.0) -> str:

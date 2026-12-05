@@ -4,7 +4,7 @@
     $DATA_DIR/league_stats/<league>/games/<season>.csv   one row a game, sides named
     $DATA_DIR/league_stats/<league>/lgdata.json         clubs, leagues, divisions
 
-    python -m season.games <league_id>     fetch and store both
+    python -m season.games <league_id> [--season 2043]     fetch and store both
 
 Fetch on the Fly machine, never against a copied app.db: a StatsPlus token
 over a week old rotates on its next use and the old one dies at once.
@@ -150,15 +150,19 @@ def clubs(lgdata: dict) -> dict:
             for t in lgdata["teams"] if t["league_id"] == top and t.get("parent_team_id", 0) == 0}
 
 
-def pull(league: dict, auth=None, base=None, log=print) -> list:
+def pull(league: dict, auth=None, base=None, log=print, season=None) -> list:
     """Fetch and store the game log and lgdata for `league` (a `web/leagues.py`
-    dict). Every season is rewritten: it's one call either way."""
+    dict): every season, or just `season` (what a sim needs to bank the
+    games played so far)."""
     if auth is None:
         from web.leagues import statsplus_auth
 
         auth = statsplus_auth(league)
     url = league["league_url"]
-    games = parse(statsplus_api.fetch_game_history(url, auth))
+    text = statsplus_api.fetch_game_history(url, auth, year=season)
+    if "too soon" in text[:200].lower():
+        raise RuntimeError(f"StatsPlus: {text.strip()[:120]}")
+    games = parse(text)
     written = write(league["id"], games, base)
     written.append(write_lgdata(league["id"], statsplus_api.fetch_league_data(url, auth), base))
     log(f"{len(games)} games, seasons {games[0].season}-{games[-1].season}" if games else "no games")
@@ -168,6 +172,7 @@ def pull(league: dict, auth=None, base=None, log=print) -> list:
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("league_id")
+    p.add_argument("--season", type=int, help="only this season (default: every one)")
     args = p.parse_args(argv)
 
     from web.leagues import get_league, has_statsplus_auth
@@ -175,7 +180,7 @@ def main(argv=None) -> None:
     league = get_league(args.league_id)
     if not league or not league.get("league_url") or not has_statsplus_auth(league):
         sys.exit(f"League {args.league_id!r} isn't set up with a StatsPlus URL and API token.")
-    pull(league)
+    pull(league, season=args.season)
 
 
 if __name__ == "__main__":

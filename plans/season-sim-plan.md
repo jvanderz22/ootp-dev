@@ -105,6 +105,12 @@ This is the fit that "regressed however is most appropriate" comes down to.
   injuries a snapshot records at each refresh. Prone levels next to each
   other are smoothed, so a thin level borrows from them. Pitchers and
   hitters are fitted apart if the data supports it.
+- **By league** (your note, 2026-12-05): leagues run different injury
+  settings, so each league's rates come from its own data, like the
+  calibration. Pooling across leagues could at most borrow the shape across
+  Prone levels, and only if the data shows the leagues share it. The rates
+  live in the league's calibration, and the talent sd is refit per league
+  with injuries in.
 - **In a sim,** each player gets injuries drawn at his rate, with lengths
   drawn too. Players hurt now come back on their return date.
 - **Depth:** a missing regular costs his next-man-up difference
@@ -157,11 +163,59 @@ This is the fit that "regressed however is most appropriate" comes down to.
 The game log (checked live 2026-12-05):
 - **Every big-league game since the league began:** yfmlb from 2020
   (58,502 games), WBF from 2100 (75,028). `game_type` 0 is the regular
-  season, 3 the playoffs. One call returns all of it; `?year=` returns
-  nothing.
-- **No schedule.** Only games already played are listed. The sims play
-  last season's schedule (same matchups and home/away), less the games
-  already played between each pair.
+  season, 3 the playoffs. One call returns all of it. `?year=`, `?lid=`,
+  `?start=` and `?end=` narrow it (the wiki). One request every 5 minutes
+  per team; an early one answers "Request too soon", which is why the first
+  `?year=` try looked empty.
+- **No schedule anywhere in the API** (second pass, 2026-12-05):
+  - The wiki's full endpoint list has none.
+  - `/gamehistory/` from today to the end of the season returns only the
+    header, in both leagues.
+  - `/lgdata/` standings have games played and, in yfmlb, `magic_number`
+    163 on opening day, but no opponents.
+  - The website's pages (`/team/53?page=schedule`) answer automated
+    fetches with 403, and getting around the bot filter isn't on.
+- **The schedule grid (your find, 2026-12-05):** OOTP's own HTML reports
+  on StatsPlus are public static files, and
+  `reports/news/html/leagues/league_<lid>_schedule_grid.html` has the whole
+  season on one page (yfmlb league 153, WBF 100; `season/schedule.py`):
+  - One row a date (month and day, no year), one column a club. A cell
+    names the opponent and links his club id. `gh` means the column's club
+    is home, `ga` away, `go` an off day. All 6,144 yfmlb cells agree with
+    their mirror cell, and on 4/10 the `gh` clubs are the scoreboard's home
+    clubs.
+  - It includes spring training (3/2–4/2 in both leagues). The regular
+    season starts after the first league-wide break of 2+ days before May:
+    yfmlb 2043 has 480 spring games, then 2,592 regular-season games from
+    4/6 to 10/4, 162 a club.
+  - Checked against WBF 2122's 1,839 games played: 99.9% are on the grid on
+    the same day with the same home club, and every grid game up to the
+    league date was played.
+  - Stored per season (`league_stats/<league>/schedule/<season>.csv`,
+    `python -m season.schedule <league> <season>`). The sims play the grid
+    from the forecast date on, after the games banked.
+- **Fallback, when no grid is stored:** last season's schedule (same
+  matchups and home/away), less the games already played between each
+  pair. Its cost was measured by projecting a season on its real schedule
+  and on the year before's:
+
+  | Projected from | Games left | Wins off per club, sd | Most off |
+  |---|---|---|---|
+  | yfmlb opening day 2042 | 2593 | 1.0 | 2.1 |
+  | WBF opening day 2121 | 3241 | 1.3 | 2.5 |
+  | WBF 2121-06-06 | 2157 | 1.1 | 3.0 |
+
+  The schedule is redrawn every season: 77–90% of yfmlb's home/away
+  pairings repeat year to year and almost none of the dates, while WBF
+  repeats 83–99%. The format itself changes too (yfmlb went from 20 games
+  within a division in 2040 to 16–18 in 2041), and the interleague
+  opponents rotate, so the real schedule can't be rebuilt from the
+  league's structure.
+- **`/ballparks/`** (JSON) has OOTP's own park factors for every club:
+  `avg_r` / `avg_l` (by batter hand), `d`, `t`, `hr_r` / `hr_l`, plus
+  capacity, roof and surface. They're the game's settings, so they can
+  replace the parks fitted from home/road runs (yfmlb's are real, WBF's
+  near neutral either way).
 - **`runs0` / `starter0` are the away club's,** `runs1` / `starter1` the
   home club's, the reverse of the public client's notes. This was checked
   against the 2042 stats: runs scored match club by club, and `starter0`
@@ -312,6 +366,8 @@ home +0.14, slope 0.95.
   (WBF) playoff spots and one title a sim.
 - A few WBF clubs play 163–165: a banked game between clubs last season
   never paired comes off the rest only when both clubs are over their count.
+  With the schedule grid stored (since 2026-12-05) every club plays
+  161–162 and the rest is the real schedule.
 
 ### Left for later
 
