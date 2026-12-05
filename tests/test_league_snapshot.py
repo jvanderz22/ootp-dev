@@ -626,19 +626,3 @@ def test_the_snapshot_keeps_each_players_roster_status(snapshot_csvs):
         ("1", "1", "SP", "4", "")
     assert (bat["is_active"], bat["on_40_man"], bat["pitcher_role"], bat["injury_days"]) == ("1", "", "", "0")
 
-
-def test_startup_rescores_league_rankings_a_deploy_left_stale(built_ctx, monkeypatch):
-    import ranking_engine
-    from ranking import manifest
-    from web.service import rescore_stale_rankings
-
-    for method in league_snapshot.LEAGUE_RANKING_METHODS:
-        ranked_rows(built_ctx, method)
-    monkeypatch.setattr(manifest, "model_version", lambda: "next-model")
-    assert not league_snapshot.ranked_method_is_fresh(built_ctx, "overall")
-
-    rescore_stale_rankings()
-
-    for engine in ranking_engine.ENGINES:
-        with ranking_engine.using(engine):
-            assert all(league_snapshot.ranked_method_is_fresh(built_ctx, m) for m in league_snapshot.LEAGUE_RANKING_METHODS)

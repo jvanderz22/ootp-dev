@@ -131,11 +131,11 @@ async def _open_database():
 
 async def _warm_models():
     # On a background thread, so the server takes requests while the models
-    # train; then it re-scores any ranking a deploy left stale.
+    # train. Nothing heavier runs at startup: on a shared CPU a long job spends
+    # the burst credit and the whole machine drops to its throttled baseline.
     from scoring.model_cache import start_background_warm
-    from web.service import rescore_stale_rankings
 
-    start_background_warm(then=rescore_stale_rankings)
+    start_background_warm()
 
 
 async def _collect_season_snapshots():
