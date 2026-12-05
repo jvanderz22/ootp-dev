@@ -18,6 +18,7 @@ web_config.json
 leagues.json
 
 # python
+model_fingerprint.txt
 __pycache__/
 *.pyc
 .pytest_cache/

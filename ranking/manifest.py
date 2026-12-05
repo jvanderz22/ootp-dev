@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 # deploy that changes the model shows up without reprocessing anything.
 MODEL_PACKAGES = ("attribute_models", "modifiers", "models", "rankers", "ranking", "scoring", "utils")
 MODEL_DATA = ("ranking/artifacts/*.json", "ranking/artifacts/leagues/*/*.json", "training_data/*.csv")
+# The model's version by what it scores (ranking/fingerprint.py), written by the
+# Docker build. Without it - local runs - the source hash stands in.
+FINGERPRINT_FILE = ROOT / "model_fingerprint.txt"
 
 
 @lru_cache(maxsize=None)
@@ -28,6 +31,18 @@ def _hash_dir(path: str) -> str:
 
 @lru_cache(maxsize=None)
 def model_version() -> str:
+    """What a stored run must have been scored by to be current: the build's
+    fingerprint of the model's scores, so a deploy that changes no score leaves
+    every stored ranking current - else the hash of the model's source."""
+    if FINGERPRINT_FILE.is_file():
+        fingerprint = FINGERPRINT_FILE.read_text().strip()
+        if fingerprint:
+            return fingerprint
+    return source_version()
+
+
+@lru_cache(maxsize=None)
+def source_version() -> str:
     files = [
         f for package in MODEL_PACKAGES for f in (ROOT / package).rglob("*.py")
         if "__pycache__" not in f.parts and "fitting" not in f.relative_to(ROOT).parts

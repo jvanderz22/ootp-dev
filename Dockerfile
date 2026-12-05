@@ -37,6 +37,12 @@ COPY utils/ ./utils/
 COPY training_data/ ./training_data/
 COPY web/ ./web/
 
+# Version the model by its scores, not its source (ranking/fingerprint.py): a
+# deploy that changes no score then leaves the stored rankings current instead
+# of re-scoring every league on the shared CPU. A failure here writes nothing,
+# and the source hash versions the model as before.
+RUN DATA_DIR=/tmp/fingerprint-data python -m ranking.fingerprint model_fingerprint.txt
+
 COPY --from=frontend /app/frontend/dist/draft-web/browser ./frontend/dist/draft-web/browser
 
 RUN mkdir -p /data
