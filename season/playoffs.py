@@ -34,8 +34,49 @@ HOME = {
 }
 
 
-def format_for(league_id) -> Format:
+def format_for(league_id, stored=None) -> Format:
+    """The league's setting (`stored`, a dict as `to_dict` gives) when it has
+    one, else its built-in format, else the default."""
+    if stored:
+        return from_dict(stored)
     return FORMATS.get(league_id, DEFAULT)
+
+
+def to_dict(fmt: Format) -> dict:
+    return {"per_league": fmt.per_league, "byes": fmt.byes, "series": list(fmt.series), "reseed": fmt.reseed}
+
+
+def rounds(per_league, byes) -> int:
+    """Rounds within a league (to the pennant), or 0 when the bracket doesn't
+    come out even: after round 1 the clubs left must be a power of two."""
+    if per_league < 2 or not 0 <= byes < per_league or (per_league - byes) % 2:
+        return 0
+    left = byes + (per_league - byes) // 2
+    if left & (left - 1):
+        return 0
+    return 1 + left.bit_length() - 1
+
+
+def from_dict(value) -> Format:
+    """A Format from a setting, checked: raises ValueError with what's wrong."""
+    try:
+        per_league = int(value["per_league"])
+        byes = int(value.get("byes") or 0)
+        series = tuple(int(x) for x in value["series"])
+        reseed = bool(value.get("reseed", True))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("A playoff format needs clubs per league, byes and series lengths.") from exc
+    n = rounds(per_league, byes)
+    if not n:
+        raise ValueError(f"{per_league} clubs with {byes} byes doesn't make a bracket.")
+    if len(series) != n + 1:
+        raise ValueError(f"{per_league} clubs with {byes} byes plays {n + 1} rounds (the final too), "
+                         f"not {len(series)}.")
+    if any(x < 1 or x % 2 == 0 or x > 9 for x in series):
+        raise ValueError("Series lengths are odd, 1 to 9.")
+    if byes and not reseed:
+        raise ValueError("A bracket with byes reseeds after round 1.")
+    return Format(per_league, byes, series, reseed)
 
 
 def bracket(n) -> list:

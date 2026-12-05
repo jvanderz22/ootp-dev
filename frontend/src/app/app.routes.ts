@@ -109,6 +109,11 @@ export const routes: Routes = [
                   import('./pages/roster-war/roster-war').then((m) => m.RosterWarPage),
               },
               {
+                path: 'standings',
+                loadComponent: () =>
+                  import('./pages/standings/standings').then((m) => m.StandingsPage),
+              },
+              {
                 path: 'systems',
                 loadComponent: () =>
                   import('./pages/system-rankings/system-rankings').then(

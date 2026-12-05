@@ -280,9 +280,40 @@ token rotation (fly-data notes).
 | 5 | Playoffs: per-league format setting, playoff rotation and pen, title odds |
 | 6 | App: a League → Standings tab (projected W-L, run diff, odds), on a button, stored |
 
-Steps 0, 1, 2, 3 and 5 built 2026-12-05 (below). Next: step 4 (injuries),
-then step 6 (the app), with the playoff format moving into the league's
-settings there.
+Steps 0, 1, 2, 3, 5 and 6 built 2026-12-05 (below). Next: step 4
+(injuries, per league: the leagues' injury settings differ).
+
+### The app (step 6)
+
+- **League → Standings** (`pages/standings/`). Each division shows the
+  record so far (once games are played), projected W and L, the 10–90 range
+  of wins, RS and RA, then Div, Post, Bye (formats with byes), Pen and
+  Title. On phones: nicknames, with the record and range under the club,
+  and W, Div, Post and Title.
+- **Runs on the Simulate button.** `simulateSeason` → `web/service.py`
+  `simulate_season`:
+  - the Best 26 run profiles: solves the league first when it hasn't been
+  - pulls this season's games (every season the first time) and the
+    schedule grid
+  - 10,000 sims, stored as `season.json` in the snapshot dir
+- **Stamped** by the rosters stamp, the `season/` code hash and the playoff
+  format. `leagueSeason` never runs and reports `stale`. Progress shows
+  under `leagueScoringProgress(method: "season")`.
+- **The run profiles come with the Roster pages.** The Best 26 solve's
+  background pages job reads each club's offense from its stored best
+  orders and writes `season-teams.json`. A batting-order search costs about
+  0.6s a lineup on Fly, so the sim never searches.
+- **Pulls are tolerant.** StatsPlus allows one game-log pull every 5
+  minutes per team. A refused pull is fine when games are stored. With no
+  grid, the sim falls back to last season's schedule, shown as an "Est.
+  schedule" chip.
+- **Playoff format is a league setting** (Settings → league → Playoffs):
+  - Built-in, or clubs a league, byes, series ("3/5/7/7") and reseed
+  - checked by `season/playoffs.from_dict`
+  - stored in `leagues.playoff_format` (migration 13)
+- **Checked on real data** (a scratch copy, the 2043-04-06 snapshot): 67s
+  including the Best 26 solve, using the grid. Same numbers as the CLI
+  (Toronto 94.5).
 
 ## Built (2026-12-05)
 
@@ -294,8 +325,9 @@ settings there.
 | `season/games.py` | Fetch and store the game log (`league_stats/<league>/games/<season>.csv`, sides named) and lgdata; `python -m season.games <league>` on the machine |
 | `season/teams.py` | Each club's run profile from its best 26: offense vs each starter hand (Markov runs of the best order), the five starters (ERA, innings by stamina), the pen's ERA, fielding runs |
 | `season/fit.py` | Park factors, the runs and wins fits, the leave-one-out checks; writes `season/artifacts/calibration_v1.json`; `python -m season.fit --data-dir fly_data` |
-| `season/sim.py` | Schedule (banked + last season's rest), game odds, talent draws, wins, division / playoff / bye / pennant / title odds |
-| `season/playoffs.py` | The formats (yfmlb, WBF) and the bracket, every sim at once |
+| `season/sim.py` | Schedule (banked + the grid's rest, else last season's), game odds, talent draws, wins, division / playoff / bye / pennant / title odds |
+| `season/schedule.py` | The season's schedule from OOTP's schedule grid report (`league_stats/<league>/schedule/<season>.csv`), spring training split off |
+| `season/playoffs.py` | The formats (yfmlb, WBF, or the league's own setting) and the bracket, every sim at once |
 
 Fixed on the way: the roster solve read every league's players with the
 default (yfmlb) models. `roster/inputs.read` now takes the league, so WBF's

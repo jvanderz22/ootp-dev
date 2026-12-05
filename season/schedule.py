@@ -31,6 +31,8 @@ from season import games as G
 SPRING = 2      # StatsPlus's game_type for spring training
 BREAK_DAYS = 2
 BREAK_BEFORE = "05-01"
+# a grid with fewer games a club than this isn't a season's schedule
+MIN_GAMES_A_CLUB = 100
 
 _ROW = re.compile(r"<tr>\s*(<td class=\"g[et]\".*?)</tr>", re.S)
 _CELL = re.compile(r'<td class="(g[a-z])"[^>]*>(.*?)</td>', re.S)
@@ -131,7 +133,12 @@ def pull(league: dict, season: int, base=None) -> Path:
     season its league file is in)."""
     lgdata = G.read_lgdata(league["id"], base)
     html = statsplus_api.fetch_schedule_grid(league["league_url"], G.top_league(lgdata))
-    return write(league["id"], season, parse(html, season), base)
+    games = parse(html, season)
+    clubs = G.clubs(lgdata)
+    regular = [g for g in games if g.game_type == G.REGULAR]
+    if len(regular) < MIN_GAMES_A_CLUB * len(clubs) / 2:
+        raise GridError(f"{len(regular)} regular-season games on the grid for {len(clubs)} clubs.")
+    return write(league["id"], season, games, base)
 
 
 def main(argv=None) -> None:

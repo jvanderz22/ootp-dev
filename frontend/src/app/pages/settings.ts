@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api';
 import { ClassStore } from '../core/class-store';
 import { LeagueStore } from '../core/league-store';
-import { GameLeagueOption, League, LeagueModel, LeagueTeam } from '../core/api.types';
+import { GameLeagueOption, League, LeagueModel, LeagueTeam, PlayoffFormat } from '../core/api.types';
 
 const MODEL_LABELS: Record<LeagueModel['key'], string> = {
   hitting: 'Hitting',
@@ -39,6 +39,39 @@ interface LeagueDraft {
   gameLeagueIdsText: string;
   /** The user's org here ('' = none): the Org tab's default. */
   myOrgId: string;
+  /** The season sim's playoffs: the built-in format, or these fields. */
+  playoffs: PlayoffDraft;
+}
+
+interface PlayoffDraft {
+  builtIn: boolean;
+  perLeague: number;
+  byes: number;
+  /** "3/5/7/7": each round's series length, the final last */
+  series: string;
+  reseed: boolean;
+  /** as loaded: save sends the format only when it changed */
+  loaded: string;
+}
+
+function playoffDraft(f: PlayoffFormat | null | undefined, custom: boolean): PlayoffDraft {
+  const fmt = f ?? { perLeague: 6, byes: 2, series: [3, 5, 7, 7], reseed: true };
+  const d = { builtIn: !custom, perLeague: fmt.perLeague, byes: fmt.byes, series: fmt.series.join('/'), reseed: fmt.reseed, loaded: '' };
+  d.loaded = playoffKey(d);
+  return d;
+}
+
+function playoffKey(d: PlayoffDraft): string {
+  return d.builtIn ? 'built-in' : JSON.stringify(playoffFormat(d));
+}
+
+function playoffFormat(d: PlayoffDraft): PlayoffFormat {
+  return {
+    perLeague: Number(d.perLeague),
+    byes: Number(d.byes),
+    series: (d.series || '').split(/[^\d]+/).filter(Boolean).map(Number),
+    reseed: !!d.reseed,
+  };
 }
 
 function emptyDraft(): LeagueDraft {
@@ -52,6 +85,7 @@ function emptyDraft(): LeagueDraft {
     hasApiToken: false,
     gameLeagueIdsText: '',
     myOrgId: '',
+    playoffs: playoffDraft(null, false),
   };
 }
 
@@ -225,6 +259,35 @@ type SettingsTab = 'leagues' | 'classes';
                 />
               </label>
             </fieldset>
+            @if (d.id) {
+              <fieldset class="playoffs">
+                <legend>Playoffs</legend>
+                <label class="row">
+                  <input type="checkbox" name="lpbuiltin" [(ngModel)]="d.playoffs.builtIn" />
+                  Built-in
+                </label>
+                @if (!d.playoffs.builtIn) {
+                  <div class="row">
+                    <label>
+                      Clubs a league
+                      <input name="lpper" type="number" min="2" max="16" [(ngModel)]="d.playoffs.perLeague" />
+                    </label>
+                    <label>
+                      Byes
+                      <input name="lpbyes" type="number" min="0" max="8" [(ngModel)]="d.playoffs.byes" />
+                    </label>
+                    <label>
+                      Series
+                      <input name="lpseries" [(ngModel)]="d.playoffs.series" placeholder="3/5/7/7" autocomplete="off" />
+                    </label>
+                  </div>
+                  <label class="row">
+                    <input type="checkbox" name="lpreseed" [(ngModel)]="d.playoffs.reseed" />
+                    Reseed
+                  </label>
+                }
+              </fieldset>
+            }
             <fieldset>
               <legend>Classes in this league</legend>
               @if (classStore.classes().length === 0) {
@@ -345,6 +408,8 @@ type SettingsTab = 'leagues' | 'classes';
       padding: 12px 14px;
     }
     legend { padding: 0 6px; font-weight: 600; }
+    .playoffs .row { flex-wrap: wrap; align-items: flex-end; }
+    .playoffs .row input:not([type='checkbox']) { width: 90px; }
     small { line-height: 1.4; }
     code { background: var(--bg-elev-2); padding: 1px 4px; border-radius: 4px; }
     .leagues { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
@@ -441,6 +506,7 @@ export class SettingsPage implements OnInit {
       hasApiToken: l.hasApiToken,
       gameLeagueIdsText: (l.gameLeagueIds ?? []).join(', '),
       myOrgId: l.myOrgId ?? '',
+      playoffs: playoffDraft(l.playoffFormat, l.playoffFormatCustom),
     });
     void this.loadGameLeagues(l.id);
     void this.loadOrgs(l.id);
@@ -503,7 +569,17 @@ export class SettingsPage implements OnInit {
       gameLeagueIds: parseLeagueIds(d.gameLeagueIdsText),
     };
     try {
-      if (d.id) await this.api.updateLeague({ id: d.id, ...input, myOrgId: d.myOrgId });
+      if (d.id) {
+        const p = d.playoffs;
+        const changed = playoffKey(p) !== p.loaded;
+        await this.api.updateLeague({
+          id: d.id,
+          ...input,
+          myOrgId: d.myOrgId,
+          ...(changed && p.builtIn ? { resetPlayoffFormat: true } : {}),
+          ...(changed && !p.builtIn ? { playoffFormat: playoffFormat(p) } : {}),
+        });
+      }
       else await this.api.createLeague(input);
       await Promise.all([this.leagueStore.reload(), this.classStore.reload()]);
       this.draft.set(null);

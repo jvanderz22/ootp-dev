@@ -71,14 +71,17 @@ def _hand(throws) -> str:
     return "vL" if (throws or "").upper().startswith("L") else "vR"
 
 
-def profile(org, name, plan, model=None) -> Team:
-    """`plan` a roster/plan.py Plan."""
+def profile(org, name, plan, model=None, offense=None) -> Team:
+    """`plan` a roster/plan.py Plan. `offense` ({hand: runs a game}) when the
+    best orders' runs are already known (a stored Roster page has them),
+    else they're searched here (about 0.6s a lineup)."""
     model = model or value.load()
-    offense = {}
+    offense = dict(offense or {})
     defense = 0.0
     for hand in HANDS:
         lineup = plan.lineups.lineups.get(hand) or []
-        offense[hand] = lineup_program.best(lineup, hand)["runs"] if len(lineup) >= 2 else 0.0
+        if hand not in offense:
+            offense[hand] = lineup_program.best(lineup, hand)["runs"] if len(lineup) >= 2 else 0.0
         fielding_war = sum(x.fielding.get(pos, 0.0) for pos, x in lineup)
         defense += HAND_WEIGHT[hand] * fielding_war / model.hitter["per_defense_run"] / lineup_program.GAMES
     rotation = [Starter(p.id, p.name, _hand(p.throws), p.starter_era.get("all", HOLE_ERA),

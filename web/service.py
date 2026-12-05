@@ -2,6 +2,7 @@
 keeps all storage / pipeline access in one place."""
 import asyncio
 import csv
+import dataclasses
 import json
 import os
 import queue
@@ -531,6 +532,7 @@ def update_league(
     game_league_ids=None,
     my_org_id=None,
     api_token=None,
+    playoff_format=None,
 ):
     token, expires = None, None
     if leagues.clean_token(api_token):
@@ -543,7 +545,7 @@ def update_league(
         league = leagues.update_league(
             id, name, league_url, default_lid, class_names, sessionid, csrftoken,
             game_league_ids=game_league_ids, my_org_id=my_org_id,
-            api_token=token, token_expires=expires,
+            api_token=token, token_expires=expires, playoff_format=playoff_format,
         )
     except ValueError as exc:
         raise InvalidInput(str(exc)) from exc
@@ -993,6 +995,8 @@ def roster_orders(league_id: str, org_id: str, view: str = "best", hand: str = "
 # solve, even after a restart. A page is good for the stamp it was built on.
 _ROSTER_PAGES_DIR = "roster-pages"
 _roster_pages_lock = threading.Lock()
+# (league, view) -> set once the last solve's pages job is done
+_roster_pages_done: dict = {}
 
 
 def _in_background(fn, *args) -> None:
@@ -1014,24 +1018,39 @@ def _stored_roster_page(ctx, view: str, org: str, stamp) -> "dict | None":
     return hit["page"] if fresh else None
 
 
-def _write_roster_pages(ctx, view: str, stamp, plans: dict, url) -> None:
+def _write_roster_pages(ctx, view: str, stamp, plans: dict, url, done=None) -> None:
     """Each org's Roster page payload from `plans` ({org: Plan}), one at a
-    time (one job at a time across leagues)."""
+    time (one job at a time across leagues). The Best 26 pages also give each
+    club's season-sim run profile (season/teams.py), its offense read off the
+    page's best orders, all written together in season-teams.json. `done` (an
+    Event) is set at the end, pages written or not."""
     from roster import plan as roster_plan
 
-    with _roster_pages_lock:
-        folder = ctx.snapshot_dir / _ROSTER_PAGES_DIR
-        folder.mkdir(exist_ok=True)
-        for org, plan in plans.items():
-            try:
-                page = roster_plan.payload(plan, url)
-            except Exception as exc:  # the page solves on demand instead
-                print(f"[roster pages {view} {org}] {exc}", flush=True)
-                continue
-            path = _roster_page_path(ctx, view, org)
-            tmp = path.with_suffix(".tmp")
-            tmp.write_text(json.dumps({"stamp": stamp, "version": roster_plan.PAGE_VERSION, "page": page}))
-            tmp.replace(path)
+    try:
+        with _roster_pages_lock:
+            folder = ctx.snapshot_dir / _ROSTER_PAGES_DIR
+            folder.mkdir(exist_ok=True)
+            profiles = {}
+            for org, plan in plans.items():
+                try:
+                    page = roster_plan.payload(plan, url)
+                except Exception as exc:  # the page solves on demand instead
+                    print(f"[roster pages {view} {org}] {exc}", flush=True)
+                    continue
+                path = _roster_page_path(ctx, view, org)
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text(json.dumps({"stamp": stamp, "version": roster_plan.PAGE_VERSION, "page": page}))
+                tmp.replace(path)
+                if view == "best":
+                    profiles[org] = (plan, {l["hand"]: l["runs"] for l in page["lineups"]})
+            if view == "best" and profiles:
+                try:
+                    _write_season_teams(ctx, stamp, profiles)
+                except Exception as exc:  # the season sim builds them itself
+                    print(f"[season teams] {exc}", flush=True)
+    finally:
+        if done is not None:
+            done.set()
 
 
 def roster_moves(league_id: str, org_id: str):
@@ -1203,9 +1222,262 @@ def solve_league_rosters(league_id: str, view: str = "best", on_progress=None):
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(out))
         tmp.replace(path)
-        _in_background(_write_roster_pages, ctx, view, stamp, plans, url)
+        done = threading.Event()
+        _roster_pages_done[key] = done
+        _in_background(_write_roster_pages, ctx, view, stamp, plans, url, done)
         _league_rosters[key] = out
         return {**out, "stale": False}
+
+
+# ------------------------------------------------------------------ season sim
+# plans/season-sim-plan.md. Each club's run profile comes out of the Best 26
+# solve (season-teams.json, written with its Roster pages); the sims run on
+# the Simulate button - this season's games and its schedule grid pulled,
+# then 10,000 seasons, a few seconds - and are kept in season.json, stamped
+# like the league solve plus the season code and the playoff format.
+_SEASON_TEAMS_FILE = "season-teams.json"
+_SEASON_FILE = "season.json"
+_season_cache: dict = {}
+_season_locks: dict = {}
+_season_code: list = []
+# how long Simulate waits on the Roster pages job for the profiles
+_SEASON_TEAMS_WAIT = 600
+
+
+def _season_code_version() -> str:
+    """A hash of the season package and its calibration."""
+    if not _season_code:
+        import hashlib
+        from pathlib import Path
+
+        import season
+
+        h = hashlib.sha1()
+        root = Path(season.__file__).resolve().parent
+        for f in sorted(root.rglob("*")):
+            if f.suffix in (".py", ".json") and "__pycache__" not in f.parts:
+                h.update(str(f.relative_to(root)).encode())
+                h.update(f.read_bytes())
+        _season_code.append(h.hexdigest()[:12])
+    return _season_code[0]
+
+
+def _season_teams_stamp(rosters_stamp) -> list:
+    return [*rosters_stamp, _season_code_version()]
+
+
+def _write_season_teams(ctx, rosters_stamp, profiles: dict) -> None:
+    """`profiles` {org: (Plan, {hand: best order's runs})}."""
+    from ranking import value
+    from season import teams as season_teams
+
+    model = value.load(league=ctx.league_id)
+    names = _team_display_names(ctx)
+    teams = {int(org): season_teams.profile(org, names.get(str(org), str(org)), plan, model, offense)
+             for org, (plan, offense) in profiles.items()}
+    out = {"stamp": _season_teams_stamp(rosters_stamp),
+           "teams": {str(o): dataclasses.asdict(t) for o, t in teams.items()}}
+    path = ctx.snapshot_dir / _SEASON_TEAMS_FILE
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(out))
+    tmp.replace(path)
+
+
+def _read_season_teams(ctx, stamp) -> "dict | None":
+    from season import teams as season_teams
+
+    try:
+        hit = json.loads((ctx.snapshot_dir / _SEASON_TEAMS_FILE).read_text())
+    except (OSError, ValueError):
+        return None
+    if hit.get("stamp") != stamp:
+        return None
+    return {int(o): season_teams.Team.from_dict(d) for o, d in hit["teams"].items()}
+
+
+def _season_teams(league_id, lg, ctx, meta, progress) -> dict:
+    """Every club's run profile for the current snapshot: from the Best 26
+    solve's pages job, solving first when the league isn't solved."""
+    from roster import league as league_program
+
+    rosters_stamp = _rosters_stamp(lg, meta)
+    stamp = _season_teams_stamp(rosters_stamp)
+    got = _read_season_teams(ctx, stamp)
+    if got:
+        return got
+    if league_rosters(league_id, "best")["stale"]:
+        solve_league_rosters(league_id, "best", on_progress=progress)
+    done = _roster_pages_done.get((league_id, "best"))
+    if done is not None:
+        progress("Writing rosters…")
+        done.wait(_SEASON_TEAMS_WAIT)
+        got = _read_season_teams(ctx, stamp)
+        if got:
+            return got
+    # solved before the profiles came with the pages (or the pages job
+    # failed): solve again for the plans, offense from the stored pages
+    orgs = {o["id"]: o["name"] for o in list_league_orgs(league_id)}
+    plans = {}
+    league_program.solve(ctx.data_file, orgs, None,
+                         lambda d, t: progress(f"Solving rosters — {d} of {t} orgs"),
+                         league_date=meta.get("league_date"),
+                         on_plan=lambda org, plan: plans.__setitem__(str(org), plan), league=ctx.league_id)
+    profiles = {}
+    for org, plan in plans.items():
+        page = _stored_roster_page(ctx, "best", org, rosters_stamp)
+        profiles[org] = (plan, {l["hand"]: l["runs"] for l in page["lineups"]} if page else None)
+    _write_season_teams(ctx, rosters_stamp, profiles)
+    return _read_season_teams(ctx, stamp)
+
+
+def _season_stamp(lg, meta) -> list:
+    return [*_rosters_stamp(lg, meta), _season_code_version(),
+            json.dumps(leagues.playoff_format(lg), sort_keys=True)]
+
+
+def league_season(league_id: str):
+    """The last season sim: `{fetched_at, league_date, season, played,
+    schedule, sims, format, teams, stale}`, or None before the first
+    snapshot. Never simulates (that's `simulate_season`); `stale` when it
+    isn't for the current snapshot, code and playoff format."""
+    lg, ctx = _league_ctx(league_id)
+    if not ctx.data_file.exists():
+        return None
+    stamp = _season_stamp(lg, ctx.load_meta() or {})
+    hit = _season_cache.get(league_id)
+    if hit is None:
+        try:
+            hit = json.loads((ctx.snapshot_dir / _SEASON_FILE).read_text())
+        except (OSError, ValueError):
+            hit = None
+    if hit is None:
+        return {"teams": [], "played": 0, "sims": 0, "stale": True}
+    _season_cache[league_id] = hit
+    return {**hit, "stale": hit.get("stamp") != stamp}
+
+
+def _pull_season_games(lg, year, progress) -> None:
+    """This season's games and lgdata (every season the first time: the
+    sim's parks and run environment come from the seasons before). StatsPlus
+    allows one game-log pull every 5 minutes: a refused one is fine when
+    there are games stored."""
+    from season import fit as season_fit
+    from season import games as season_games
+
+    have = season_games.seasons(lg["id"])
+    progress("Pulling games…")
+    try:
+        if len([s for s in have if s < year]) <= season_fit.PARK_SEASONS:
+            season_games.pull(lg, log=lambda m: None)
+        else:
+            season_games.pull(lg, season=year, log=lambda m: None)
+    except RuntimeError as exc:   # too soon
+        if not have:
+            raise InvalidInput("StatsPlus allows one game-log pull every 5 minutes. Try again shortly.") from exc
+    except StatsPlusError as exc:
+        if not have:
+            raise InvalidInput(str(exc)) from exc
+
+
+def _pull_schedule(lg, season, progress) -> None:
+    """The season's schedule grid; the sim falls back to last season's
+    schedule without it."""
+    from season import schedule as season_schedule
+
+    progress("Pulling schedule…")
+    try:
+        season_schedule.pull(lg, season)
+    except (StatsPlusError, season_schedule.GridError, OSError, ValueError) as exc:
+        print(f"[season schedule {lg['id']} {season}] {exc}", flush=True)
+
+
+def simulate_season(league_id: str, on_progress=None):
+    """Simulate the rest of the season (or next season, in the offseason)
+    from the current snapshot: the Best 26 profiles (solving the league
+    first when needed), this season's games banked, the rest of its
+    schedule, the league's playoff format. Stores and returns
+    `league_season`. A no-op when it's current. Progress under
+    `leagueScoringProgress(method: "season")`."""
+    from season import fit as season_fit
+    from season import games as season_games
+    from season import playoffs
+    from season import sim
+
+    lg, ctx = _league_ctx(league_id)
+    if not ctx.data_file.exists():
+        return None
+    meta = ctx.load_meta() or {}
+    league_date = (meta.get("league_date") or "")[:10]
+    if not league_date:
+        raise InvalidInput("Refresh from StatsPlus first: the snapshot has no league date.")
+    pkey = (league_id, "season")
+    with _league_rosters_guard:
+        lock = _season_locks.setdefault(league_id, threading.Lock())
+    with lock:
+        current = league_season(league_id)
+        if current and not current["stale"]:
+            return current
+
+        def progress(line):
+            _scoring_progress[pkey] = line
+            if on_progress:
+                on_progress(line)
+
+        progress("Simulating…")
+        try:
+            teams = _season_teams(league_id, lg, ctx, meta, progress)
+            year = int(league_date[:4])
+            _pull_season_games(lg, year, progress)
+            if sim.season_of(league_id, league_date) == year:
+                _pull_schedule(lg, year, progress)
+            progress(f"Simulating {sim.SIMS:,} seasons…")
+            fmt = playoffs.format_for(league_id, lg.get("playoff_format"))
+            result = sim.run(league_id, league_date, teams, sims=sim.SIMS, cal=season_fit.load(league_id), fmt=fmt)
+            schedule = sim.schedule(league_id, league_date)
+            lgdata = season_games.read_lgdata(league_id)
+        except (ValueError, KeyError) as exc:
+            raise InvalidInput(f"Couldn't simulate the season: {exc}") from exc
+        finally:
+            _scoring_progress.pop(pkey, None)
+        out = {"stamp": _season_stamp(lg, meta), "fetched_at": meta.get("fetched_at"),
+               "league_date": league_date, "season": schedule.season, "played": len(schedule.banked),
+               "schedule": schedule.source, "sims": sim.SIMS, "format": playoffs.to_dict(fmt),
+               "teams": _season_rows(ctx, result, lgdata)}
+        path = ctx.snapshot_dir / _SEASON_FILE
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(out))
+        tmp.replace(path)
+        _season_cache[league_id] = out
+        return {**out, "stale": False}
+
+
+def _season_rows(ctx, result, lgdata) -> list:
+    from season import games as season_games
+
+    top = season_games.top_league(lgdata)
+    leagues_ = {s["sub_league_id"]: s for s in lgdata["subleagues"] if s["league_id"] == top}
+    # "East Division" -> "East"
+    divisions = {(d["sub_league_id"], d["division_id"]): d["name"].removesuffix(" Division").strip() or d["name"]
+                 for d in lgdata["divisions"] if d["league_id"] == top}
+    clubs = season_games.clubs(lgdata)
+    short = {r["ID"]: next((x for x in (r.get("Nickname"), r.get("Name"))
+                            if x and x.strip()[:1].isupper()), "").strip()
+             for r in _read_teams_csv(ctx)}
+    rows = []
+    # by league and division in OOTP's order, most projected wins first
+    for r in sorted(result.table(), key=lambda r: (clubs[r["club"]].league, clubs[r["club"]].division, -r["wins"])):
+        c = clubs[r["club"]]
+        sub = leagues_.get(c.league, {})
+        w, l, rs, ra = r["banked"]
+        rows.append({
+            "org_id": str(r["club"]), "org_name": r["name"], "org_short": short.get(str(r["club"])) or r["name"],
+            "league": sub.get("abbr") or sub.get("name") or str(c.league),
+            "division": divisions.get((c.league, c.division), str(c.division)),
+            "w": w, "l": l, "wins": round(r["wins"], 1), "losses": round(r["losses"], 1),
+            "low": r["p10"], "high": r["p90"], "rs": round(r["rs"]), "ra": round(r["ra"]),
+            "win_division": round(r["division"], 4), "playoffs": round(r["playoffs"], 4),
+            "bye": round(r["bye"], 4), "pennant": round(r["pennant"], 4), "title": round(r["title"], 4)})
+    return rows
 
 
 def _read_teams_csv(ctx) -> list:

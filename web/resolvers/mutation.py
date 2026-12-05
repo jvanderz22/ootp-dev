@@ -79,10 +79,13 @@ def resolve_update_league(
     game_league_ids=None,
     my_org_id=None,
     api_token=None,
+    playoff_format=None,
+    reset_playoff_format=None,
 ):
     return service.update_league(
         id, name, league_url, default_lid, class_names, sessionid, csrftoken,
         game_league_ids=game_league_ids, my_org_id=my_org_id, api_token=api_token,
+        playoff_format={} if reset_playoff_format else playoff_format,
     )
 
 
@@ -108,6 +111,14 @@ async def resolve_solve_league_rosters(_, __, league_id, view="best"):
     """Solves the league's rosters on a worker thread (~50s a view); the
     client polls `leagueScoringProgress(method: "rosters")` meanwhile."""
     return await anyio.to_thread.run_sync(service.solve_league_rosters, league_id, view)
+
+
+@mutation.field("simulateSeason")
+async def resolve_simulate_season(_, __, league_id):
+    """Simulates the season on a worker thread (the league's roster solve
+    first when needed); the client polls `leagueScoringProgress(method:
+    "season")` meanwhile."""
+    return await anyio.to_thread.run_sync(service.simulate_season, league_id)
 
 
 @mutation.field("checkLeagueSnapshotFreshness")

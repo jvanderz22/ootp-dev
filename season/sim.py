@@ -37,16 +37,24 @@ class Schedule:
     source: str = "grid"    # where the rest came from: "grid" / "last season"
 
 
+def season_of(league, date, base=None) -> int:
+    """The season a sim from `date` plays: `date`'s, or the next once its
+    regular season and playoffs are over."""
+    season = int(date[:4])
+    games = G.read(league, season, base)
+    played = [g for g in games if g.game_type == G.REGULAR]
+    if played and date > played[-1].date and any(g.game_type == G.PLAYOFF for g in games):
+        return season + 1
+    return season
+
+
 def schedule(league, date, base=None) -> Schedule:
     """The season `date` is in, or the next one when its regular season is
     over: the games banked before `date`, and the rest. The rest is the
     season's own schedule (season/schedule.py, OOTP's schedule grid) from
     `date` on when it's stored, else last season's less what's banked."""
-    season = int(date[:4])
+    season = season_of(league, date, base)
     played = [g for g in G.read(league, season, base) if g.game_type == G.REGULAR]
-    if played and date > played[-1].date and any(g.game_type == G.PLAYOFF for g in G.read(league, season, base)):
-        season += 1   # the offseason: next season, nothing banked
-        played = []
     banked = [g for g in played if g.date < date]
     grid = [g for g in season_schedule.read(league, season, base) if g.game_type == G.REGULAR]
     if grid:
@@ -233,8 +241,12 @@ def _postseason(result, structure, fmt, p_home, shift, rng) -> dict:
         member_at = {m: k for k, m in enumerate(members)}
         for col in range(leaders.shape[1]):
             rest_w[idx, [member_at[m] for m in leaders[:, col]]] = -np.inf
-        wild = np.array(members)[np.argsort(-rest_w, axis=1)[:, :fmt.per_league - leaders.shape[1]]]
-        seeded = np.column_stack([leaders, wild])
+        spots = fmt.per_league - leaders.shape[1]
+        if spots >= 0:
+            wild = np.array(members)[np.argsort(-rest_w, axis=1)[:, :spots]]
+            seeded = np.column_stack([leaders, wild])
+        else:   # fewer spots than divisions: the best division winners
+            seeded = leaders[:, :fmt.per_league]
         for col in range(leaders.shape[1]):
             np.add.at(counts["division"], leaders[:, col], 1)
         for col in range(seeded.shape[1]):

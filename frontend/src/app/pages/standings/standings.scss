@@ -1,0 +1,89 @@
+:host { display: block; }
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  max-width: 1000px;
+  min-height: 30px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.running, .run { display: flex; align-items: center; gap: 10px; }
+.spin {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.chip {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.scroll { max-width: 1000px; }
+@media (min-width: 641px) and (max-width: 999px) {
+  .scroll { overflow-x: auto; }
+}
+.st {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.st.stale { opacity: 0.6; }
+.st th {
+  padding: 4px 8px;
+  color: var(--text-dim);
+  font-weight: 500;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+/* a division's header row: its name over the clubs, the columns beside it */
+.div-h th { padding-top: 18px; }
+.div-h.first th { padding-top: 4px; }
+.div-h th.org { color: var(--text); font-weight: 600; font-size: 13px; }
+.st td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.st tbody tr:hover td { background: var(--bg-elev-2); }
+.st tr.mine td { background: var(--bg-elev); font-weight: 600; }
+.st tr.mine td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+.num { width: 1%; text-align: right !important; font-variant-numeric: tabular-nums; }
+.odds { min-width: 44px; }
+.gap { padding-left: 20px !important; }
+.strong { font-weight: 600; }
+.org a { color: var(--text); text-decoration: none; }
+.org a:hover { color: var(--accent); }
+.sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- phones: rows are tap targets ------------------------------------------ */
+@media (max-width: 640px) {
+  .st th { padding: 4px 5px; }
+  .div-h th { padding-top: 16px; }
+  .div-h.first th { padding-top: 4px; }
+  .st td { padding: 10px 5px; }
+  .gap { padding-left: 10px !important; }
+  .org { max-width: 0; width: auto; overflow: hidden; text-overflow: ellipsis; }
+  .org a { overflow: hidden; text-overflow: ellipsis; }
+}

@@ -33,6 +33,26 @@ type League {
   myOrgId: ID
   "Each fitted model the league scores on, and whether it's the league's own fit."
   models: [LeagueModel!]!
+  "The playoff format the season sim plays: the league's own setting, else built in."
+  playoffFormat: PlayoffFormat!
+  "Whether playoffFormat is the league's own setting."
+  playoffFormatCustom: Boolean!
+}
+
+"A league's playoffs: clubs in from each of its two leagues, the top seeds that skip round 1, and each round's series length (the final last). Division winners are seeds 1-4."
+type PlayoffFormat {
+  perLeague: Int!
+  byes: Int!
+  series: [Int!]!
+  "after round 1 the top seed plays the lowest left; otherwise a fixed bracket (1v8, 4v5 ...)"
+  reseed: Boolean!
+}
+
+input PlayoffFormatInput {
+  perLeague: Int!
+  byes: Int!
+  series: [Int!]!
+  reseed: Boolean!
 }
 
 """
@@ -477,6 +497,55 @@ type LeagueRosters {
   stale: Boolean!
 }
 
+"The season sim (plans/season-sim-plan.md): every club's projected season from its best 26, the games played banked."
+type LeagueSeason {
+  "the snapshot it ran on"
+  fetchedAt: String
+  "the in-game date it ran from"
+  leagueDate: String
+  "the season it plays (the next one in the offseason)"
+  season: Int
+  "games already played, banked"
+  played: Int!
+  "where the rest of the schedule came from: grid (the season's own) or last season"
+  schedule: String
+  sims: Int!
+  format: PlayoffFormat
+  "by league and division in OOTP's order, most projected wins first; none before the first run"
+  teams: [SeasonTeam!]!
+  "not run on the current snapshot, code and playoff format: the last run, or none"
+  stale: Boolean!
+}
+
+"One club's projected season: the record so far, the projected final record with its 10th-90th percentile wins, runs, and its odds."
+type SeasonTeam {
+  orgId: ID!
+  orgName: String!
+  "the nickname (Padres)"
+  orgShort: String!
+  "its league (AL, NL ...)"
+  league: String!
+  division: String!
+  "the record so far"
+  w: Int!
+  l: Int!
+  "projected final record (mean)"
+  wins: Float!
+  losses: Float!
+  "10th and 90th percentile wins"
+  low: Float!
+  high: Float!
+  "projected runs scored and allowed, the season"
+  rs: Float!
+  ra: Float!
+  winDivision: Float!
+  playoffs: Float!
+  "a first-round bye"
+  bye: Float!
+  pennant: Float!
+  title: Float!
+}
+
 "One org's best 26 (or active roster), in total and by part."
 type RosterTeam {
   orgId: ID!
@@ -820,6 +889,8 @@ type Query {
   rosterMoves(leagueId: ID!, orgId: ID!): RosterMoves
   "Every org's best 26 (view best) or active roster (view active), best first; null before the first snapshot. Never solves: see solveLeagueRosters."
   leagueRosters(leagueId: ID!, view: String = "best"): LeagueRosters
+  "The last season sim; null before the first snapshot. Never runs: see simulateSeason."
+  leagueSeason(leagueId: ID!): LeagueSeason
 }
 
 type Mutation {
@@ -856,6 +927,10 @@ type Mutation {
     myOrgId: ID
     "StatsPlus API token; null or blank keeps the stored one"
     apiToken: String
+    "null = leave as stored"
+    playoffFormat: PlayoffFormatInput
+    "true = back to the league's built-in playoff format"
+    resetPlayoffFormat: Boolean
   ): League!
   deleteLeague(id: ID!): String!
   setClassLeague(name: String!, leagueId: String): DraftClass!
@@ -864,6 +939,8 @@ type Mutation {
   checkLeagueSnapshotFreshness(leagueId: ID!): LeagueFreshness!
   "Solve every org's best 26 (or active roster) for the current snapshot (~50s a view); a no-op once solved. Progress under leagueScoringProgress(method: \"rosters\")."
   solveLeagueRosters(leagueId: ID!, view: String = "best"): LeagueRosters
+  "Simulate the rest of the season (next season in the offseason) from the current snapshot; solves the league's best 26 first when needed. A no-op once current. Progress under leagueScoringProgress(method: \"season\")."
+  simulateSeason(leagueId: ID!): LeagueSeason
   createTradeList(leagueId: ID!, name: String!): TradeList!
   renameTradeList(leagueId: ID!, listId: ID!, name: String!): TradeList!
   deleteTradeList(leagueId: ID!, listId: ID!): String!

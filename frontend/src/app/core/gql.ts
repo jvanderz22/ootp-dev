@@ -116,6 +116,13 @@ const LEAGUE_FIELDS = gql`
       key
       own
     }
+    playoffFormat {
+      perLeague
+      byes
+      series
+      reseed
+    }
+    playoffFormatCustom
   }
 `;
 
@@ -440,6 +447,8 @@ export const UPDATE_LEAGUE = gql`
     $gameLeagueIds: [Int!]
     $myOrgId: ID
     $apiToken: String
+    $playoffFormat: PlayoffFormatInput
+    $resetPlayoffFormat: Boolean
   ) {
     updateLeague(
       id: $id
@@ -452,6 +461,8 @@ export const UPDATE_LEAGUE = gql`
       gameLeagueIds: $gameLeagueIds
       myOrgId: $myOrgId
       apiToken: $apiToken
+      playoffFormat: $playoffFormat
+      resetPlayoffFormat: $resetPlayoffFormat
     ) {
       ...LeagueFields
     }
@@ -969,5 +980,57 @@ export const ROSTER_MOVES = gql`
         out { ...RosterPlayerFields }
       }
     }
+  }
+`;
+
+const LEAGUE_SEASON_FIELDS = gql`
+  fragment LeagueSeasonFields on LeagueSeason {
+    fetchedAt
+    leagueDate
+    season
+    played
+    schedule
+    sims
+    format {
+      perLeague
+      byes
+      series
+      reseed
+    }
+    teams {
+      orgId
+      orgName
+      orgShort
+      league
+      division
+      w
+      l
+      wins
+      losses
+      low
+      high
+      rs
+      ra
+      winDivision
+      playoffs
+      bye
+      pennant
+      title
+    }
+    stale
+  }
+`;
+
+export const LEAGUE_SEASON = gql`
+  ${LEAGUE_SEASON_FIELDS}
+  query LeagueSeason($leagueId: ID!) {
+    leagueSeason(leagueId: $leagueId) { ...LeagueSeasonFields }
+  }
+`;
+
+export const SIMULATE_SEASON = gql`
+  ${LEAGUE_SEASON_FIELDS}
+  mutation SimulateSeason($leagueId: ID!) {
+    simulateSeason(leagueId: $leagueId) { ...LeagueSeasonFields }
   }
 `;

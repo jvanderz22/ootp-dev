@@ -33,7 +33,8 @@ CREATE TABLE leagues (
   game_league_ids TEXT NOT NULL DEFAULT '[]',
   my_org_id TEXT NOT NULL DEFAULT '',
   api_token TEXT NOT NULL DEFAULT '',
-  token_expires TEXT NOT NULL DEFAULT ''
+  token_expires TEXT NOT NULL DEFAULT '',
+  playoff_format TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE draft_classes (
@@ -364,8 +365,16 @@ def _migration_12(conn):
             conn.execute(f"ALTER TABLE leagues ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
 
 
+def _migration_13(conn):
+    # each league's playoff format for the season sim (season/playoffs.py),
+    # JSON; '' is the league's built-in format. A database created since has it
+    have = {r[1] for r in conn.execute("PRAGMA table_info(leagues)")}
+    if "playoff_format" not in have:
+        conn.execute("ALTER TABLE leagues ADD COLUMN playoff_format TEXT NOT NULL DEFAULT ''")
+
+
 # index i holds the step that takes the schema from version i to i + 1
-_MIGRATIONS = [_migration_1, _migration_2, _migration_3, _migration_4, _migration_5, _migration_6, _migration_7, _migration_8, _migration_9, _migration_10, _migration_11, _migration_12]
+_MIGRATIONS = [_migration_1, _migration_2, _migration_3, _migration_4, _migration_5, _migration_6, _migration_7, _migration_8, _migration_9, _migration_10, _migration_11, _migration_12, _migration_13]
 
 _conns: "dict[tuple, sqlite3.Connection]" = {}
 _conns_lock = threading.Lock()

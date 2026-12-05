@@ -25,7 +25,7 @@ from web.settings import clean_cookie_value, cookie_header
 
 _FIELDS = (
     "id", "name", "league_url", "default_lid", "sessionid", "csrftoken",
-    "game_league_ids", "my_org_id", "api_token", "token_expires",
+    "game_league_ids", "my_org_id", "api_token", "token_expires", "playoff_format",
 )
 _COOKIE_KEYS = ("sessionid", "csrftoken")
 
@@ -104,7 +104,27 @@ def _clean(league: dict) -> dict:
         "my_org_id": _clean_org_id(league.get("my_org_id")),
         "api_token": league.get("api_token") or "",
         "token_expires": league.get("token_expires") or "",
+        "playoff_format": clean_playoff_format(league.get("playoff_format")),
     }
+
+
+def clean_playoff_format(value):
+    """A league's own playoff format as a dict, or None for its built-in one.
+    Raises ValueError for one that doesn't make a bracket."""
+    if not value:
+        return None
+    if isinstance(value, str):
+        value = json.loads(value)
+    from season import playoffs
+
+    return playoffs.to_dict(playoffs.from_dict(value))
+
+
+def playoff_format(league: dict) -> dict:
+    """The format the season sim plays: the league's own, else built in."""
+    from season import playoffs
+
+    return playoffs.to_dict(playoffs.format_for(league.get("id"), league.get("playoff_format")))
 
 
 def public_league(league: dict) -> dict:
@@ -121,6 +141,8 @@ def public_league(league: dict) -> dict:
         "token_expires": league.get("token_expires") or None,
         "game_league_ids": _clean_league_ids(league.get("game_league_ids")),
         "my_org_id": _clean_org_id(league.get("my_org_id")) or None,
+        "playoff_format": playoff_format(league),
+        "playoff_format_custom": bool(league.get("playoff_format")),
     }
 
 
@@ -128,6 +150,10 @@ def public_league(league: dict) -> dict:
 def _from_row(row) -> dict:
     league = dict(row)
     league["game_league_ids"] = json.loads(league.get("game_league_ids") or "[]")
+    try:
+        league["playoff_format"] = json.loads(league.get("playoff_format") or "null")
+    except ValueError:
+        league["playoff_format"] = None
     return _clean(league)
 
 
@@ -136,6 +162,7 @@ def _save(league: dict) -> None:
     league = _clean(league)
     values = [league[k] for k in _FIELDS]
     values[_FIELDS.index("game_league_ids")] = json.dumps(league["game_league_ids"])
+    values[_FIELDS.index("playoff_format")] = json.dumps(league["playoff_format"]) if league["playoff_format"] else ""
     db.execute(
         f"INSERT INTO leagues ({', '.join(_FIELDS)}) VALUES ({', '.join('?' * len(_FIELDS))}) "
         "ON CONFLICT(id) DO UPDATE SET "
@@ -315,6 +342,7 @@ def update_league(
     my_org_id=None,
     api_token=None,
     token_expires=None,
+    playoff_format=None,
 ) -> dict:
     target = get_league(league_id)
     if target is None:
@@ -331,6 +359,9 @@ def update_league(
     # None leaves it; '' clears it
     if my_org_id is not None:
         target["my_org_id"] = _clean_org_id(my_org_id)
+    # None leaves it; {} or '' goes back to the league's built-in format
+    if playoff_format is not None:
+        target["playoff_format"] = clean_playoff_format(playoff_format)
     # cookie fields follow the settings-page convention: a blank value means
     # "keep what's stored", a non-blank one replaces it.
     if sessionid is not None and sessionid.strip():

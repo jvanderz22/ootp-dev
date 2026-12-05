@@ -1203,3 +1203,120 @@ def test_a_league_lists_the_models_it_scores_on(client, monkeypatch):
     assert not any(models["other"].values())
     assert list(models["other"]) == ["hitting", "pitching", "running", "fielding", "value", "draft",
                                      "prospect", "replacement"]
+
+
+def _season_league(lid):
+    """A four-club league for the season sim: two leagues of one division,
+    three seasons of games (10 a pair), and run profiles for each club."""
+    import random
+
+    from season import games as G
+    from season.teams import Starter, Team
+
+    clubs = {46: (0, "Alpha"), 52: (0, "Beta"), 47: (1, "Gamma"), 53: (1, "Delta")}
+    G.write_lgdata(lid, {
+        "leagues": [{"league_id": 1, "name": "MLB", "level": 1}],
+        "subleagues": [{"league_id": 1, "sub_league_id": 0, "name": "American League", "abbr": "AL"},
+                       {"league_id": 1, "sub_league_id": 1, "name": "National League", "abbr": "NL"}],
+        "divisions": [{"league_id": 1, "sub_league_id": s, "division_id": 0, "name": "East Division"} for s in (0, 1)],
+        "teams": [{"team_id": c, "name": n, "nickname": n + "s", "abbr": n[:3].upper(), "league_id": 1,
+                   "sub_league_id": s, "division_id": 0, "parent_team_id": 0} for c, (s, n) in clubs.items()],
+        "standings": []})
+    rng = random.Random(1)
+    games = []
+    for season in (2040, 2041, 2042):
+        day = 0
+        for h in clubs:
+            for a in clubs:
+                if h == a:
+                    continue
+                for _ in range(5):
+                    day += 1
+                    hr, ar = rng.randint(0, 9), rng.randint(0, 9)
+                    hr += hr == ar
+                    games.append(G.Game(f"{season}-{day}", f"{season}-04-{1 + day % 28:02d}", G.REGULAR,
+                                        h, a, hr, ar, "", "", 9))
+        games.append(G.Game(f"{season}-po", f"{season}-10-10", G.PLAYOFF, 46, 47, 3, 2, "", "", 9))
+    G.write(lid, games)
+    teams = {}
+    for k, (c, (s, n)) in enumerate(clubs.items()):
+        rotation = [Starter(f"{c}{i}", f"SP {i}", "vR", 3.8 + 0.2 * k, 5.5) for i in range(5)]
+        teams[c] = Team(c, n, {"vR": 4.2 + 0.3 * k, "vL": 4.3 + 0.3 * k}, rotation, 4.0, 0.0)
+    return teams
+
+
+def test_season_sim_runs_on_the_button_and_keeps_its_run(client, monkeypatch):
+    from league_snapshot import LeagueSnapshotContext
+    from season import sim
+    from web import service
+
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    q = """query($l: ID!) { leagueSeason(leagueId: $l) { stale season played schedule sims
+        format { perLeague byes series reseed }
+        teams { orgId orgShort league division w l wins losses low high rs ra
+                winDivision playoffs bye pennant title } } }"""
+    assert gql(client, q, l=lid)["leagueSeason"] is None   # no snapshot yet
+    _seed_snapshot(lid)
+    load_meta = LeagueSnapshotContext.load_meta
+    monkeypatch.setattr(LeagueSnapshotContext, "load_meta",
+                        lambda self: {**(load_meta(self) or {}), "league_date": "2043-04-06"})
+    teams = _season_league(lid)
+    monkeypatch.setattr(service, "_season_teams", lambda *a, **k: teams)
+    monkeypatch.setattr(service, "_pull_season_games", lambda *a, **k: None)
+    monkeypatch.setattr(service, "_pull_schedule", lambda *a, **k: None)
+    monkeypatch.setattr(sim, "SIMS", 2000)
+    # asking doesn't run it
+    assert gql(client, q, l=lid)["leagueSeason"]["stale"] is True
+
+    # the playoff format is a league setting: two clubs a league here
+    upd = """mutation($l: ID!, $f: PlayoffFormatInput) { updateLeague(id: $l, playoffFormat: $f) {
+        playoffFormat { perLeague byes series reseed } playoffFormatCustom } }"""
+    got = gql(client, upd, l=lid, f={"perLeague": 2, "byes": 0, "series": [3, 3], "reseed": True})["updateLeague"]
+    assert got == {"playoffFormat": {"perLeague": 2, "byes": 0, "series": [3, 3], "reseed": True},
+                   "playoffFormatCustom": True}
+    bad = client.post("/graphql", json={"query": upd, "variables": {
+        "l": lid, "f": {"perLeague": 6, "byes": 0, "series": [3, 5, 7, 7], "reseed": True}}}).json()
+    assert "doesn't make a bracket" in bad["errors"][0]["message"]
+
+    run = gql(client, 'mutation($l: ID!) { simulateSeason(leagueId: $l) { stale season played schedule sims } }',
+              l=lid)["simulateSeason"]
+    assert run == {"stale": False, "season": 2043, "played": 0, "schedule": "last season", "sims": 2000}
+    got = gql(client, q, l=lid)["leagueSeason"]
+    rows = got["teams"]
+    assert got["format"]["series"] == [3, 3] and len(rows) == 4
+    assert sum(r["wins"] for r in rows) == pytest.approx(sum(r["losses"] for r in rows), abs=0.3)
+    assert sum(r["playoffs"] for r in rows) == pytest.approx(4.0)     # two a league
+    assert sum(r["title"] for r in rows) == pytest.approx(1.0)
+    assert sum(r["pennant"] for r in rows) == pytest.approx(2.0)
+    # by league and division, most projected wins first within each
+    assert [r["league"] for r in rows] == ["AL", "AL", "NL", "NL"]
+    assert rows[0]["wins"] >= rows[1]["wins"] and rows[2]["wins"] >= rows[3]["wins"]
+    assert {r["league"] for r in rows} == {"AL", "NL"} and {r["division"] for r in rows} == {"East"}
+    assert all(r["low"] <= r["wins"] <= r["high"] for r in rows)
+
+    # kept: a restart reads season.json back, and a second press is a no-op
+    service._season_cache.clear()
+    monkeypatch.setattr(sim, "run", lambda *a, **k: pytest.fail("re-ran"))
+    assert gql(client, q, l=lid)["leagueSeason"]["teams"] == rows
+    gql(client, 'mutation($l: ID!) { simulateSeason(leagueId: $l) { stale } }', l=lid)
+    # back to the built-in format: the run is stale
+    gql(client, 'mutation($l: ID!) { updateLeague(id: $l, resetPlayoffFormat: true) { playoffFormatCustom } }', l=lid)
+    assert gql(client, q, l=lid)["leagueSeason"]["stale"] is True
+
+
+def test_best_26_solve_writes_the_season_profiles_with_its_pages(client):
+    from league_snapshot import LeagueSnapshotContext
+    from web import service
+
+    lid = gql(client, 'mutation { createLeague(name: "YF", leagueUrl: "yfmlb") { id } }')["createLeague"]["id"]
+    _seed_snapshot(lid)
+    _solve_rosters(client, lid)
+    assert service._roster_pages_done[(lid, "best")].wait(60)
+    ctx = LeagueSnapshotContext(lid)
+    stamp = service._season_teams_stamp(service._rosters_stamp(service.leagues.get_league(lid), ctx.load_meta()))
+    teams = service._read_season_teams(ctx, stamp)
+    assert set(teams) >= {46, 52}
+    # org 52's lineup is its one hitter, his offense read off the page's best order
+    page = service._stored_roster_page(ctx, "best", "52", service._rosters_stamp(service.leagues.get_league(lid), ctx.load_meta()))
+    assert teams[52].offense["vR"] == next(l["runs"] for l in page["lineups"] if l["hand"] == "vR")
+    assert len(teams[46].rotation) == 5   # one starter and four holes

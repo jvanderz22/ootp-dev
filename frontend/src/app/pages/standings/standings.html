@@ -1,0 +1,87 @@
+@if (error()) { <p class="error">{{ error() }}</p> }
+@if (!loading() && !data() && !error() && !store.refreshing()) {
+  <p class="muted">No snapshot yet — refresh from StatsPlus.</p>
+}
+
+@if (data(); as d) {
+  <div class="head">
+    @if (d.teams.length) {
+      <span class="muted">
+        {{ d.season }}
+        @if (d.schedule === 'last season') { <span class="chip">Est. schedule</span> }
+      </span>
+    }
+    @if (running()) {
+      <span class="running muted"><span class="spin" aria-hidden="true"></span>{{ progress() ?? 'Simulating…' }}</span>
+    } @else if (d.stale) {
+      <span class="run">
+        @if (d.teams.length) { <span class="muted">Stale</span> }
+        <button type="button" class="primary sm" (click)="simulate()">Simulate</button>
+      </span>
+    }
+  </div>
+
+  @if (d.teams.length) {
+    <div class="scroll">
+      <table class="st" [class.stale]="running()" [class.wide]="!narrow()">
+        @for (div of divisions(); track div.league + div.name; let first = $first) {
+          <thead>
+            <tr class="div-h" [class.first]="first">
+              <th class="org">{{ div.league }} {{ div.name }}</th>
+              @if (started() && !narrow()) {
+                <th class="num">W</th>
+                <th class="num">L</th>
+              }
+              <th class="num proj" [class.gap]="started() && !narrow()">{{ narrow() ? 'W' : 'Proj W' }}</th>
+              @if (!narrow()) {
+                <th class="num">L</th>
+                <th class="num range-h">10–90</th>
+                <th class="num">RS</th>
+                <th class="num">RA</th>
+              }
+              <th class="num odds gap">Div</th>
+              <th class="num odds">Post</th>
+              @if (!narrow()) {
+                @if (byes()) { <th class="num odds">Bye</th> }
+                <th class="num odds">Pen</th>
+              }
+              <th class="num odds">Title</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of div.teams; track t.orgId) {
+              <tr [class.mine]="t.orgId === myOrgId()">
+                <td class="org">
+                  <a [routerLink]="orgLink(t)" [title]="t.orgName">{{ narrow() ? t.orgShort : t.orgName }}</a>
+                  @if (narrow()) {
+                    <span class="sub">
+                      @if (started()) { {{ t.w }}–{{ t.l }} · }{{ t.low | number: '1.0-0' }}–{{ t.high | number: '1.0-0' }} W
+                    </span>
+                  }
+                </td>
+                @if (started() && !narrow()) {
+                  <td class="num">{{ t.w }}</td>
+                  <td class="num">{{ t.l }}</td>
+                }
+                <td class="num strong proj" [class.gap]="started() && !narrow()">{{ t.wins | number: '1.0-0' }}</td>
+                @if (!narrow()) {
+                  <td class="num">{{ t.losses | number: '1.0-0' }}</td>
+                  <td class="num muted">{{ t.low | number: '1.0-0' }}–{{ t.high | number: '1.0-0' }}</td>
+                  <td class="num">{{ t.rs | number: '1.0-0' }}</td>
+                  <td class="num">{{ t.ra | number: '1.0-0' }}</td>
+                }
+                <td class="num odds gap">{{ pct(t.winDivision) }}</td>
+                <td class="num odds strong">{{ pct(t.playoffs) }}</td>
+                @if (!narrow()) {
+                  @if (byes()) { <td class="num odds">{{ pct(t.bye) }}</td> }
+                  <td class="num odds">{{ pct(t.pennant) }}</td>
+                }
+                <td class="num odds">{{ pct(t.title) }}</td>
+              </tr>
+            }
+          </tbody>
+        }
+      </table>
+    </div>
+  }
+}

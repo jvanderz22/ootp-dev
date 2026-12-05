@@ -4,8 +4,9 @@ import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { routeParam } from '../core/route-param';
 import { TabItem, TabsComponent } from './tabs';
 
-/** League: the orgs ranked against each other - on their best 26 (Roster WAR)
- *  and on their farm systems - one sub-tab each. */
+/** League: the orgs ranked against each other - on their best 26 (Roster WAR),
+ *  their projected season (Standings) and their farm systems - one sub-tab
+ *  each. */
 @Component({
   selector: 'app-league-wide-shell',
   imports: [RouterOutlet, TabsComponent],
@@ -23,7 +24,8 @@ export class LeagueWideShellPage {
     const base = ['/league', this.leagueId(), 'league'];
     return [
       { label: 'Roster WAR', link: [...base, 'roster-war'] },
-      { label: 'Farm Systems', link: [...base, 'systems'] },
+      { label: 'Standings', link: [...base, 'standings'] },
+      { label: 'Farm Systems', short: 'Farm', link: [...base, 'systems'] },
     ];
   });
 }

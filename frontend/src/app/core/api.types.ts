@@ -38,6 +38,20 @@ export interface League {
   /** Each fitted model the league scores on; `own` when it's the league's
    *  own fit, else the default league's. */
   models: LeagueModel[];
+  /** The playoffs the season sim plays: the league's own setting when
+   *  `playoffFormatCustom`, else the built-in one. */
+  playoffFormat: PlayoffFormat;
+  playoffFormatCustom: boolean;
+}
+
+/** Clubs in from each of the two leagues, the top seeds that skip round 1,
+ *  each round's series length (the final last), and whether the bracket
+ *  reseeds after round 1. */
+export interface PlayoffFormat {
+  perLeague: number;
+  byes: number;
+  series: number[];
+  reseed: boolean;
 }
 
 /** One OOTP in-game league found in a stored snapshot — an option for a
@@ -711,4 +725,43 @@ export interface Roster {
   rotation: RosterArm[];
   bullpen: RosterArm[];
   nextUp: RosterNextUp;
+}
+
+/** One club's projected season (plans/season-sim-plan.md). */
+export interface SeasonTeam {
+  orgId: string;
+  orgName: string;
+  orgShort: string;
+  league: string;
+  division: string;
+  /** the record so far */
+  w: number;
+  l: number;
+  /** projected final record (mean) */
+  wins: number;
+  losses: number;
+  /** 10th and 90th percentile wins */
+  low: number;
+  high: number;
+  rs: number;
+  ra: number;
+  winDivision: number;
+  playoffs: number;
+  bye: number;
+  pennant: number;
+  title: number;
+}
+
+export interface LeagueSeason {
+  fetchedAt: string | null;
+  leagueDate: string | null;
+  season: number | null;
+  played: number;
+  /** 'grid' (the season's own schedule) or 'last season' */
+  schedule: string | null;
+  sims: number;
+  format: PlayoffFormat | null;
+  teams: SeasonTeam[];
+  /** not run on the current snapshot, code and format */
+  stale: boolean;
 }

@@ -20,6 +20,8 @@ import {
   LEAGUE_ORG_RANKINGS,
   LEAGUE_REFRESH_STATUS,
   LEAGUE_SCORING_PROGRESS,
+  LEAGUE_SEASON,
+  SIMULATE_SEASON,
   LEAGUE_SNAPSHOT,
   LEAGUE_SNAPSHOT_PLAYER,
   LEAGUE_SNAPSHOT_PLAYERS,
@@ -57,6 +59,8 @@ import {
   LeagueFreshness,
   LeagueGroupBy,
   LeagueRefreshStatus,
+  LeagueSeason,
+  PlayoffFormat,
   LeagueSnapshot,
   LeagueTeam,
   OrgProspectSummary,
@@ -563,6 +567,38 @@ export class ApiService {
     }
   }
 
+  /** The last season sim; null before the first snapshot. Never runs:
+   *  `stale` until `simulateSeason`. */
+  async leagueSeason(leagueId: string): Promise<LeagueSeason | null> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.query<{ leagueSeason: LeagueSeason | null }>({
+          query: LEAGUE_SEASON,
+          variables: { leagueId },
+          fetchPolicy: 'network-only',
+        }),
+      );
+      return res.data!.leagueSeason;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
+  /** Simulate the rest of the season (progress under "season"). */
+  async simulateSeason(leagueId: string): Promise<LeagueSeason | null> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.mutate<{ simulateSeason: LeagueSeason | null }>({
+          mutation: SIMULATE_SEASON,
+          variables: { leagueId },
+        }),
+      );
+      return res.data!.simulateSeason;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
   /** Farm systems ranked against each other by the potential model, best first.
    *  Backs the System Rankings page. */
   async leagueOrgRankings(leagueId: string): Promise<OrgProspectSummary[]> {
@@ -735,6 +771,9 @@ export class ApiService {
     apiToken?: string;
     /** '' clears it; omitted leaves it */
     myOrgId?: string;
+    playoffFormat?: PlayoffFormat;
+    /** back to the built-in playoff format */
+    resetPlayoffFormat?: boolean;
   }): Promise<League> {
     try {
       const res = await firstValueFrom(
