@@ -108,6 +108,14 @@ fi
 
 FLY_CMD="$(command -v fly || command -v flyctl)"
 
+# Upgrade flyctl here, before anything else, and never mid-deploy: flyctl's own
+# automatic updates (`fly settings autoupdate`) run `brew upgrade` in the
+# background, which deletes the binary while this script is still calling it.
+# Keep those disabled; this keeps flyctl current on every deploy instead.
+echo "==> Updating flyctl"
+"$FLY_CMD" version upgrade || echo "    flyctl upgrade failed; deploying with $("$FLY_CMD" version)"
+FLY_CMD="$(command -v fly || command -v flyctl)"
+
 if [[ ! -f "fly.toml" ]]; then
   echo "fly.toml not found in $(pwd). Run this script from the repo root." >&2
   exit 1
