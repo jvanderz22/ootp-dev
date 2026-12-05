@@ -151,19 +151,20 @@ def resolve_org(snapshot_dir: Path, org: str) -> tuple:
     return int(found[0][0]), found[0][1]
 
 
-def read(rows) -> tuple:
+def read(rows, league=None) -> tuple:
     """([Hitter], [Pitcher]) for snapshot `rows`: each player on the side he's
-    valued on."""
+    valued on, by `league`'s own fitted models where it has them
+    (ranking/artifacts.py)."""
     players, by_id = [], {}
     for r in rows:
         r = dict(r)
         r["G/F"] = coerce_gf(r.get("G/F"))
         players.append(GamePlayer(r))
         by_id[str(r.get("ID"))] = r
-    stage = Value(FULL_TIME)
+    stage = Value(FULL_TIME, league=league)
     with runtime_components_scope():
         states = [PlayerState(p) for p in players]
-        Talent(FULL_TIME).run(states, FULL_TIME)
+        Talent(FULL_TIME, league=league).run(states, FULL_TIME)
         stage.run(states, FULL_TIME)
         hitters, pitchers = [], []
         for s in states:

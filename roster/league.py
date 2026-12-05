@@ -73,7 +73,7 @@ def solve(players_csv, orgs: dict, url=None, progress=None, view="best", league_
     pen = pitcher_program.Pen(league=league)
     teams = []
     for n, (org, name) in enumerate(orgs.items(), 1):
-        hitters, pitchers = read(rows.get(int(org), []))
+        hitters, pitchers = read(rows.get(int(org), []), league)
         if view == "active":
             plan = active(hitters, pitchers, pen, league_date=league_date)
         else:

@@ -75,7 +75,7 @@ def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES, view="best"
     All leave off those out over OUT_DAYS (in the offseason: past opening
     day)."""
     rows = org_rows(players_csv, org)
-    hitters, pitchers = read(rows)
+    hitters, pitchers = read(rows, league)
     pen = pitcher_program.Pen(league=league)
     if view in ("active", "forty") and not has_status(rows):
         raise NoStatus("Refresh from StatsPlus to pull active rosters.")

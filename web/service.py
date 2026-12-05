@@ -974,7 +974,7 @@ def roster_orders(league_id: str, org_id: str, view: str = "best", hand: str = "
     # the lineup's hitters, read from their rows alone: each one's reads don't
     # depend on the rest of the org
     ids = {s["player"]["id"] for s in spots}
-    hitters = {x.id: x for x in read([r for r in org_rows(ctx.data_file, int(org)) if str(r.get("ID")) in ids])[0]}
+    hitters = {x.id: x for x in read([r for r in org_rows(ctx.data_file, int(org)) if str(r.get("ID")) in ids], ctx.league_id)[0]}
     if any(s["player"]["id"] not in hitters for s in spots):
         raise InvalidInput("The lineup's hitters aren't all in the snapshot; reload the page.")
     lineup = [(s["position"], hitters[s["player"]["id"]]) for s in spots]
