@@ -2176,7 +2176,7 @@ def _evict_league_payload_cache(league_id: str) -> None:
 # indicator.
 #
 # Refreshes share one queue across every league, worked by a single thread:
-# prod has one shared vCPU, so two at once only split it and each finishes
+# prod has one vCPU, so two at once only split it and each finishes
 # later than it would have waiting its turn (and the wake-up season check can
 # start one per league at once). A job waiting its turn reads as "running" with
 # a "Queued…" line and no `started_at` - its clock starts when the worker takes it.

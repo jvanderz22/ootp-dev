@@ -12,7 +12,7 @@ primary_region = 'iad'
 [env]
   DATA_DIR = '/data'
   PORT = '8080'
-  # One shared vCPU - keep XGBoost single-threaded (matches the Dockerfile).
+  # One vCPU - keep XGBoost single-threaded (matches the Dockerfile).
   OMP_NUM_THREADS = '1'
 
 [[mounts]]
@@ -32,5 +32,5 @@ primary_region = 'iad'
     soft_limit = 25
 
 [[vm]]
-  size = 'shared-cpu-1x'
-  memory = '1gb'
+  size = 'performance-1x'
+  memory = '2gb'

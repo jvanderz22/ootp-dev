@@ -12,7 +12,7 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     DATA_DIR=/data \
     PORT=8080 \
-    # One shared vCPU in prod - XGBoost's OpenMP pool only adds contention.
+    # One vCPU in prod - XGBoost's OpenMP pool only adds contention.
     OMP_NUM_THREADS=1
 
 WORKDIR /app
