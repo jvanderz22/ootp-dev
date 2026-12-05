@@ -1353,7 +1353,25 @@ def league_season(league_id: str):
     if hit is None:
         return {"teams": [], "played": 0, "sims": 0, "stale": True}
     _season_cache[league_id] = hit
-    return {**hit, "stale": hit.get("stamp") != stamp}
+    return {**hit, "teams": _with_roster_war(ctx, hit), "stale": hit.get("stamp") != stamp}
+
+
+def _with_roster_war(ctx, hit) -> list:
+    """The rows with each club's Best 26 WAR (total, hitters, pitchers) from
+    the league solve the run was on: a season stamp starts with its rosters
+    stamp. None when that solve isn't stored any more."""
+    rosters = _read_rosters(ctx, "best") or {}
+    n = len(rosters.get("stamp") or [])
+    same = n and rosters["stamp"] == (hit.get("stamp") or [])[:n]
+    war = {t["org_id"]: t for t in rosters.get("teams", [])} if same else {}
+    out = []
+    for row in hit.get("teams", []):
+        t = war.get(row["org_id"])
+        out.append({**row,
+                    "war": t["war"] if t else None,
+                    "hitter_war": t["hitter_war"] if t else None,
+                    "pitcher_war": round(t["starter_war"] + t["reliever_war"], 2) if t else None})
+    return out
 
 
 def _pull_season_games(lg, year, progress) -> None:
@@ -1448,7 +1466,7 @@ def simulate_season(league_id: str, on_progress=None):
         tmp.write_text(json.dumps(out))
         tmp.replace(path)
         _season_cache[league_id] = out
-        return {**out, "stale": False}
+        return {**out, "teams": _with_roster_war(ctx, out), "stale": False}
 
 
 def _season_rows(ctx, result, lgdata) -> list:

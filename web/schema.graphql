@@ -544,6 +544,10 @@ type SeasonTeam {
   bye: Float!
   pennant: Float!
   title: Float!
+  "its best 26's WAR (the Roster WAR page), in total, hitters and pitchers; null when that solve isn't stored"
+  war: Float
+  hitterWar: Float
+  pitcherWar: Float
 }
 
 "One org's best 26 (or active roster), in total and by part."

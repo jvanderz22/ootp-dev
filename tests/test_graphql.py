@@ -1294,6 +1294,23 @@ def test_season_sim_runs_on_the_button_and_keeps_its_run(client, monkeypatch):
     assert {r["league"] for r in rows} == {"AL", "NL"} and {r["division"] for r in rows} == {"East"}
     assert all(r["low"] <= r["wins"] <= r["high"] for r in rows)
 
+    # best 26 WAR from the league solve the run was on; none without it
+    wq = 'query($l: ID!) { leagueSeason(leagueId: $l) { teams { orgId war hitterWar pitcherWar } } }'
+    assert all(r["war"] is None for r in gql(client, wq, l=lid)["leagueSeason"]["teams"])
+    ctx = LeagueSnapshotContext(lid)
+    stamp = json.loads((ctx.snapshot_dir / "season.json").read_text())["stamp"]
+
+    def store_rosters(rosters_stamp):
+        (ctx.snapshot_dir / "rosters.json").write_text(json.dumps({"stamp": rosters_stamp, "teams": [
+            {"org_id": r["orgId"], "war": 40.5, "hitter_war": 25.0, "starter_war": 10.25, "reliever_war": 5.25}
+            for r in rows]}))
+
+    store_rosters(stamp[:4])
+    got_war = gql(client, wq, l=lid)["leagueSeason"]["teams"]
+    assert all((r["war"], r["hitterWar"], r["pitcherWar"]) == (40.5, 25.0, 15.5) for r in got_war)
+    store_rosters([*stamp[:3], "other code"])   # a later solve: not the one the run was on
+    assert all(r["war"] is None for r in gql(client, wq, l=lid)["leagueSeason"]["teams"])
+
     # kept: a restart reads season.json back, and a second press is a no-op
     service._season_cache.clear()
     monkeypatch.setattr(sim, "run", lambda *a, **k: pytest.fail("re-ran"))

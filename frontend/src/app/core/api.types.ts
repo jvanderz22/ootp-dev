@@ -750,6 +750,10 @@ export interface SeasonTeam {
   bye: number;
   pennant: number;
   title: number;
+  /** best 26 WAR: total, hitters, pitchers (SP + RP); null when that solve isn't stored */
+  war: number | null;
+  hitterWar: number | null;
+  pitcherWar: number | null;
 }
 
 export interface LeagueSeason {

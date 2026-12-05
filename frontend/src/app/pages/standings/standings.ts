@@ -22,7 +22,8 @@ const pct = (p: number) => (p <= 0 ? '—' : p < 0.001 ? '<0.1' : (p * 100).toFi
 /**
  * League → Standings: the season sim (plans/season-sim-plan.md). Each club's
  * record so far, its projected final record with a 10th-90th percentile
- * range of wins, its runs, and its odds of the division, the playoffs, a
+ * range of wins, its runs, its best 26 WAR (total, hitters, pitchers; the
+ * Roster WAR page's solve the run was on), and its odds of the division, the playoffs, a
  * bye (formats with byes), the pennant and the title - by league and
  * division, most projected wins first.
  *
@@ -30,8 +31,8 @@ const pct = (p: number) => (p <= 0 ? '—' : p < 0.001 ? '<0.1' : (p * 100).toFi
  * and pulls the season's games and schedule from StatsPlus): until then the
  * last run shows, stale, or nothing. A run in flight is picked up on load.
  *
- * Phones: nicknames; the record so far and the range under the club; no
- * runs, bye or pennant.
+ * Phones: nicknames; the record so far, the range and WAR under the club;
+ * no runs, WAR split, bye or pennant.
  */
 @Component({
   selector: 'app-standings',
@@ -72,6 +73,8 @@ export class StandingsPage implements OnDestroy {
   /** Games banked: the record so far is worth a column. */
   protected readonly started = computed(() => (this.data()?.played ?? 0) > 0);
   protected readonly byes = computed(() => (this.data()?.format?.byes ?? 0) > 0);
+  /** The best 26 WAR the run was on is stored: its columns show. */
+  protected readonly war = computed(() => (this.data()?.teams ?? []).some((t) => t.war != null));
 
   private loadedKey: string | null = null;
   private destroyed = false;

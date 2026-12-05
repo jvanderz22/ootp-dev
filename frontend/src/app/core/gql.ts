@@ -1016,6 +1016,9 @@ const LEAGUE_SEASON_FIELDS = gql`
       bye
       pennant
       title
+      war
+      hitterWar
+      pitcherWar
     }
     stale
   }

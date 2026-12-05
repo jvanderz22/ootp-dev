@@ -38,6 +38,11 @@
                 <th class="num range-h">10–90</th>
                 <th class="num">RS</th>
                 <th class="num">RA</th>
+                @if (war()) {
+                  <th class="num gap">WAR</th>
+                  <th class="num">Hit</th>
+                  <th class="num">Pitch</th>
+                }
               }
               <th class="num odds gap">Div</th>
               <th class="num odds">Post</th>
@@ -56,6 +61,7 @@
                   @if (narrow()) {
                     <span class="sub">
                       @if (started()) { {{ t.w }}–{{ t.l }} · }{{ t.low | number: '1.0-0' }}–{{ t.high | number: '1.0-0' }} W
+                      @if (t.war != null) { · {{ t.war | number: '1.1-1' }} WAR }
                     </span>
                   }
                 </td>
@@ -69,6 +75,11 @@
                   <td class="num muted">{{ t.low | number: '1.0-0' }}–{{ t.high | number: '1.0-0' }}</td>
                   <td class="num">{{ t.rs | number: '1.0-0' }}</td>
                   <td class="num">{{ t.ra | number: '1.0-0' }}</td>
+                  @if (war()) {
+                    <td class="num gap strong">{{ t.war | number: '1.1-1' }}</td>
+                    <td class="num">{{ t.hitterWar | number: '1.1-1' }}</td>
+                    <td class="num">{{ t.pitcherWar | number: '1.1-1' }}</td>
+                  }
                 }
                 <td class="num odds gap">{{ pct(t.winDivision) }}</td>
                 <td class="num odds strong">{{ pct(t.playoffs) }}</td>
