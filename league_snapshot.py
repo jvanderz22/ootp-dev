@@ -662,6 +662,7 @@ def build_snapshot(
         writer.writerows(rows)
     ctx.teams_file.write_text(teams_csv)
     archive_season_snapshot(ctx, league_date)
+    log_injuries(ctx, rows, league_date)
     now = datetime.now(timezone.utc).isoformat()
     # `player_count` is the number the league page shows and is the count the
     # rankings actually work from: the amateur pools (draft class + international
@@ -717,6 +718,20 @@ def archive_season_snapshot(ctx: LeagueSnapshotContext, league_date: str = None)
         json.dumps({"league_date": league_date, "archived_at": datetime.now(timezone.utc).isoformat()})
     )
     return True
+
+
+def log_injuries(ctx: LeagueSnapshotContext, rows, league_date: str = None) -> None:
+    """Log the day's injuries for the season sim's injury fit
+    (season/injuries.py: StatsPlus keeps no injury history, so this log is
+    it). Never fails a refresh."""
+    if not league_date:
+        return
+    try:
+        from season import injuries
+
+        injuries.write_log(ctx.league_id, league_date, rows, ctx.base_dir)
+    except Exception as exc:  # noqa: BLE001 - a log, not the snapshot
+        print(f"[injury log {ctx.league_id}] {exc}", flush=True)
 
 
 def touch_checked(ctx: LeagueSnapshotContext, league_date: str = None) -> None:

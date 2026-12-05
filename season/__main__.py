@@ -1,7 +1,7 @@
 """The season sim (plans/season-sim-plan.md): projected records, runs and
 October odds for every club, from their ratings.
 
-    python -m season --league yfmlb [--data-dir fly_data] [--date 2043-04-06] [--sims 10000]
+    python -m season --league yfmlb [--data-dir fly_data] [--date 2043-04-06] [--sims 10000] [--no-injuries]
 
 `--date` picks a snapshot (season archive or forecast copy, season.fit
 `snapshots`); the latest by default. The calibration is
@@ -31,6 +31,7 @@ def main(argv=None):
     p.add_argument("--date", help="the snapshot's in-game date (default: the latest)")
     p.add_argument("--sims", type=int, default=sim.SIMS)
     p.add_argument("--seed", type=int, default=sim.SEED)
+    p.add_argument("--no-injuries", action="store_true", help="healthy all season (the 2026-12-05 sim)")
     args = p.parse_args(argv)
     base = Path(args.data_dir) if args.data_dir else default_base_dir()
     found = F.snapshots(args.league, base)
@@ -40,11 +41,13 @@ def main(argv=None):
     if args.date and date != args.date:
         raise SystemExit(f"No snapshot dated {args.date}: {', '.join(d for d, _ in found)}")
     teams = F.teams_for(args.league, date, path, base)
-    result = sim.run(args.league, date, teams, base, sims=args.sims, seed=args.seed)
+    result = sim.run(args.league, date, teams, base, sims=args.sims, seed=args.seed,
+                     rates=None if args.no_injuries else "league")
     banked = sum(b[0] for b in result.banked.values())
     source = sim.schedule(args.league, date, base).source
     print(f"{args.league} from {date} ({path.name}): {args.sims:,} sims, {banked} games banked, "
-          f"the rest from {'the schedule grid' if source == 'grid' else source + chr(39) + 's schedule'}\n")
+          f"the rest from {'the schedule grid' if source == 'grid' else source + chr(39) + 's schedule'}; "
+          f"talent sd {result.talent_sd:.3f} W%, injuries {result.injury_sd:.3f}\n")
     print(report(result))
 
 

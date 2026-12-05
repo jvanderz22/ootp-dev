@@ -1,6 +1,7 @@
 """season/: the game log, the schedule, the calibration fits and the playoff
 bracket (plans/season-sim-plan.md)."""
 import numpy as np
+import pytest
 
 from season import fit as F
 from season import games as G
@@ -138,3 +139,121 @@ def test_regular_season_starts_after_the_spring_break_not_the_all_star_break():
     assert SC.regular_start(days) == date(2043, 4, 6)
     # no spring training on the grid: everything is the regular season
     assert SC.regular_start([date(2043, 4, 6), date(2043, 4, 7), date(2043, 7, 15)]) == date(2043, 4, 6)
+
+
+# ------------------------------------------------------------------ injuries
+
+def test_injury_log_keeps_playing_levels_and_round_trips(data_dir):
+    from datetime import date
+
+    from season import injuries as I
+
+    rows = [{"ID": "1", "POS": "SP", "Lev": "AAA", "Prone": "Fragile", "injury_days": "12"},
+            {"ID": "2", "POS": "SS", "Lev": "MLB", "Prone": "Durable", "injury_days": "0"},
+            {"ID": "3", "POS": "CF", "Lev": "FA", "Prone": "Normal", "injury_days": "40"}]
+    I.write_log("lg", "2122-06-20", rows)
+    [(day, got)] = I.read_logs("lg")
+    assert day == date(2122, 6, 20)
+    assert got == {"1": ("P", I.PRONE.index("Fragile"), 12), "2": ("H", I.PRONE.index("Durable"), 0)}
+    # a snapshot from before the injury columns: no log
+    assert I.write_log("lg", "2122-06-21", [{"ID": "1", "POS": "C", "Lev": "MLB", "Prone": "Normal"}]) is None
+
+
+def _season_logs(lam, mu, sigma, players=12_000, seed=3):
+    """Two logs of a league whose players all get hurt at `lam` a day, for 1
+    + lognormal(mu, sigma) days, from opening day (4/6): on 6/20 and 7/20."""
+    from datetime import date
+
+    rng = np.random.default_rng(seed)
+    days = np.zeros((players, 120), dtype=int)       # days left, each day from opening day
+    for i in range(players):
+        t = rng.exponential(1 / lam)
+        while t < 120:
+            length = int(round(1 + np.exp(mu + sigma * rng.standard_normal())))
+            a = int(t)
+            for d in range(a, min(120, a + length)):
+                days[i, d] = a + length - d
+            t = a + length + rng.exponential(1 / lam)
+    opening = date(2122, 4, 6)
+    logs = []
+    for day in (date(2122, 6, 20), date(2122, 7, 20)):
+        k = (day - opening).days
+        logs.append((day, {str(i): ("H" if i % 2 else "P", 2, int(days[i, k])) for i in range(players)}))
+    return logs, {2122: opening}
+
+
+def test_injury_fit_recovers_the_hazard_and_lengths():
+    from season import injuries as I
+
+    lam, mu, sigma = 0.004, np.log(5.0), 1.3
+    logs, opening = _season_logs(lam, mu, sigma)
+    rates = I.fit(logs, opening, "lg")
+    for s in I.SIDES:
+        assert rates.hazard[s][2] == pytest.approx(lam, rel=0.2)
+        assert rates.median(s, 2) == pytest.approx(1 + np.exp(mu), rel=0.3)
+    # the 6/20 -> 7/20 check: new injuries as the rates expect
+    for s, prone, healthy, seen, expected in I.check(logs, opening, rates):
+        assert seen == pytest.approx(expected, rel=0.25)
+
+
+def test_outages_start_with_todays_injured_and_never_overlap():
+    from season import injuries as I
+
+    rates = I.Rates({"H": [0.01] * 5, "P": [0.01] * 5}, {"H": 1.5, "P": 1.5}, {"H": 1.0, "P": 1.0}, 0.0, "t")
+    rng = np.random.default_rng(4)
+    sims, days = 200, 150
+    s, p, a, b = I.outages(rng, sims, ["H", "P"], [2, 2], [10, 0], days, rates)
+    assert (a >= 0).all() and (b <= days).all() and (b > a).all()
+    first = (p == 0) & (a == 0)
+    assert first.sum() == sims and (b[first] >= 10).all()
+    for sim in range(20):
+        for player in (0, 1):
+            k = (s == sim) & (p == player)
+            order = np.argsort(a[k])
+            assert (a[k][order][1:] >= b[k][order][:-1]).all()
+
+
+def _hurt_league():
+    from season.teams import Injury, Starter, Team
+
+    rot = lambda era: [Starter(f"s{era}{n}", "S", "vR", era, 6.0) for n in range(5)]
+    depth = [Starter("d1", "D", "vR", 6.0, 5.0)] * 3
+
+    def team(org, star_days=0, back=None):
+        t = Team(org, f"T{org}", {"vR": 4.5, "vL": 4.5}, rot(4.0), 4.0, 0.0, depth=depth)
+        t.players = [Injury(f"{org}-bat", "Bat", "H", 2, star_days, off={"vR": 0.3, "vL": 0.3}, field=0.05),
+                     *[Injury(s.id, s.name, "P", 2, 0, slot=n) for n, s in enumerate(t.rotation)]]
+        if back:
+            t.players.append(back)
+        return t
+
+    from season.teams import Injury as Inj
+
+    return {1: team(1, star_days=200), 2: team(2), 3: team(3, back=Inj("x", "Back", "H", 2, 0, back=True,
+                                                                       off={"vR": 0.2, "vL": 0.2}))}
+
+
+def test_injury_effects_hurt_the_club_missing_its_star_and_center_the_rest():
+    from datetime import date
+
+    from season import injuries as I
+
+    teams = _hurt_league()
+    games = [G.Game(f"g{n}", f"2043-05-{1 + n // 3:02d}", G.REGULAR, h, a, 0, 0, "", "", 9)
+             for n, (h, a) in enumerate([(1, 2), (2, 3), (3, 1)] * 30)]
+    rates = I.Rates({"H": [0.002] * 5, "P": [0.002] * 5}, {"H": 1.5, "P": 1.5}, {"H": 1.0, "P": 1.0}, 0.0, "t")
+    coef = {"off": 1.0, "pitch": 1.0, "fielding": -1.0, "home": 0.3}
+    eff = I.Effects([1, 2, 3], teams, games, date(2043, 5, 1), rates, coef)
+    dh, da = eff.draw(np.random.default_rng(5), 400)
+    runs = {c: [] for c in (1, 2, 3)}
+    for n, g in enumerate(games):
+        runs[g.home].append(dh[:, n].mean())
+        runs[g.away].append(da[:, n].mean())
+    scored = {c: np.mean(v) for c, v in runs.items()}
+    # club 1's star is out all season: it scores the least; club 3's bat back
+    # from day 0 scores the most
+    assert scored[1] < scored[2] < scored[3]
+    assert scored[1] == pytest.approx(scored[2] - 0.3, abs=0.03)
+    # a season's injuries from opening day: centered on the league
+    spread = eff.spread(np.random.default_rng(6), sims=400, season=150)
+    assert abs(spread.mean()) < 0.01 and spread.std() > 0

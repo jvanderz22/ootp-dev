@@ -280,8 +280,82 @@ token rotation (fly-data notes).
 | 5 | Playoffs: per-league format setting, playoff rotation and pen, title odds |
 | 6 | App: a League → Standings tab (projected W-L, run diff, odds), on a button, stored |
 
-Steps 0, 1, 2, 3, 5 and 6 built 2026-12-05 (below). Next: step 4
-(injuries, per league: the leagues' injury settings differ).
+All six steps built 2026-12-05 (below). Step 4's injury feedback into the
+roster solve (expected share of the season played) is still open.
+
+### Injuries (step 4)
+
+`season/injuries.py`, fit in `season/artifacts/injuries_v1.json`
+(`python -m season.injuries --data-dir fly_data`).
+
+**Data.** StatsPlus keeps no injury history. `dl_days_this_year` only counts
+big-league IL days (levels A to R read 0 while 5% of them are on the IL).
+Past-date ratings carry no injuries. So the history is the snapshots'
+injuries (who's hurt, days left), now logged at every refresh
+(`league_stats/<league>/injuries/<date>.csv`, levels MLB to R). Seeded with
+what there was:
+- WBF: 2122-06-20 (the forecast copy) and 2122-07-20 (pulled on the
+  machine), 8,100 players each.
+- yfmlb: 2043-04-06, opening day. It's still there; no in-season log yet.
+
+**Model**, fit by maximum likelihood on WBF's two logs:
+- An injury lasts a day plus a lognormal, by side. Its median moves with
+  Prone (×1.45 a level). The lengths come back from the days left on
+  injuries in progress: one caught part-way has density S(r)/E[L].
+- Hazards by side and Prone, smoothed across neighboring levels. Hurt on a
+  date: 1 − exp(−λ C(t)), counting from opening day. Steady state fit
+  badly: the share hurt in June is below the long run, because season-long
+  injuries keep piling up.
+- From one log to the next, a healthy player gets hurt with
+  1 − exp(−λ C(days between)).
+
+| WBF | Iron Man | Durable | Normal | Fragile | Wrecked |
+|---|---|---|---|---|---|
+| Hitters: injuries a season | 0.18 | 0.34 | 0.70 | 1.49 | 2.94 |
+| Pitchers | 0.12 | 0.35 | 1.11 | 3.22 | 5.39 |
+
+- Median length (Normal): hitters 5 days, pitchers 3, with heavy tails
+  (sigma 1.6 and 2.2).
+- A Normal hitter is out 4.8% of the season, a Normal pitcher 7.0%.
+- Check, new injuries 6/20 → 7/20 against the fit: Durable to Wrecked
+  within noise. Normal is about 20–30% above (hitters 129 vs 113,
+  pitchers 154 vs 117), which suggests the hazard rises through the season.
+  Refit as logs come in.
+
+**yfmlb** borrows WBF's fit ×1.5 (your call, 2026-12-05: yfmlb injures
+more than WBF), refit once it has in-season logs.
+- Its opening day can't set the level: even if spring injured like the
+  season, it would come out below WBF (Normal hitters 0.10 a season vs
+  0.43). Spring injures far less.
+- Its pattern across Prone is steeper than WBF's (likelihood ratio:
+  hitters p 0.03, pitchers p 0.05). But opening day mixes spring injuries
+  with long ones left from 2042, which load onto Fragile players. Taken at
+  face value it would give a Fragile hitter about 6 injuries a season. Not
+  used.
+
+**In the sim:**
+- Each club carries its players whose absence moves its runs, each valued
+  against the next man up (`season/teams.py`):
+  - a regular: his batting, running and fielding runs over the best
+    hitter left at his position, per lineup
+  - a starter: his slot, the depth chart (`rotation_next`) taking it over,
+    the k-th starter out going to the k-th man up
+  - a reliever: the pen ERA he saves over the best arm off the 26
+- Today's injured are out to their return dates.
+- Hurt players off the 26 (out past 15 days) come back on their date and
+  add what they're worth then. Before, they were left out for the season:
+  Delhi gets a bat and a starter back in 4 weeks, +2.3 wins.
+- The league's long-run injury losses are centered out of the runs, since
+  the runs fit was made on healthy profiles against games played hurt.
+- The spread a season's injuries alone make (0.006 W%, about 1 win, in
+  both leagues) comes out of the talent spread in quadrature: 0.039 →
+  0.0386.
+- 1,000 injury seasons are drawn, and each sim plays one of them (its games
+  and talent are still its own): 7s for 10,000 sims, against 53s for one
+  injury season a sim.
+
+**Effect:** club projections move by 0.5–0.75 wins (sd), −1.9 to +2.3.
+Playoffs still use the healthy top 4.
 
 ### The app (step 6)
 
@@ -409,6 +483,13 @@ home +0.14, slope 0.95.
 - The rotation starts from the ace for every club; the real turn isn't in
   the API.
 - Pythagenpat's exponent is the standard 0.287, not fitted.
+- Injuries:
+  - Refit `python -m season.injuries` as the refresh logs build up, on the
+    machine's data. yfmlb gets its own fit once it has in-season logs.
+  - The WBF seed logs are only local (fly_data).
+  - A hazard that rises through the season (the 30-day check), and age.
+  - The playoffs, played healthy.
+  - Expected availability back into the roster solve.
 
 ## Decided (2026-12-05)
 

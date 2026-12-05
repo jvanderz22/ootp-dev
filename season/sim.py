@@ -11,6 +11,12 @@ playoffs, played many times over from each club's ratings-based strength.
 - **Talent uncertainty:** each sim draws each club's strength once, from the
   spread its calibrated rating missed by out of sample, and holds it all
   season and through the playoffs.
+- **Injuries** (season/injuries.py): each sim draws who gets hurt and for
+  how long, by Prone, today's injured out to their return dates; each game
+  plays with the clubs' next men up in. The calibrated spread had a
+  season's injuries in it, so the spread injuries alone make comes out of
+  it (in quadrature), and the league's long-run losses are centered out of
+  the runs, which the fit already had in them.
 - Ratings only (decided 2026-12-05): the record counts in the games banked,
   never in a club's strength.
 """
@@ -21,12 +27,20 @@ import numpy as np
 
 from season import fit as F
 from season import games as G
+from season import injuries as I
 from season import playoffs as P
 from season import schedule as season_schedule
 
 SIMS = 10_000
 CHUNK = 2_000
+INJURY_CHUNK = 500
+# injury seasons drawn: each sim plays one of them (its games and talent
+# still drawn its own); injuries are a win or so of spread, which a thousand
+# seasons pin down, at a tenth of the cost of one a sim
+INJURY_SEASONS = 1_000
 SEED = 2026
+# the least talent spread left once injuries take theirs (W%)
+MIN_TALENT_SD = 0.01
 
 
 @dataclass
@@ -112,6 +126,8 @@ class Result:
     games: dict                         # {club: games in the season}
     runs: dict                          # {club: (RS, RA)} expected for the season
     odds: dict = field(default_factory=dict)    # {club: {"division", "playoffs", "bye", "pennant", "title"}}
+    talent_sd: float = 0.0              # the W% spread drawn
+    injury_sd: float = 0.0              # the W% spread a season's injuries make (0: no injuries)
 
     def table(self) -> list:
         out = []
@@ -163,8 +179,10 @@ def playoff_odds(case, cal, clubs) -> np.ndarray:
     return p
 
 
-def run(league, date, teams, base=None, sims=SIMS, seed=SEED, cal=None, fmt=None) -> Result:
-    """Simulate `league`'s season from `date` with `teams` ({club: Team})."""
+def run(league, date, teams, base=None, sims=SIMS, seed=SEED, cal=None, fmt=None, rates="league") -> Result:
+    """Simulate `league`'s season from `date` with `teams` ({club: Team}).
+    `rates` the injury rates (season/injuries.py): "league" its fit, None
+    for no injuries."""
     cal = cal or F.load(league)
     fmt = fmt or P.format_for(league)
     structure = G.clubs(G.read_lgdata(league, base))
@@ -190,15 +208,30 @@ def run(league, date, teams, base=None, sims=SIMS, seed=SEED, cal=None, fmt=None
     away = np.array([at[g.away] for g in sched.remaining])
     z = np.log(p / (1 - p))
     rng = np.random.default_rng(seed)
+    if rates == "league":
+        rates = I.load(league)
+    hurt = None
+    if rates is not None and sched.remaining and any(teams[c].players for c in clubs):
+        from datetime import date as _date
+
+        hurt = I.Effects(clubs, teams, sched.remaining, _date.fromisoformat(str(date)[:10]), rates, cal.runs.coef)
+    talent, injury_sd = cal.talent_sd, 0.0
+    if hurt is not None:
+        injury_sd = float(np.sqrt(np.mean((win_per_run(case, cal) * hurt.spread(rng)) ** 2)))
+        talent = float(np.sqrt(max(cal.talent_sd ** 2 - injury_sd ** 2, MIN_TALENT_SD ** 2)))
     # a club's W% sd -> its logit sd, near .500
-    shift = rng.normal(0.0, 4 * cal.talent_sd, (sims, len(clubs)))
+    shift = rng.normal(0.0, 4 * talent, (sims, len(clubs)))
     wins = np.tile(np.array([bw[c] for c in clubs], dtype=float), (sims, 1))
     to_home = np.eye(len(clubs), dtype=np.float32)[home]
     to_away = np.eye(len(clubs), dtype=np.float32)[away]
+    seasons = None
+    if hurt is not None:
+        seasons, rh, ra = _injury_seasons(hurt, rng, case, cal, sched.remaining, rh, ra, min(sims, INJURY_SEASONS))
     for lo in range(0, sims, CHUNK):
         hi = min(sims, lo + CHUNK)
         s = shift[lo:hi]
-        won = rng.random((hi - lo, len(z))) < _sigmoid(z + s[:, home] - s[:, away])
+        zz = z if seasons is None else seasons[np.arange(lo, hi) % len(seasons)]
+        won = rng.random((hi - lo, len(z))) < _sigmoid(zz + s[:, home] - s[:, away])
         wins[lo:hi] += won @ to_home + (~won) @ to_away
 
     games_n = Counter()
@@ -213,9 +246,35 @@ def run(league, date, teams, base=None, sims=SIMS, seed=SEED, cal=None, fmt=None
         exp_ra[g.away] += h
     result = Result(clubs, {c: structure[c].name for c in clubs},
                     {c: (bw[c], bl[c], brs[c], bra[c]) for c in clubs}, wins, dict(games_n),
-                    {c: (brs[c] + exp_rs[c], bra[c] + exp_ra[c]) for c in clubs})
+                    {c: (brs[c] + exp_rs[c], bra[c] + exp_ra[c]) for c in clubs}, talent_sd=talent,
+                    injury_sd=injury_sd)
     result.odds = _postseason(result, structure, fmt, playoff_odds(case, cal, clubs), shift, rng)
     return result
+
+
+def _injury_seasons(hurt, rng, case, cal, games, rh, ra, n) -> tuple:
+    """(n, games) home log-odds, an injury season a row; and the expected
+    runs each way with injuries in."""
+    park = np.array([case.parks.get(g.home, 1.0) for g in games])
+    out = np.empty((n, len(games)), dtype=np.float32)
+    sum_h, sum_a = np.zeros(len(games)), np.zeros(len(games))
+    for lo in range(0, n, INJURY_CHUNK):
+        hi = min(n, lo + INJURY_CHUNK)
+        dh, da = hurt.draw(rng, hi - lo)
+        h_runs = np.maximum(rh + park * dh, 0.5)
+        a_runs = np.maximum(ra + park * da, 0.5)
+        q = np.clip(cal.wins.prob(F.pythag(h_runs, a_runs)), 1e-9, 1 - 1e-9)
+        out[lo:hi] = np.log(q / (1 - q))
+        sum_h += h_runs.sum(axis=0)
+        sum_a += a_runs.sum(axis=0)
+    return out, sum_h / n, sum_a / n
+
+
+def win_per_run(case, cal) -> float:
+    """A club's W% for a run a game more than its opponents, near .500:
+    Pythagenpat's slope there, then the fitted slope on its odds."""
+    r = case.runs
+    return cal.wins.slope * (2 * r) ** F.PYTHAGENPAT / (4 * r)
 
 
 def _postseason(result, structure, fmt, p_home, shift, rng) -> dict:

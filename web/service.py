@@ -1042,7 +1042,7 @@ def _write_roster_pages(ctx, view: str, stamp, plans: dict, url, done=None) -> N
                 tmp.write_text(json.dumps({"stamp": stamp, "version": roster_plan.PAGE_VERSION, "page": page}))
                 tmp.replace(path)
                 if view == "best":
-                    profiles[org] = (plan, {l["hand"]: l["runs"] for l in page["lineups"]})
+                    profiles[org] = (plan, {l["hand"]: l["runs"] for l in page["lineups"]}, page)
             if view == "best" and profiles:
                 try:
                     _write_season_teams(ctx, stamp, profiles)
@@ -1267,20 +1267,32 @@ def _season_teams_stamp(rosters_stamp) -> list:
 
 
 def _write_season_teams(ctx, rosters_stamp, profiles: dict) -> None:
-    """`profiles` {org: (Plan, {hand: best order's runs})}."""
+    """`profiles` {org: (Plan, {hand: best order's runs} or None, its Roster
+    page or None)}."""
     from ranking import value
     from season import teams as season_teams
 
     model = value.load(league=ctx.league_id)
     names = _team_display_names(ctx)
-    teams = {int(org): season_teams.profile(org, names.get(str(org), str(org)), plan, model, offense)
-             for org, (plan, offense) in profiles.items()}
+    prone = _prone_by_id(ctx)
+    teams = {int(org): season_teams.profile(org, names.get(str(org), str(org)), plan, model, offense,
+                                            prone=prone, page=page)
+             for org, (plan, offense, page) in profiles.items()}
     out = {"stamp": _season_teams_stamp(rosters_stamp),
            "teams": {str(o): dataclasses.asdict(t) for o, t in teams.items()}}
     path = ctx.snapshot_dir / _SEASON_TEAMS_FILE
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(out))
     tmp.replace(path)
+
+
+def _prone_by_id(ctx) -> dict:
+    """{player id: Prone} from the snapshot, for the season sim's injuries."""
+    try:
+        with open(ctx.data_file, newline="") as f:
+            return {r["ID"]: r.get("Prone") or "" for r in csv.DictReader(f)}
+    except OSError:
+        return {}
 
 
 def _read_season_teams(ctx, stamp) -> "dict | None":
@@ -1325,7 +1337,7 @@ def _season_teams(league_id, lg, ctx, meta, progress) -> dict:
     profiles = {}
     for org, plan in plans.items():
         page = _stored_roster_page(ctx, "best", org, rosters_stamp)
-        profiles[org] = (plan, {l["hand"]: l["runs"] for l in page["lineups"]} if page else None)
+        profiles[org] = (plan, {l["hand"]: l["runs"] for l in page["lineups"]} if page else None, page)
     _write_season_teams(ctx, rosters_stamp, profiles)
     return _read_season_teams(ctx, stamp)
 
