@@ -346,6 +346,15 @@ def fetch_players(league_url: str, auth, timeout: float = 60.0) -> str:
     return _get_api_text(_api_url(league_url, "players"), auth, timeout=timeout)
 
 
+def fetch_game_history(league_url: str, auth, timeout: float = 120.0) -> str:
+    """Raw CSV text from `GET /api/gamehistory/`: every big-league game ever
+    played (no future games, and `?year=` returns nothing). Checked live
+    2026-12-05: `runs0` / `starter0` are the AWAY club's and `runs1` /
+    `starter1` the home club's, the reverse of the public client's notes.
+    Read it through `season.games`, which names the sides."""
+    return _get_api_text(_api_url(league_url, "gamehistory"), auth, timeout=timeout)
+
+
 def fetch_league_date(league_url: str, auth, timeout: float = 30.0) -> str:
     """The league's current in-game date (`GET /api/date/` -> e.g. `2042-05-19`).
     Cheap; used to decide whether a stored snapshot is out of date."""

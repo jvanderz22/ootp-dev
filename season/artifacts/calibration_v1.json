@@ -1,0 +1,82 @@
+{
+ "version": "v1",
+ "talent_sd": 0.039,
+ "pythagenpat": 0.287,
+ "leagues": {
+  "wbf": {
+   "runs": {
+    "intercept": 0.1487,
+    "off": 0.9334,
+    "pitch": 1.5101,
+    "fielding": -1.1036,
+    "home": 0.3464
+   },
+   "wins": {
+    "home": 0.0903,
+    "slope": 1.2021
+   },
+   "cases": [
+    "wbf 2121-06-06",
+    "wbf 2122-04-11"
+   ]
+  },
+  "yfmlb": {
+   "runs": {
+    "intercept": -0.0064,
+    "off": 0.7387,
+    "pitch": 0.9915,
+    "fielding": -2.23,
+    "home": 0.2767
+   },
+   "wins": {
+    "home": 0.1417,
+    "slope": 0.9541
+   },
+   "cases": [
+    "yfmlb 2042-12-11 (in-sample)"
+   ]
+  }
+ },
+ "pooled": {
+  "runs": {
+   "intercept": 0.0886,
+   "off": 0.8684,
+   "pitch": 1.2884,
+   "fielding": -1.3234,
+   "home": 0.3198
+  },
+  "wins": {
+   "home": 0.1107,
+   "slope": 1.1152
+  }
+ },
+ "checks": [
+  {
+   "case": "yfmlb 2042-12-11 (in-sample)",
+   "games": 2593,
+   "log_loss": 0.6803,
+   "home_rate_log_loss": 0.6859,
+   "talent_sd": 0.0381,
+   "resid_sd": 0.0536,
+   "luck_sd": 0.0377
+  },
+  {
+   "case": "wbf 2121-06-06",
+   "games": 2157,
+   "log_loss": 0.6578,
+   "home_rate_log_loss": 0.687,
+   "talent_sd": 0.0521,
+   "resid_sd": 0.0701,
+   "luck_sd": 0.0468
+  },
+  {
+   "case": "wbf 2122-04-11",
+   "games": 1745,
+   "log_loss": 0.659,
+   "home_rate_log_loss": 0.6829,
+   "talent_sd": 0.02,
+   "resid_sd": 0.0557,
+   "luck_sd": 0.0519
+  }
+ ]
+}

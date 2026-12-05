@@ -33,6 +33,7 @@ COPY rankers/ ./rankers/
 COPY roster/ ./roster/
 COPY ranking/ ./ranking/
 COPY scoring/ ./scoring/
+COPY season/ ./season/
 COPY utils/ ./utils/
 COPY training_data/ ./training_data/
 COPY web/ ./web/
