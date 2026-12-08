@@ -282,3 +282,17 @@ def test_a_reliever_picks_fewer_matchups_in_a_busier_spot():
     # more runs saved a spot (his matchups) count at that spot's leverage
     pen = rep.relief_spots([1.0] * 4 + [2.0] * 4, 0.3, 0.42)
     assert pen["RP5"] == pytest.approx(2.0 * 1.0 + 0.3)
+
+
+def test_once_rosters_are_set_the_pool_is_what_a_club_can_reach():
+    from ranking.fitting.replacement import FA_OVR_CAP, in_pool
+
+    def row(lev, ovr=45, amateur="0"):
+        return {"Lev": lev, "OVR": str(ovr), "is_amateur": amateur}
+
+    assert all(in_pool(row(lev), rosters=False) for lev in ("MLB", "AAA", "AA", "INT", "FA"))
+    assert not in_pool(row("FA", amateur="1"), rosters=False)
+    assert all(in_pool(row(lev), rosters=True) for lev in ("MLB", "AAA", "FA"))
+    assert not any(in_pool(row(lev), rosters=True) for lev in ("AA", "A", "INT"))
+    # an unsigned free agent this good is holding out for more than replacement money
+    assert not in_pool(row("FA", FA_OVR_CAP), rosters=True)

@@ -19,12 +19,17 @@ the league's own:
   evidence for ranking/value.py's RELIEF_TILT, which you set
 - the teams: the MLB organizations in each league's snapshot (distinct org
   ids with MLB-level players), so a 40-team league fits its own
-- the prices: every non-amateur in the snapshot, scored on current ratings
-  at each spot he can fill (model lines before any modifier), assigned to
-  the league's spots for the most WAR - hitters to the lineups, pitchers to
-  the rotations and bullpens. A spot's price is what one more of it would
-  add (the assignment's shadow price): what the league's next-best player
-  would add there.
+- the pool: in the offseason, every non-amateur in the snapshot; once the
+  rosters are set (at most ACTIVE_ROSTER active big leaguers a club), what a
+  club can actually reach (decided 2026-12-08): the big leaguers, AAA, and
+  free agents under FA_OVR_CAP. A free agent still unsigned at a higher OVR
+  is asking more than replacement money (StatsPlus has no demands); other
+  orgs' lower minors and the international complexes aren't to be had.
+- the prices: the pool, scored on current ratings at each spot he can fill
+  (model lines before any modifier), assigned to the league's spots for the
+  most WAR - hitters to the lineups, pitchers to the rotations and bullpens.
+  A spot's price is what one more of it would add (the assignment's shadow
+  price): what the league's next-best player would add there.
 """
 import argparse
 import csv
@@ -53,6 +58,12 @@ POOL_FLOOR = -1.0
 RELIEVER_STARTS = 0.2
 # bullpen spots whose matchups are fit together (one spot is ~32 relievers)
 TILT_GROUPS = ((1, 2), (3, 4), (5, 8))
+# a club's active roster: a snapshot with at most this many active big
+# leaguers a club (the offseason flags the whole 40-man) has its rosters set
+ACTIVE_ROSTER = 26
+# judgment (2026-12-08): a free agent at this OVR or more who's unsigned once
+# the rosters are set is holding out for more than replacement money
+FA_OVR_CAP = 50
 
 
 def _rows(snapshot):
@@ -63,6 +74,33 @@ def _rows(snapshot):
 def teams(snapshot) -> int:
     """MLB organizations in the snapshot."""
     return len({r["snap_org_id"] for r in _rows(snapshot) if r.get("Lev") == "MLB" and r.get("snap_org_id")})
+
+
+def _active(row) -> bool:
+    return row.get("Lev") == "MLB" and row.get("is_active") in ("1", "1.0", "True")
+
+
+def rosters_set(snapshot) -> bool:
+    """Whether the season's rosters are set: at most ACTIVE_ROSTER active big
+    leaguers a club."""
+    return sum(map(_active, _rows(snapshot))) <= ACTIVE_ROSTER * teams(snapshot)
+
+
+def in_pool(row, rosters: bool) -> bool:
+    """Whether a snapshot row can fill a spot: every non-amateur before the
+    rosters are set, then the big leaguers, AAA and the free agents under
+    FA_OVR_CAP."""
+    if row.get("is_amateur") == "1":
+        return False
+    if not rosters:
+        return True
+    lev = row.get("Lev")
+    if lev == "FA":
+        try:
+            return float(row.get("OVR") or 0) < FA_OVR_CAP
+        except ValueError:
+            return True
+    return lev in ("MLB", "AAA")
 
 
 def _talent(snapshot, ids) -> dict:
@@ -141,10 +179,10 @@ def measure_spots(stats_dir: Path, hitter_pa: float, snapshot) -> dict:
             "season": season}
 
 
-def spot_war(snapshot, spots: dict, league=None) -> tuple:
-    """([{spot: WAR}] for hitters, [{spot: WAR}] for pitchers): every
-    non-amateur in the snapshot on current ratings, at each spot he can fill
-    on the side he's valued on, before modifiers."""
+def spot_war(snapshot, spots: dict, league=None, rosters: bool = False) -> tuple:
+    """([{spot: WAR}] for hitters, [{spot: WAR}] for pitchers): the pool
+    (`in_pool`, `rosters` set or not) on current ratings, at each spot he can
+    fill on the side he's valued on, before modifiers."""
     from league_snapshot import GamePlayer, coerce_gf
     from ranking.profiles import CURRENT
     from ranking.stages.talent import Talent
@@ -167,7 +205,7 @@ def spot_war(snapshot, spots: dict, league=None) -> tuple:
 
     batch = []
     for row in _rows(snapshot):
-        if row.get("is_amateur") == "1":
+        if not in_pool(row, rosters):
             continue
         row["G/F"] = coerce_gf(row.get("G/F"))
         batch.append(GamePlayer(row))
@@ -201,10 +239,12 @@ def prices(players: list, slots: dict) -> dict:
 def fit_league(snapshot, spots: dict, league=None) -> dict:
     n_teams = teams(snapshot)
     slots = spot_slots(n_teams)
-    hitters, pitchers = spot_war(snapshot, spots, league)
+    rosters = rosters_set(snapshot)
+    hitters, pitchers = spot_war(snapshot, spots, league, rosters)
     lineup = {s: c for s, c in slots.items() if s.startswith("H")}
     staff = {s: c for s, c in slots.items() if not s.startswith("H")}
-    return {"teams": n_teams, "prices": {**prices(hitters, lineup), **prices(pitchers, staff)},
+    return {"teams": n_teams, "pool": "rosters set" if rosters else "every non-amateur",
+            "prices": {**prices(hitters, lineup), **prices(pitchers, staff)},
             "players": {"hitters": len(hitters), "pitchers": len(pitchers)}}
 
 
@@ -235,7 +275,7 @@ def main(argv=None):
             "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "stats_league": args.stats_league,
             "judgment": {"lineup": [LINEUP_FULL, LINEUP], "rotation": ROTATION, "bullpen": BULLPEN,
-                         "relief_tilt": RELIEF_TILT},
+                         "relief_tilt": RELIEF_TILT, "fa_ovr_cap": FA_OVR_CAP},
         },
     }
     if args.dry_run:
