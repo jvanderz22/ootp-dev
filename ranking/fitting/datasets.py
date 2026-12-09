@@ -67,7 +67,8 @@ def _read(path, pitchers, columns) -> pd.DataFrame:
 
 
 def read_hitters(path) -> pd.DataFrame:
-    return _read(path, False, HITTING_COLUMNS)
+    """With `speed`, which splits his extra-base hits (ranking/hitter_talent.py)."""
+    return _read(path, False, {**HITTING_COLUMNS, "SPE": "speed"})
 
 
 def read_pitchers(path) -> pd.DataFrame:

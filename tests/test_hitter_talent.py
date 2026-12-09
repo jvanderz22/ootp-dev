@@ -46,6 +46,21 @@ def test_a_higher_rating_never_lowers_wrc_plus(model, rating):
     assert np.all(np.diff(values) >= 0)
 
 
+def test_speed_turns_doubles_into_triples_and_nothing_else(model):
+    if model.triple_by_speed is None:
+        pytest.skip("no triple_share_by_speed in the artifact")
+    ratings = {r: np.array([50.0]) for r in hitter_talent.RATINGS}
+    slow, fast = model.events(ratings, np.array([25.0])), model.events(ratings, np.array([75.0]))
+    assert np.all(np.diff(model.triple_by_speed) >= 0)
+    assert fast["triple"][0] > slow["triple"][0] and fast["double"][0] < slow["double"][0]
+    assert fast["double"][0] + fast["triple"][0] == pytest.approx(slow["double"][0] + slow["triple"][0])
+    for event in ("single", "hr", "bb", "k", "out"):
+        assert fast[event][0] == pytest.approx(slow[event][0])
+    # without his Speed, the league's share
+    assert model.events(ratings)["triple"][0] == pytest.approx(
+        model.events(ratings)["double"][0] * model.triple_share / (1 - model.triple_share))
+
+
 def test_ratings_view_reads_the_profiles_side(snapshot_rows):
     player = next(GamePlayer(dict(r)) for r in snapshot_rows if r.get("BABIP"))
     current, potential = RatingsView("overall").hitting(player), RatingsView("potential").hitting(player)

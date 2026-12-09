@@ -233,7 +233,8 @@ def _events(model, player) -> dict:
             sides = {s: {k: float(v[0]) for k, v in expected[s].items()} for s in ("vL", "vR")}
         else:
             sides = {"vL": combined, "vR": combined}
-    return {h: {k: float(np.asarray(v).reshape(-1)[0]) for k, v in model.events(sides[h]).items()} for h in HANDS}
+    speed = player.speed or 50
+    return {h: {k: float(np.asarray(v).reshape(-1)[0]) for k, v in model.events(sides[h], speed).items()} for h in HANDS}
 
 
 def _pitcher(stage, state):

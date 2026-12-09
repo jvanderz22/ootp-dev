@@ -15,6 +15,12 @@ logit): elite Power with elite Eye draws more walks than Eye alone says.
 Outcomes are valued with linear weights fit to the league's team-season runs,
 and expressed as wRC+ against the MLB average.
 
+Speed splits the extra-base hits (2026-12-08): the share that are triples is
+a table by Speed (`triple_share_by_speed`), from about half the league's
+share for the slowest to about double for the fastest. It's the batter's own
+extra base, so it isn't in his baserunning (UBR is advancing on others' hits).
+Without his Speed (or a table) the league's share applies.
+
 Current ratings come with platoon splits in a league snapshot. A hitter who
 has them is scored on each side's events, blended at the share of PA his
 batting hand takes against left-handed pitchers (`platoon_mix`); OOTP's
@@ -95,6 +101,8 @@ class HitterTalent:
         }
         self.weights = artifact["linear_weights"]
         self.triple_share = artifact["triple_share"]
+        by_speed = artifact.get("triple_share_by_speed")
+        self.triple_by_speed = np.asarray(by_speed) if by_speed else None
         self.mlb_runs_per_pa = artifact["mlb_runs_per_pa"]
         # {"R" | "L" | "S": share of PA against left-handed pitchers}
         self.platoon_mix = artifact.get("platoon_mix")
@@ -123,9 +131,16 @@ class HitterTalent:
             out[name] = rate
         return out
 
-    def events(self, ratings: dict) -> dict:
+    def triple_share_at(self, speed=None):
+        """The share of extra-base hits that are triples at `speed` (a number
+        or array), or the league's without one."""
+        if speed is None or self.triple_by_speed is None:
+            return self.triple_share
+        return np.interp(_clip(speed), np.arange(LOW, HIGH + 1), self.triple_by_speed)
+
+    def events(self, ratings: dict, speed=None) -> dict:
         r = self.rates(ratings)
-        return outcomes(r["k"], r["bb"], r["hr"], r["hit"], r["xbh"], self.triple_share)
+        return outcomes(r["k"], r["bb"], r["hr"], r["hit"], r["xbh"], self.triple_share_at(speed))
 
     def lhp_share(self, bats):
         """The share of PA against left-handed pitchers, per batting hand
@@ -152,8 +167,8 @@ class HitterTalent:
             out["vR"][rating] = c - weight * gap
         return out
 
-    def wrc_plus(self, ratings: dict):
-        return self.wrc_of(self.events(ratings))
+    def wrc_plus(self, ratings: dict, speed=None):
+        return self.wrc_of(self.events(ratings, speed))
 
     def wrc_of(self, events: dict):
         return 100 * runs_per_pa(events, self.weights) / self.mlb_runs_per_pa

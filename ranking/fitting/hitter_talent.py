@@ -66,14 +66,17 @@ REPORT_MIN_PA = 200
 def fit_tables(rows) -> dict:
     """{"tables": {component: its MLB rate at every rating, the joint
     ratings at 50}, "joint": {component: {rating: [[logit shift at (own,
-    joint) in steps of 5]]}}}."""
+    joint) in steps of 5]]}}, "triple_share_by_speed": [the MLB share of
+    extra-base hits that are triples at every Speed]}."""
     rates = {
         name: Rate(rows, COMPONENTS[name], num, den, sign, ["level_id"], JOINT.get(name))
         for name, (num, den, sign) in TARGETS.items()
     }
+    triples = Rate(rows, "speed", "triple", "extra_base", 1, ["level_id"])
     return {
         "tables": {name: r.table(level_id=LEVEL_MLB) for name, r in rates.items()},
         "joint": {name: r.joint_grids(level_id=LEVEL_MLB) for name, r in rates.items() if r.joint},
+        "triple_share_by_speed": [round(float(v), 4) for v in triples.table(level_id=LEVEL_MLB)],
     }
 
 
@@ -84,7 +87,8 @@ def triple_share(bat) -> float:
 
 def predict_rows(model: HitterTalent, rows) -> np.ndarray:
     r = model.rates({rating: rows[rating].to_numpy() for rating in set(COMPONENTS.values())})
-    events = outcomes(r["k"], r["bb"], r["hr"], r["hit"], r["xbh"], model.triple_share)
+    speed = rows["speed"].to_numpy(float) if "speed" in rows else None
+    events = outcomes(r["k"], r["bb"], r["hr"], r["hit"], r["xbh"], model.triple_share_at(speed))
     return runs_per_pa(events, model.weights)
 
 

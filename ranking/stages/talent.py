@@ -45,10 +45,11 @@ class HitterTalent:
         if not rated:
             return out
         ratings = {name: np.array([r[name] for _, r in rated]) for name in hitter_talent.RATINGS}
-        events = self.model.events(ratings)
         hitters = [players[i] for i, _ in rated]
+        speed = np.array([p.speed or 50 for p in hitters], dtype=float)
+        events = self.model.events(ratings, speed)
         bats = [self.ratings.bats(p) for p in hitters]
-        real, side_wrc = self._sides(hitters, bats, ratings, events)
+        real, side_wrc = self._sides(hitters, bats, ratings, events, speed)
         wrc_plus = self.model.wrc_of(events)
         for j, ((i, _), wrc) in enumerate(zip(rated, wrc_plus)):
             write_runtime_component(players[i].id, "batting.talent.wrc_plus", float(wrc))
@@ -57,7 +58,7 @@ class HitterTalent:
             out[i] = FittedBatting(float(wrc), bool(real[j]), bats[j], vl, vr, implied)
         return out
 
-    def _sides(self, hitters, bats, ratings, events):
+    def _sides(self, hitters, bats, ratings, events, speed):
         """Each hitter's vs-L / vs-R wRC+ (NaN without a batting hand): from his
         splits where they're there - whose blend then replaces his `events` -
         else from the expected splits for his hand. Returns (which are real
@@ -81,7 +82,8 @@ class HitterTalent:
         rows = np.flatnonzero(handed)
         if not len(rows):
             return real, side_wrc
-        side_events = {side: self.model.events({k: v[rows] for k, v in sides[side].items()}) for side in SPLIT_SIDES}
+        side_events = {side: self.model.events({k: v[rows] for k, v in sides[side].items()}, speed[rows])
+                       for side in SPLIT_SIDES}
         for side in SPLIT_SIDES:
             side_wrc[side][rows] = self.model.wrc_of(side_events[side])
         # real splits: the season's events are the two sides blended
