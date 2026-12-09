@@ -108,6 +108,29 @@ STARTER_MIN_STAMINA = 35   # borderline, at the bottom of the innings curve
 STARTER_MIN_PITCHES = 3
 DISPLAY_OFFSET, DISPLAY_SCALE = 50.0, 10.0
 REPLACEMENT_ARTIFACT = "replacement_v1"
+# measured (2026-12-08; your call to apply it): on current ratings, hitters the
+# game rates OVR 40 or lower hit, field and run below what their component
+# ratings say, beyond anything another rating explains. Model minus StatsPlus
+# WAR per 607 PA, against the same season's OVR 45+: OVR 40 +0.71 (se 0.17;
+# yfmlb 2042 +0.72, WBF 2121 +0.81, 2122 +0.46), 35 or lower +1.96 (se 0.45,
+# 17 hitters), 45 0.00. WAR a full season, by OVR at or below each step.
+# Current ratings only: never the draft or prospect boards (their readiness
+# and odds read FULL_TIME, which has none).
+LOW_OVR_WAR = {35: -2.0, 40: -0.7}
+# a pitcher's OVR rates his pitching, not his bat
+LOW_OVR_SKIP = ("SP", "RP", "CL", "P")
+
+
+def low_ovr_war(overall, position=None) -> float:
+    """The full-season WAR a hitter rated `overall` loses (0 above the
+    steps, without an OVR, or for a listed pitcher)."""
+    if (position or "").strip().upper() in LOW_OVR_SKIP:
+        return 0.0
+    try:
+        ovr = float(overall)
+    except (TypeError, ValueError):
+        return 0.0
+    return next((w for step, w in sorted(LOW_OVR_WAR.items()) if ovr <= step), 0.0)
 # judgment (2026-11-10): a team's spots - 7 everyday bats and 5 part-time
 # ones, 5 starters, 8 relievers
 LINEUP_FULL, LINEUP = 7, 12

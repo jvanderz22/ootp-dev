@@ -59,6 +59,9 @@ class ScoringProfile:
     # v2: value WAR above the league's own replacement by role
     # (ranking/value.py), not StatsPlus's
     league_replacement: bool = False
+    # v2: a hitter rated OVR 40 or lower loses value.LOW_OVR_WAR (current
+    # ratings only; never the draft or prospect boards)
+    low_ovr: bool = False
     # v2: the development factors (ranking/development.py) follow potential
     # ratings; off, potential ratings are valued as they stand
     development: bool = True
@@ -99,6 +102,7 @@ class ScoringProfile:
             "two_way_threshold": self.two_way_threshold,
             "two_way_bonus": self.two_way_bonus,
             "league_replacement": self.league_replacement,
+            "low_ovr": self.low_ovr,
             "development": self.development,
             "companions": {key: profile.describe() for key, profile in self.companions},
             "odds": self.odds,
@@ -122,6 +126,7 @@ _CURRENT = ScoringProfile(
     # next season's value on current ratings (2026-11-10); the potential and
     # draft boards stay on StatsPlus's until the draft odds settle theirs
     league_replacement=True,
+    low_ovr=True,
 )
 
 # Current ratings at a full-time role: talent and value only, with none of the
@@ -129,9 +134,14 @@ _CURRENT = ScoringProfile(
 # relievers at the leverage their talent earns. The draft odds score readiness
 # and outcome A on it, and the Current card shows it beside his value. v2
 # only; the legacy engine has no such ranker.
-FULL_TIME = replace(_CURRENT, name="full_time", league_replacement=False)
+FULL_TIME = replace(_CURRENT, name="full_time", league_replacement=False, low_ovr=False)
 
-CURRENT = replace(_CURRENT, companions=(("ceiling", CEILING), ("full_time", FULL_TIME)))
+# FULL_TIME with the low-OVR line: the Current card's full-time WAR and the
+# roster optimizer, so both value a player as the Current board does. The
+# draft and prospect boards' readiness keeps FULL_TIME.
+CURRENT_FULL_TIME = replace(FULL_TIME, low_ovr=True)
+
+CURRENT = replace(_CURRENT, companions=(("ceiling", CEILING), ("full_time", CURRENT_FULL_TIME)))
 
 # Potential ratings for the league's rookies (legacy OverallPotentialRanker).
 POTENTIAL = ScoringProfile(

@@ -77,6 +77,7 @@ class Value(BatchStage):
         # him over StatsPlus's replacement, as the potential and draft boards do
         self.league = league
         self.league_replacement = profile.league_replacement
+        self.low_ovr = profile.low_ovr
         if replacement is None and profile.league_replacement:
             replacement = value.replacement(league)
         self.replacement = replacement if profile.league_replacement else None
@@ -200,6 +201,9 @@ class Value(BatchStage):
         batting_runs = (wrc / 100 - 1) * self.hitting_model.mlb_runs_per_pa * pa
         running = float(cal("baserunning", reads["baserunning"])) * pa / 600
         parts = {**self.model.hitting(batting_runs, fielding, running), "utility": reads["utility"]}
+        low = self.low_ovr_war(state.player)
+        if low:
+            parts["low_ovr"] = low
         platoon = self._platoon(sides, batting and batting.bats, parts, pa)
         ledger = state.ledger
         # batting over replacement: the allowance (a full-time regular's
@@ -216,6 +220,8 @@ class Value(BatchStage):
         if field.covers:
             ledger.add(MODEL, "utility", SCALE * parts["utility"], BATTING, f"covers {', '.join(field.covers)}")
         ledger.add(MODEL, "baserunning", SCALE * parts["running"], BATTING, f"{running:+.1f} runs")
+        if low:
+            ledger.add(MODEL, "low OVR", SCALE * low, BATTING, f"{int(float(state.player.overall))} OVR")
         if platoon and not any(platoon[1].values()):
             # below replacement on both sides: no starts to credit, so he's
             # valued at his full-time WAR, which keeps the bottom ordered
@@ -226,7 +232,7 @@ class Value(BatchStage):
                        f"{starts['vR']:.0%} vs RHP · {starts['vL']:.0%} vs LHP", "share of starts")
             parts["platoon"] = war_lost
         side.components = {
-            "batting": SCALE * (parts["batting"] + parts["allowance"] + parts.get("platoon", 0.0)),
+            "batting": SCALE * (parts["batting"] + parts["allowance"] + parts.get("platoon", 0.0) + parts.get("low_ovr", 0.0)),
             "fielding": SCALE * (parts["fielding"] + parts["utility"]),
             "running": SCALE * parts["running"],
         }
@@ -255,6 +261,10 @@ class Value(BatchStage):
                 spot = "H"
             adjustments = self._spot(side, spots, spot)
         return self._modified(state, side, war, BATTING, developing, adjustments=adjustments)
+
+    def low_ovr_war(self, player) -> float:
+        """value.low_ovr_war for his OVR on a profile with the line, else 0."""
+        return value.low_ovr_war(player.overall, player.position) if self.low_ovr else 0.0
 
     def _positions(self, player, field):
         """Record his fielding at every position for the card, calibrated the

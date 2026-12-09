@@ -212,10 +212,12 @@ def test_two_way_never_takes_off_for_a_side_below_the_league_price():
 def test_the_full_time_profile_is_current_ratings_without_roster_pricing():
     # the Current card's full-time line, and the draft odds' outcome A and
     # readiness (plans/draft-odds-plan.md): the potential and draft boards' conventions
-    from ranking.profiles import CURRENT, FULL_TIME
+    from ranking.profiles import CURRENT, CURRENT_FULL_TIME, FULL_TIME
 
     differ = {k for k, v in FULL_TIME.describe().items() if CURRENT.describe()[k] != v}
-    assert differ == {"name", "league_replacement", "companions"} and not FULL_TIME.companions
+    assert differ == {"name", "league_replacement", "low_ovr", "companions"} and not FULL_TIME.companions
+    # the Current card's full-time line adds back only the low-OVR line
+    assert {k for k, v in CURRENT_FULL_TIME.describe().items() if FULL_TIME.describe()[k] != v} == {"low_ovr"}
     full_time = get_ranker("full_time")
     stage = next(s for s in full_time.batch_stages if isinstance(s, Value))
     assert stage.replacement is None and "replacement" not in full_time.manifest()["artifact_versions"]
@@ -296,3 +298,15 @@ def test_once_rosters_are_set_the_pool_is_what_a_club_can_reach():
     assert not any(in_pool(row(lev), rosters=True) for lev in ("AA", "A", "INT"))
     # an unsigned free agent this good is holding out for more than replacement money
     assert not in_pool(row("FA", FA_OVR_CAP), rosters=True)
+
+
+def test_hitters_rated_ovr_40_or_lower_lose_war_on_current_ratings_only():
+    from ranking.profiles import CURRENT, CURRENT_FULL_TIME, DRAFT, FULL_TIME, POTENTIAL
+
+    assert value.low_ovr_war(45) == 0.0 and value.low_ovr_war("40") == -0.7 and value.low_ovr_war(30) == -2.0
+    assert value.low_ovr_war(None) == 0.0 and value.low_ovr_war(30, "SP") == 0.0
+    assert CURRENT.low_ovr and CURRENT_FULL_TIME.low_ovr
+    assert dict(CURRENT.companions)["full_time"] is CURRENT_FULL_TIME
+    # the draft and prospect boards, their readiness and the odds fits never take it
+    assert not any(p.low_ovr for p in (FULL_TIME, POTENTIAL, DRAFT))
+    assert all(not c.low_ovr for p in (POTENTIAL, DRAFT) for _, c in p.companions)

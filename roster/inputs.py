@@ -29,7 +29,7 @@ import numpy as np
 
 from league_snapshot import GamePlayer, coerce_gf
 from ranking import fielding_talent, value
-from ranking.profiles import FULL_TIME
+from ranking.profiles import CURRENT_FULL_TIME as FULL_TIME
 from ranking.ratings import RatingsView
 from ranking.stages.talent import Talent
 from ranking.stages.value import Value
@@ -195,7 +195,8 @@ def _hitter(stage, state):
     pa, per_pa = model.hitter_pa, stage.hitting_model.mlb_runs_per_pa
     parts = {h: model.hitting((wrc[h] / 100 - 1) * per_pa * pa, 0.0, 0.0) for h in HANDS}
     batting = {h: parts[h]["batting"] for h in HANDS}
-    allowance = parts["vR"]["allowance"]
+    # the allowance rides every position and hand, and so does the low-OVR line
+    allowance = parts["vR"]["allowance"] + stage.low_ovr_war(player)
     running = model.hitting(0.0, 0.0, float(cal("baserunning", reads["baserunning"])) * pa / 600)["running"]
     adjustment = stage.fielding_model.position_adjustment
     fielding = {fielding_talent.DH: model.hitting(0.0, model.fielding_value(0.0, stage.fielding_model.dh_adjustment), 0.0)["fielding"]}
