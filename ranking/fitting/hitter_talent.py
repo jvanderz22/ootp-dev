@@ -53,12 +53,20 @@ TARGETS = {
 # component -> {a rating that shares trees with its own: its direction}
 # (2026-11-29). Elite Power with elite Eye walks more than Eye alone says
 # (yfmlb's Power 70+ / Eye 65+ walked 1.13x the Eye-only fit); fit jointly,
-# it improves the held-out walk fit in both leagues. Avoid K -> fewer homers
-# per contact (t -8 in both leagues) was tried and left out, your call: what
-# it lifted was mostly high-Eye sluggers, and it overrated raw power.
+# it improves the held-out walk fit in both leagues.
+# Avoid K -> fewer homers per contact (t -8 in both leagues) was first left
+# out, your call: at full strength it overrated low-Avoid-K raw power. Added
+# 2026-12-08 at JOINT_SCALE half strength, your call: without it Avoid K was
+# overvalued (+0.2 wRC+ a point, t 4.7; yfmlb Avoid K 66+ hit 4 runs/600 PA
+# under the model, 35 or less 3 over). Held out on yfmlb's MLB lines, half
+# strength had the lowest error (5.02 -> 4.72 x1e-4) with every group within
+# 3 runs, Power 60+ / Avoid K 40 or less at +0.9 (full strength: -3.1).
 JOINT = {
     "bb": {"power": 1},
+    "hr": {"avoid_k": -1},
 }
+# (component, joint rating) -> the share of its fitted logit shifts kept
+JOINT_SCALE = {("hr", "avoid_k"): 0.5}
 FOLDS = 5
 REPORT_MIN_PA = 200
 
@@ -75,7 +83,9 @@ def fit_tables(rows) -> dict:
     triples = Rate(rows, "speed", "triple", "extra_base", 1, ["level_id"])
     return {
         "tables": {name: r.table(level_id=LEVEL_MLB) for name, r in rates.items()},
-        "joint": {name: r.joint_grids(level_id=LEVEL_MLB) for name, r in rates.items() if r.joint},
+        "joint": {name: {other: (np.asarray(grid) * JOINT_SCALE.get((name, other), 1.0)).round(5).tolist()
+                         for other, grid in r.joint_grids(level_id=LEVEL_MLB).items()}
+                  for name, r in rates.items() if r.joint},
         "triple_share_by_speed": [round(float(v), 4) for v in triples.table(level_id=LEVEL_MLB)],
     }
 
