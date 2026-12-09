@@ -203,3 +203,11 @@ def test_an_artifact_without_the_joint_shift_reads_its_tables_alone(model):
     assert float(flat.rates(_ratings(eye=80, power=80))["bb"]) == pytest.approx(flat.tables["bb"][80 - 20])
     # at Power 50 the shift is zero, so both read the same
     assert float(model.rates(_ratings(eye=65))["bb"]) == pytest.approx(float(flat.rates(_ratings(eye=65))["bb"]))
+
+
+def test_wbf_fits_homers_without_the_avoid_k_joint():
+    from ranking.fitting import hitter_talent as fit
+
+    assert fit.joints("hr", "yfmlb") == {"avoid_k": -1} and fit.joints("hr") == {"avoid_k": -1}
+    assert fit.joints("hr", "wbf") == {}
+    assert fit.joints("bb", "wbf") == {"power": 1}

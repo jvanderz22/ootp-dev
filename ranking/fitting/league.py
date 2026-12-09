@@ -128,7 +128,7 @@ class HitterArtifact(Fitted):
         own = {c: np.full(len(rows), np.nan) for c in hitter_fit.TARGETS}
         own_runs = np.full(len(rows), np.nan)
         for train, test in GroupKFold(FOLDS).split(rows, groups=rows.player_id):
-            model = hitter_talent.HitterTalent({**base, **hitter_fit.fit_tables(rows.iloc[train])})
+            model = hitter_talent.HitterTalent({**base, **hitter_fit.fit_tables(rows.iloc[train], self.league)})
             test = test[mlb[test]]
             sub = rows.iloc[test]
             rates = model.rates({r: sub[r].to_numpy(float) for r in hitter_talent.RATINGS})

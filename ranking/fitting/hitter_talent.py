@@ -67,17 +67,28 @@ JOINT = {
 }
 # (component, joint rating) -> the share of its fitted logit shifts kept
 JOINT_SCALE = {("hr", "avoid_k"): 0.5}
+# league -> the (component, joint rating) pairs it fits without, your call
+# (2026-12-08): held out on WBF's MLB lines the Avoid K joint raised the
+# error (6.11 -> 6.15 x1e-4) and underrated its power bats with Avoid K 55+
+# more (+4.9 -> +9.2 runs/600 PA), so WBF keeps the Power-only HR table
+LEAGUE_JOINT_OFF = {"wbf": {("hr", "avoid_k")}}
+
+
+def joints(name, league=None) -> dict:
+    """The joint ratings `name` is fit with in `league`."""
+    off = LEAGUE_JOINT_OFF.get(league, set())
+    return {r: d for r, d in JOINT.get(name, {}).items() if (name, r) not in off}
 FOLDS = 5
 REPORT_MIN_PA = 200
 
 
-def fit_tables(rows) -> dict:
+def fit_tables(rows, league=None) -> dict:
     """{"tables": {component: its MLB rate at every rating, the joint
     ratings at 50}, "joint": {component: {rating: [[logit shift at (own,
     joint) in steps of 5]]}}, "triple_share_by_speed": [the MLB share of
     extra-base hits that are triples at every Speed]}."""
     rates = {
-        name: Rate(rows, COMPONENTS[name], num, den, sign, ["level_id"], JOINT.get(name))
+        name: Rate(rows, COMPONENTS[name], num, den, sign, ["level_id"], joints(name, league) or None)
         for name, (num, den, sign) in TARGETS.items()
     }
     triples = Rate(rows, "speed", "triple", "extra_base", 1, ["level_id"])
@@ -102,11 +113,11 @@ def predict_rows(model: HitterTalent, rows) -> np.ndarray:
     return runs_per_pa(events, model.weights)
 
 
-def report(rows, artifact_base) -> dict:
+def report(rows, artifact_base, league=None) -> dict:
     """Cross-validated, inside each level."""
     oof = np.zeros(len(rows))
     for train, test in GroupKFold(FOLDS).split(rows, groups=rows.player_id):
-        model = HitterTalent({**artifact_base, **fit_tables(rows.iloc[train])})
+        model = HitterTalent({**artifact_base, **fit_tables(rows.iloc[train], league)})
         oof[test] = predict_rows(model, rows.iloc[test])
     rows = rows.assign(predicted=oof, actual=runs(rows, artifact_base["linear_weights"]) / rows.pa)
     out = {}
@@ -218,13 +229,13 @@ def main(argv=None):
           f"snapshots {sorted(snapshots)}; linear weights from {stat_years[0]}-{stat_years[-1]}")
     print("linear weights:", artifact_base["linear_weights"])
 
-    cv = report(rows, artifact_base)
+    cv = report(rows, artifact_base, args.league)
     print(f"\ncross-validated spearman with runs per PA, rows with {REPORT_MIN_PA}+ PA:")
     print("  level   rows  fitted")
     for level, r in cv.items():
         print(f"  {level:>5} {r['rows']:>6}  {r['fitted']:.3f}")
 
-    artifact = {**artifact_base, **fit_tables(rows)}
+    artifact = {**artifact_base, **fit_tables(rows, args.league)}
     model = HitterTalent(artifact)
 
     def wrc(**ratings):
