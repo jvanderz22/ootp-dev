@@ -4,9 +4,10 @@ snapshot's) when the table asks for them.
 
 Each engine's rows come from the same loaders the ranked tables use (scoring a
 run that engine hasn't made yet). Ranks are each engine's own model order, not
-a class's custom order. The engines' units differ - legacy points against v2's
-50 + 10 x WAR - so the score diff is only a rough guide; the rank diff is the
-like-for-like comparison.
+a class's custom order. On a draft board (rows with the draft odds) v2's score
+is the board's 1-100 score, the scale its Score column reads on; elsewhere it's
+50 + 10 x WAR. The engines' units differ either way, so the score diff is only
+a rough guide; the rank diff is the like-for-like comparison.
 """
 import ranking_engine
 from web import service
@@ -14,9 +15,16 @@ from web import service
 FIELDS = ("legacy_score", "legacy_rank", "v2_score", "v2_rank", "score_diff", "rank_diff")
 
 
+def _class_score(row):
+    score = service._to_number(row.get("model_score"))
+    if score is None or row.get("war_low") in (None, ""):
+        return score
+    return service.board_score(score)
+
+
 def _class_rows(name: str) -> list:
     rows = service._read_ranked_rows(service._ctx(name)) or []
-    return [{"id": r["id"], "score": service._to_number(r.get("model_score")), "rank": i + 1}
+    return [{"id": r["id"], "score": _class_score(r), "rank": i + 1}
             for i, r in enumerate(rows)]
 
 

@@ -673,7 +673,8 @@ const compareCol = (
 
 /** The Compare view: each engine's overall score and rank side by side. Ranks
  *  are each engine's model order; the units differ (legacy points, v2's
- *  50 + 10 × WAR), so the rank diff is the like-for-like one. */
+ *  50 + 10 × WAR, or 1-100 on a draft board), so the rank diff is the
+ *  like-for-like one. */
 const COMPARE_COLUMNS: ColumnDef[] = [
   compareCol('legacyScore', 'Legacy', 'Legacy engine overall score (points)', true, fmtNum2),
   compareCol('legacyRank', 'Legacy #', 'Rank under the legacy engine', false, fmtInt),
@@ -932,7 +933,10 @@ const DRAFT_BOARD_COLUMNS: Record<ClassView, ColumnDef[]> = {
   ],
   batting: onDraftScale(V2_VIEW_COLUMNS.batting),
   pitching: onDraftScale(V2_VIEW_COLUMNS.pitching),
-  compare: VIEW_COLUMNS.compare,
+  // v2's score on the board's scale (web/model_compare.py)
+  compare: VIEW_COLUMNS.compare.map((c) =>
+    c.field === 'v2Score' ? { ...c, title: 'v2 engine score (1–100)', fmt: fmtNum1 } : c,
+  ),
 };
 
 const COLUMNS_BY_ENGINE: Record<RankingEngine, Record<ClassView, ColumnDef[]>> = {
