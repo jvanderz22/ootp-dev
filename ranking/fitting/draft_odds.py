@@ -330,10 +330,19 @@ def glove_bands(d: pd.DataFrame) -> pd.Series:
     return pd.cut((d.pot_glove / d.war_pot.clip(lower=MIN_POTENTIAL_WAR)).clip(-1, 1.5), edges, labels=labels)
 
 
+def stuff_cut(d: pd.DataFrame) -> np.ndarray:
+    """Each draftee's Stuff floor (board_odds.stuff_factor of his potential
+    Stuff), 1 for a hitter."""
+    cut = np.array([board_odds.stuff_factor(v) for v in d.stuff], dtype=float)
+    return np.where(d.group == "hitter", 1.0, cut)
+
+
 def developed(d: pd.DataFrame) -> pd.Series:
     """How developed he is, as the fit reads readiness: a hitter's bat WAR
-    now alone, a pitcher's WAR now."""
-    return pd.Series(np.where(d.group == "hitter", d.bat, d.readiness), index=d.index)
+    now alone, a pitcher's WAR now - its part above replacement under his
+    Stuff floor (board_odds.floored, 2026-12-20), as the board reads it."""
+    pitcher = board_odds.floored(d.readiness.to_numpy(float), stuff_cut(d))
+    return pd.Series(np.where(d.group == "hitter", d.bat, pitcher), index=d.index)
 
 
 def _factors(result) -> dict:
@@ -543,7 +552,8 @@ def polish(d: pd.DataFrame, coef) -> np.ndarray:
     lo, hi = POLISH["eligible"]
     ready = np.clip((d.readiness.values - POLISH["from"]) / (POLISH["full"] - POLISH["from"]), 0, 1)
     w = POLISH["share"] * ready * np.clip((d.draft_age.values - lo) / (hi - lo), 0, 1)
-    return np.exp(-w * np.minimum(penalty, 0)) * pitcher_polish(d, coef)
+    # a floored pitcher's polish takes his Stuff floor (2026-12-20)
+    return np.exp(stuff_cut(d) * (-w * np.minimum(penalty, 0) + np.log(pitcher_polish(d, coef))))
 
 
 def pitcher_polish(d: pd.DataFrame, coef) -> np.ndarray:

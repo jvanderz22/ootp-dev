@@ -41,7 +41,7 @@
      }
     ],
     "preRank": 125,
-    "preScore": 51.09
+    "preScore": 51.08
    }
   },
   "90001": {
@@ -80,7 +80,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 19,
-    "preScore": 68.85
+    "preScore": 68.86
    }
   },
   "90002": {
@@ -196,7 +196,7 @@
       "value": 0.4
      }
     ],
-    "preRank": 115,
+    "preRank": 114,
     "preScore": 51.63
    }
   },
@@ -235,8 +235,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 113,
-    "preScore": 51.74
+    "preRank": 117,
+    "preScore": 51.55
    }
   },
   "90006": {
@@ -309,7 +309,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 39,
-    "preScore": 63.96
+    "preScore": 63.97
    }
   },
   "90008": {
@@ -347,7 +347,7 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 116,
+    "preRank": 115,
     "preScore": 51.59
    }
   },
@@ -487,7 +487,7 @@
       "value": 0.96
      }
     ],
-    "preRank": 55,
+    "preRank": 54,
     "preScore": 59.8
    }
   },
@@ -566,7 +566,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 25,
-    "preScore": 68.04
+    "preScore": 68.06
    }
   },
   "90014": {
@@ -610,7 +610,7 @@
      }
     ],
     "preRank": 103,
-    "preScore": 52.58
+    "preScore": 52.57
    }
   },
   "90015": {
@@ -688,7 +688,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 2,
-    "preScore": 78.05
+    "preScore": 78.09
    }
   },
   "90017": {
@@ -794,8 +794,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 130,
-    "preScore": 50.87
+    "preRank": 132,
+    "preScore": 50.82
    }
   },
   "90020": {
@@ -833,8 +833,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 68,
-    "preScore": 56.89
+    "preRank": 70,
+    "preScore": 56.65
    }
   },
   "90021": {
@@ -878,7 +878,7 @@
      }
     ],
     "preRank": 11,
-    "preScore": 73.1
+    "preScore": 73.12
    }
   },
   "90022": {
@@ -1029,7 +1029,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 75,
-    "preScore": 55.95
+    "preScore": 55.94
    }
   },
   "90026": {
@@ -1068,7 +1068,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 48,
-    "preScore": 61.06
+    "preScore": 61.07
    }
   },
   "90027": {
@@ -1102,7 +1102,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 139,
-    "preScore": 50.53
+    "preScore": 50.52
    }
   },
   "90028": {
@@ -1141,7 +1141,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 28,
-    "preScore": 67.28
+    "preScore": 67.31
    }
   },
   "90029": {
@@ -1286,7 +1286,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 72,
-    "preScore": 56.66
+    "preScore": 56.64
    }
   },
   "90032": {
@@ -1421,7 +1421,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 33,
-    "preScore": 66.43
+    "preScore": 66.46
    }
   },
   "90035": {
@@ -1494,7 +1494,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 136,
-    "preScore": 50.67
+    "preScore": 50.66
    }
   },
   "90037": {
@@ -1562,7 +1562,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 76,
-    "preScore": 55.84
+    "preScore": 55.83
    }
   },
   "90039": {
@@ -1601,7 +1601,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 27,
-    "preScore": 67.44
+    "preScore": 67.45
    }
   },
   "90040": {
@@ -1640,7 +1640,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 67,
-    "preScore": 57.18
+    "preScore": 57.17
    }
   },
   "90041": {
@@ -1708,7 +1708,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 105,
-    "preScore": 52.4
+    "preScore": 52.38
    }
   },
   "90043": {
@@ -1742,7 +1742,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 4,
-    "preScore": 76.81
+    "preScore": 76.8
    }
   },
   "90044": {
@@ -1849,7 +1849,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 22,
-    "preScore": 68.56
+    "preScore": 68.55
    }
   },
   "90047": {
@@ -1956,7 +1956,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 34,
-    "preScore": 66.1
+    "preScore": 66.09
    }
   },
   "90050": {
@@ -1995,7 +1995,7 @@
      }
     ],
     "preRank": 152,
-    "preScore": 50.13
+    "preScore": 50.12
    }
   },
   "90051": {
@@ -2364,7 +2364,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 47,
-    "preScore": 61.57
+    "preScore": 61.58
    }
   },
   "90060": {
@@ -2476,7 +2476,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 30,
-    "preScore": 66.66
+    "preScore": 66.65
    }
   },
   "90063": {
@@ -2515,7 +2515,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 49,
-    "preScore": 60.47
+    "preScore": 60.49
    }
   },
   "90064": {
@@ -2554,7 +2554,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 16,
-    "preScore": 71.01
+    "preScore": 71.03
    }
   },
   "90065": {
@@ -2588,7 +2588,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 35,
-    "preScore": 65.84
+    "preScore": 65.85
    }
   },
   "90066": {
@@ -2626,8 +2626,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 69,
-    "preScore": 56.85
+    "preRank": 74,
+    "preScore": 56.48
    }
   },
   "90067": {
@@ -2694,8 +2694,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 58,
-    "preScore": 59.09
+    "preRank": 57,
+    "preScore": 59.1
    }
   },
   "90069": {
@@ -2729,7 +2729,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 60,
-    "preScore": 58.67
+    "preScore": 58.66
    }
   },
   "90070": {
@@ -2932,7 +2932,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 45,
-    "preScore": 62.1
+    "preScore": 62.09
    }
   },
   "90075": {
@@ -2971,7 +2971,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 37,
-    "preScore": 64.91
+    "preScore": 64.92
    }
   },
   "90076": {
@@ -3044,7 +3044,7 @@
      }
     ],
     "preRank": 102,
-    "preScore": 52.86
+    "preScore": 52.84
    }
   },
   "90078": {
@@ -3111,7 +3111,7 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 71,
+    "preRank": 69,
     "preScore": 56.68
    }
   },
@@ -3150,7 +3150,7 @@
       "value": 0.4
      }
     ],
-    "preRank": 114,
+    "preRank": 113,
     "preScore": 51.64
    }
   },
@@ -3190,7 +3190,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 100,
-    "preScore": 53.08
+    "preScore": 53.06
    }
   },
   "90082": {
@@ -3229,7 +3229,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 97,
-    "preScore": 53.25
+    "preScore": 53.24
    }
   },
   "90083": {
@@ -3335,7 +3335,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 121,
-    "preScore": 51.26
+    "preScore": 51.25
    }
   },
   "90085": {
@@ -3374,7 +3374,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 95,
-    "preScore": 53.47
+    "preScore": 53.46
    }
   },
   "90086": {
@@ -3486,7 +3486,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 21,
-    "preScore": 68.65
+    "preScore": 68.66
    }
   },
   "90089": {
@@ -3709,7 +3709,7 @@
       "value": 0.4
      }
     ],
-    "preRank": 73,
+    "preRank": 71,
     "preScore": 56.64
    }
   },
@@ -3744,7 +3744,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 61,
-    "preScore": 58.32
+    "preScore": 58.3
    }
   },
   "90096": {
@@ -3817,7 +3817,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 93,
-    "preScore": 53.93
+    "preScore": 53.94
    }
   },
   "90098": {
@@ -3978,7 +3978,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 96,
-    "preScore": 53.36
+    "preScore": 53.35
    }
   },
   "90102": {
@@ -4220,7 +4220,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 150,
-    "preScore": 50.17
+    "preScore": 50.16
    }
   },
   "90108": {
@@ -4282,7 +4282,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 24,
-    "preScore": 68.45
+    "preScore": 68.46
    }
   },
   "90109": {
@@ -4321,7 +4321,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 17,
-    "preScore": 70.39
+    "preScore": 70.4
    }
   },
   "90110": {
@@ -4465,8 +4465,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 54,
-    "preScore": 59.98
+    "preRank": 53,
+    "preScore": 59.99
    }
   },
   "90113": {
@@ -4578,7 +4578,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 13,
-    "preScore": 72.66
+    "preScore": 72.65
    }
   },
   "90116": {
@@ -4708,7 +4708,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 20,
-    "preScore": 68.72
+    "preScore": 68.73
    }
   },
   "90119": {
@@ -4786,7 +4786,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 82,
-    "preScore": 54.74
+    "preScore": 54.76
    }
   },
   "90121": {
@@ -4882,7 +4882,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 32,
-    "preScore": 66.57
+    "preScore": 66.56
    }
   },
   "90123": {
@@ -4916,7 +4916,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 5,
-    "preScore": 75.19
+    "preScore": 75.18
    }
   },
   "90124": {
@@ -5027,7 +5027,7 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 70,
+    "preRank": 68,
     "preScore": 56.85
    }
   },
@@ -5062,7 +5062,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 26,
-    "preScore": 67.78
+    "preScore": 67.79
    }
   },
   "90128": {
@@ -5101,7 +5101,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 14,
-    "preScore": 72.31
+    "preScore": 72.32
    }
   },
   "90129": {
@@ -5144,8 +5144,8 @@
       "value": 0.4
      }
     ],
-    "preRank": 131,
-    "preScore": 50.86
+    "preRank": 130,
+    "preScore": 50.85
    }
   },
   "90130": {
@@ -5184,7 +5184,7 @@
      }
     ],
     "preRank": 36,
-    "preScore": 65.27
+    "preScore": 65.26
    }
   },
   "90131": {
@@ -5290,8 +5290,8 @@
    "playerType": "Hitter",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 57,
-    "preScore": 59.12
+    "preRank": 58,
+    "preScore": 59.1
    }
   },
   "90134": {
@@ -5373,8 +5373,8 @@
    "playerType": "Pitcher",
    "rankAdjust": {
     "modifiers": [],
-    "preRank": 74,
-    "preScore": 56.56
+    "preRank": 73,
+    "preScore": 56.55
    }
   },
   "90136": {
@@ -5593,7 +5593,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 128,
-    "preScore": 50.93
+    "preScore": 50.92
    }
   },
   "90142": {
@@ -5703,8 +5703,8 @@
       "value": 0.4
      }
     ],
-    "preRank": 53,
-    "preScore": 60.12
+    "preRank": 55,
+    "preScore": 59.58
    }
   },
   "90144": {
@@ -5748,7 +5748,7 @@
      }
     ],
     "preRank": 3,
-    "preScore": 77.1
+    "preScore": 77.11
    }
   },
   "90145": {
@@ -5821,7 +5821,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 9,
-    "preScore": 73.81
+    "preScore": 73.82
    }
   },
   "90147": {
@@ -5898,7 +5898,7 @@
       "value": 0.8
      }
     ],
-    "preRank": 132,
+    "preRank": 131,
     "preScore": 50.84
    }
   },
@@ -5933,7 +5933,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 18,
-    "preScore": 69.91
+    "preScore": 69.92
    }
   },
   "90150": {
@@ -5972,7 +5972,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 6,
-    "preScore": 74.85
+    "preScore": 74.88
    }
   },
   "90151": {
@@ -6010,8 +6010,8 @@
       "value": 0.4
      }
     ],
-    "preRank": 117,
-    "preScore": 51.56
+    "preRank": 116,
+    "preScore": 51.57
    }
   },
   "90152": {
@@ -6112,7 +6112,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 63,
-    "preScore": 58.25
+    "preScore": 58.24
    }
   },
   "90154": {
@@ -6236,7 +6236,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 127,
-    "preScore": 50.96
+    "preScore": 50.95
    }
   },
   "90156": {
@@ -6275,7 +6275,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 46,
-    "preScore": 61.71
+    "preScore": 61.69
    }
   },
   "90157": {
@@ -10947,7 +10947,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 119,
-    "preScore": 52.01
+    "preScore": 52.0
    }
   },
   "90001": {
@@ -10982,7 +10982,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 29,
-    "preScore": 84.83
+    "preScore": 84.79
    }
   },
   "90002": {
@@ -11212,7 +11212,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 113,
-    "preScore": 52.71
+    "preScore": 52.7
    }
   },
   "90009": {
@@ -11356,7 +11356,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 69,
-    "preScore": 65.44
+    "preScore": 65.45
    }
   },
   "90013": {
@@ -11391,7 +11391,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 23,
-    "preScore": 92.36
+    "preScore": 92.37
    }
   },
   "90014": {
@@ -11426,7 +11426,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 95,
-    "preScore": 54.94
+    "preScore": 54.93
    }
   },
   "90015": {
@@ -11496,7 +11496,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 1,
-    "preScore": 126.3
+    "preScore": 126.31
    }
   },
   "90017": {
@@ -11685,7 +11685,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 8,
-    "preScore": 103.23
+    "preScore": 103.24
    }
   },
   "90022": {
@@ -11720,7 +11720,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 17,
-    "preScore": 96.24
+    "preScore": 96.2
    }
   },
   "90023": {
@@ -11755,7 +11755,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 43,
-    "preScore": 76.41
+    "preScore": 76.4
    }
   },
   "90024": {
@@ -12020,7 +12020,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 35,
-    "preScore": 81.88
+    "preScore": 81.87
    }
   },
   "90032": {
@@ -12120,7 +12120,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 13,
-    "preScore": 98.08
+    "preScore": 98.09
    }
   },
   "90035": {
@@ -12155,7 +12155,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 82,
-    "preScore": 59.35
+    "preScore": 59.34
    }
   },
   "90036": {
@@ -12304,7 +12304,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 59,
-    "preScore": 69.55
+    "preScore": 69.54
    }
   },
   "90040": {
@@ -12339,7 +12339,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 60,
-    "preScore": 69.09
+    "preScore": 69.08
    }
   },
   "90041": {
@@ -12399,7 +12399,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 125,
-    "preScore": 51.51
+    "preScore": 51.5
    }
   },
   "90043": {
@@ -12519,7 +12519,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 24,
-    "preScore": 90.6
+    "preScore": 90.61
    }
   },
   "90047": {
@@ -12549,7 +12549,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 19,
-    "preScore": 95.49
+    "preScore": 95.51
    }
   },
   "90048": {
@@ -12709,7 +12709,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 104,
-    "preScore": 54.07
+    "preScore": 54.06
    }
   },
   "90053": {
@@ -12739,7 +12739,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 6,
-    "preScore": 107.96
+    "preScore": 107.97
    }
   },
   "90054": {
@@ -12809,7 +12809,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 50,
-    "preScore": 73.28
+    "preScore": 73.27
    }
   },
   "90056": {
@@ -12844,7 +12844,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 85,
-    "preScore": 58.78
+    "preScore": 58.76
    }
   },
   "90057": {
@@ -12874,7 +12874,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 97,
-    "preScore": 54.64
+    "preScore": 54.63
    }
   },
   "90058": {
@@ -12958,7 +12958,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 42,
-    "preScore": 77.0
+    "preScore": 77.02
    }
   },
   "90060": {
@@ -13023,7 +13023,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 118,
-    "preScore": 52.34
+    "preScore": 52.33
    }
   },
   "90062": {
@@ -13153,7 +13153,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 34,
-    "preScore": 82.58
+    "preScore": 82.59
    }
   },
   "90066": {
@@ -13248,7 +13248,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 58,
-    "preScore": 69.86
+    "preScore": 69.88
    }
   },
   "90069": {
@@ -13481,7 +13481,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 52,
-    "preScore": 72.98
+    "preScore": 72.97
    }
   },
   "90075": {
@@ -13736,7 +13736,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 102,
-    "preScore": 54.17
+    "preScore": 54.16
    }
   },
   "90083": {
@@ -13790,7 +13790,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 133,
-    "preScore": 50.92
+    "preScore": 50.91
    }
   },
   "90084": {
@@ -13825,7 +13825,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 120,
-    "preScore": 51.99
+    "preScore": 51.98
    }
   },
   "90085": {
@@ -13930,7 +13930,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 47,
-    "preScore": 74.28
+    "preScore": 74.27
    }
   },
   "90088": {
@@ -14109,7 +14109,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 78,
-    "preScore": 61.5
+    "preScore": 61.49
    }
   },
   "90093": {
@@ -14274,7 +14274,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 84,
-    "preScore": 59.07
+    "preScore": 59.08
    }
   },
   "90098": {
@@ -14309,7 +14309,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 63,
-    "preScore": 68.51
+    "preScore": 68.48
    }
   },
   "90099": {
@@ -14374,7 +14374,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 77,
-    "preScore": 61.87
+    "preScore": 61.86
    }
   },
   "90101": {
@@ -14409,7 +14409,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 100,
-    "preScore": 54.26
+    "preScore": 54.25
    }
   },
   "90102": {
@@ -14793,7 +14793,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 45,
-    "preScore": 74.65
+    "preScore": 74.64
    }
   },
   "90113": {
@@ -14823,7 +14823,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 142,
-    "preScore": 50.43
+    "preScore": 50.42
    }
   },
   "90114": {
@@ -14942,7 +14942,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 116,
-    "preScore": 52.55
+    "preScore": 52.54
    }
   },
   "90117": {
@@ -15002,7 +15002,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 12,
-    "preScore": 99.36
+    "preScore": 99.39
    }
   },
   "90119": {
@@ -15037,7 +15037,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 65,
-    "preScore": 66.32
+    "preScore": 66.31
    }
   },
   "90120": {
@@ -15072,7 +15072,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 68,
-    "preScore": 65.65
+    "preScore": 65.66
    }
   },
   "90121": {
@@ -15137,7 +15137,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 16,
-    "preScore": 96.34
+    "preScore": 96.33
    }
   },
   "90123": {
@@ -15167,7 +15167,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 39,
-    "preScore": 78.22
+    "preScore": 78.21
    }
   },
   "90124": {
@@ -15197,7 +15197,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 27,
-    "preScore": 86.31
+    "preScore": 86.3
    }
   },
   "90125": {
@@ -15227,7 +15227,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 30,
-    "preScore": 84.4
+    "preScore": 84.39
    }
   },
   "90126": {
@@ -15257,7 +15257,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 72,
-    "preScore": 63.52
+    "preScore": 63.53
    }
   },
   "90127": {
@@ -15322,7 +15322,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 49,
-    "preScore": 73.34
+    "preScore": 73.33
    }
   },
   "90129": {
@@ -15417,7 +15417,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 99,
-    "preScore": 54.36
+    "preScore": 54.37
    }
   },
   "90132": {
@@ -15452,7 +15452,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 71,
-    "preScore": 63.97
+    "preScore": 63.96
    }
   },
   "90133": {
@@ -15482,7 +15482,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 55,
-    "preScore": 70.85
+    "preScore": 70.84
    }
   },
   "90134": {
@@ -15552,7 +15552,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 64,
-    "preScore": 67.65
+    "preScore": 67.64
    }
   },
   "90136": {
@@ -15677,7 +15677,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 107,
-    "preScore": 53.63
+    "preScore": 53.62
    }
   },
   "90140": {
@@ -15852,7 +15852,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 28,
-    "preScore": 85.09
+    "preScore": 85.03
    }
   },
   "90145": {
@@ -15882,7 +15882,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 93,
-    "preScore": 55.57
+    "preScore": 55.56
    }
   },
   "90146": {
@@ -15917,7 +15917,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 14,
-    "preScore": 97.72
+    "preScore": 97.71
    }
   },
   "90147": {
@@ -16012,7 +16012,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 18,
-    "preScore": 95.85
+    "preScore": 95.88
    }
   },
   "90150": {
@@ -16309,7 +16309,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 73,
-    "preScore": 63.24
+    "preScore": 63.22
    }
   },
   "90157": {
@@ -16344,7 +16344,7 @@
    "rankAdjust": {
     "modifiers": [],
     "preRank": 94,
-    "preScore": 55.17
+    "preScore": 55.16
    }
   },
   "90158": {

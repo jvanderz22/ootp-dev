@@ -124,7 +124,7 @@
     {
      "id": "1037",
      "level": "AAA",
-     "modelScore": 87.16,
+     "modelScore": 87.15,
      "name": "Reese Calder",
      "rank": 4
     },
@@ -152,7 +152,7 @@
     {
      "id": "1051",
      "level": "R",
-     "modelScore": 76.37,
+     "modelScore": 76.36,
      "name": "Logan Oakes",
      "rank": 10
     },
@@ -173,7 +173,7 @@
     {
      "id": "1038",
      "level": "AAA",
-     "modelScore": 63.07,
+     "modelScore": 63.06,
      "name": "Sawyer Lowell",
      "rank": 19
     },
@@ -194,7 +194,7 @@
     {
      "id": "1042",
      "level": "AA",
-     "modelScore": 59.29,
+     "modelScore": 59.28,
      "name": "Casey Stanton",
      "rank": 24
     },
@@ -402,7 +402,7 @@
     {
      "id": "1077",
      "level": "R",
-     "modelScore": 70.64,
+     "modelScore": 70.63,
      "name": "Reese Jessop",
      "rank": 13
     },
@@ -416,7 +416,7 @@
     {
      "id": "1061",
      "level": "AAA",
-     "modelScore": 58.58,
+     "modelScore": 58.57,
      "name": "Blake Calder",
      "rank": 25
     },
@@ -437,7 +437,7 @@
     {
      "id": "1066",
      "level": "AA",
-     "modelScore": 55.59,
+     "modelScore": 55.58,
      "name": "Gray Pembroke",
      "rank": 34
     },
@@ -1855,12 +1855,12 @@
    },
    {
     "id": "1097",
-    "modelScore": 70.62,
+    "modelScore": 70.61,
     "rank": 14
    },
    {
     "id": "1102",
-    "modelScore": 55.03,
+    "modelScore": 55.04,
     "rank": 35
    },
    {
@@ -1890,7 +1890,7 @@
    },
    {
     "id": "1098",
-    "modelScore": 61.57,
+    "modelScore": 61.59,
     "rank": 21
    },
    {
@@ -1900,7 +1900,7 @@
    },
    {
     "id": "1051",
-    "modelScore": 76.37,
+    "modelScore": 76.36,
     "rank": 10
    },
    {
@@ -1960,7 +1960,7 @@
    },
    {
     "id": "1061",
-    "modelScore": 58.58,
+    "modelScore": 58.57,
     "rank": 25
    },
    {
@@ -2010,7 +2010,7 @@
    },
    {
     "id": "1037",
-    "modelScore": 87.16,
+    "modelScore": 87.15,
     "rank": 4
    },
    {
@@ -2020,7 +2020,7 @@
    },
    {
     "id": "1077",
-    "modelScore": 70.64,
+    "modelScore": 70.63,
     "rank": 13
    },
    {
@@ -2125,7 +2125,7 @@
    },
    {
     "id": "1038",
-    "modelScore": 63.07,
+    "modelScore": 63.06,
     "rank": 19
    },
    {
@@ -2135,7 +2135,7 @@
    },
    {
     "id": "1042",
-    "modelScore": 59.29,
+    "modelScore": 59.28,
     "rank": 24
    },
    {
@@ -2145,7 +2145,7 @@
    },
    {
     "id": "1066",
-    "modelScore": 55.59,
+    "modelScore": 55.58,
     "rank": 34
    },
    {
@@ -13410,7 +13410,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 88.44742933801723,
+    "rawOverallScore": 88.4464055436455,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.16,
@@ -13438,12 +13438,12 @@
     "inGameOverall": 30,
     "inGamePotential": 65,
     "level": "AAA",
-    "modelScore": 87.16,
+    "modelScore": 87.15,
     "name": "Reese Calder",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "C",
-    "positionPlayerScore": 37.16,
+    "positionPlayerScore": 37.15,
     "rank": 4,
     "ratings": {
      "adaptability": null,
@@ -13503,7 +13503,7 @@
      "throwHand": "Right",
      "workEthic": "L"
     },
-    "rawOverallScore": 87.15854710282927,
+    "rawOverallScore": 87.15035419524827,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -1.4,
@@ -13596,7 +13596,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 83.78310771080359,
+    "rawOverallScore": 83.77885960918391,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.09,
@@ -13689,7 +13689,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 80.68160890761396,
+    "rawOverallScore": 80.67825296515002,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": 0.12,
@@ -14026,7 +14026,7 @@
      "throwHand": "Right",
      "workEthic": "H"
     },
-    "rawOverallScore": 77.09483689303525,
+    "rawOverallScore": 77.0894401970185,
     "relieverComponent": 26.96,
     "rule5Eligible": false,
     "runningScoreComponent": null,
@@ -14054,10 +14054,10 @@
     "inGameOverall": 45,
     "inGamePotential": 60,
     "level": "R",
-    "modelScore": 76.37,
+    "modelScore": 76.36,
     "name": "Logan Oakes",
     "org": "Pittsburgh Pirates",
-    "pitcherScore": 26.37,
+    "pitcherScore": 26.36,
     "position": "SP",
     "positionPlayerScore": null,
     "rank": 10,
@@ -14135,7 +14135,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 76.3725664241389,
+    "rawOverallScore": 76.35969378145032,
     "relieverComponent": 29.88,
     "rule5Eligible": false,
     "runningScoreComponent": null,
@@ -14360,12 +14360,12 @@
     "inGameOverall": 60,
     "inGamePotential": 50,
     "level": "R",
-    "modelScore": 70.64,
+    "modelScore": 70.63,
     "name": "Reese Jessop",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": 20.64,
+    "positionPlayerScore": 20.63,
     "rank": 13,
     "ratings": {
      "adaptability": null,
@@ -14425,7 +14425,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 70.63786990131092,
+    "rawOverallScore": 70.63119788659324,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.59,
@@ -14453,10 +14453,10 @@
     "inGameOverall": 50,
     "inGamePotential": 65,
     "level": "A",
-    "modelScore": 70.62,
+    "modelScore": 70.61,
     "name": "Reese Oakes",
     "org": "Boise Bison",
-    "pitcherScore": 20.62,
+    "pitcherScore": 20.61,
     "position": "SP",
     "positionPlayerScore": null,
     "rank": 14,
@@ -14539,7 +14539,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 70.61713048997143,
+    "rawOverallScore": 70.60612179650649,
     "relieverComponent": 13.66,
     "rule5Eligible": true,
     "runningScoreComponent": null,
@@ -14981,12 +14981,12 @@
     "inGameOverall": 50,
     "inGamePotential": 55,
     "level": "AAA",
-    "modelScore": 63.07,
+    "modelScore": 63.06,
     "name": "Sawyer Lowell",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "SS",
-    "positionPlayerScore": 13.07,
+    "positionPlayerScore": 13.06,
     "rank": 19,
     "ratings": {
      "adaptability": null,
@@ -15046,7 +15046,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 63.065069610627546,
+    "rawOverallScore": 63.06280715332463,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -0.37,
@@ -15139,7 +15139,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 62.92936219020565,
+    "rawOverallScore": 62.92848243816673,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.74,
@@ -15167,10 +15167,10 @@
     "inGameOverall": 50,
     "inGamePotential": 70,
     "level": "A",
-    "modelScore": 61.57,
+    "modelScore": 61.59,
     "name": "Sawyer Jessop",
     "org": "Boise Bison",
-    "pitcherScore": 11.57,
+    "pitcherScore": 11.59,
     "position": "SP",
     "positionPlayerScore": null,
     "rank": 21,
@@ -15258,7 +15258,7 @@
      "throwHand": "Right",
      "workEthic": "L"
     },
-    "rawOverallScore": 61.57471423720459,
+    "rawOverallScore": 61.58537728180238,
     "relieverComponent": 8.47,
     "rule5Eligible": true,
     "runningScoreComponent": null,
@@ -15483,12 +15483,12 @@
     "inGameOverall": 40,
     "inGamePotential": 45,
     "level": "AA",
-    "modelScore": 59.29,
+    "modelScore": 59.28,
     "name": "Casey Stanton",
     "org": "Pittsburgh Pirates",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": 9.29,
+    "positionPlayerScore": 9.28,
     "rank": 24,
     "ratings": {
      "adaptability": null,
@@ -15548,7 +15548,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 59.28875050019392,
+    "rawOverallScore": 59.284634684641084,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.31,
@@ -15576,12 +15576,12 @@
     "inGameOverall": 45,
     "inGamePotential": 45,
     "level": "AAA",
-    "modelScore": 58.58,
+    "modelScore": 58.57,
     "name": "Blake Calder",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "2B",
-    "positionPlayerScore": 8.58,
+    "positionPlayerScore": 8.57,
     "rank": 25,
     "ratings": {
      "adaptability": null,
@@ -15641,7 +15641,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 58.57764339020858,
+    "rawOverallScore": 58.57204855092762,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -2.26,
@@ -16013,7 +16013,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 57.44301896121749,
+    "rawOverallScore": 57.43864612140121,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.81,
@@ -16445,12 +16445,12 @@
     "inGameOverall": 30,
     "inGamePotential": 45,
     "level": "AA",
-    "modelScore": 55.59,
+    "modelScore": 55.58,
     "name": "Gray Pembroke",
     "org": "Austin Armadillos",
     "pitcherScore": null,
     "position": "RF",
-    "positionPlayerScore": 5.59,
+    "positionPlayerScore": 5.58,
     "rank": 34,
     "ratings": {
      "adaptability": null,
@@ -16510,7 +16510,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 55.58746978062359,
+    "rawOverallScore": 55.58322742689941,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -3.01,
@@ -16538,10 +16538,10 @@
     "inGameOverall": 55,
     "inGamePotential": 70,
     "level": "INT",
-    "modelScore": 55.03,
+    "modelScore": 55.04,
     "name": "Casey Calder",
     "org": "Boise Bison",
-    "pitcherScore": 5.03,
+    "pitcherScore": 5.04,
     "position": "RP",
     "positionPlayerScore": null,
     "rank": 35,
@@ -16619,7 +16619,7 @@
      "throwHand": "Right",
      "workEthic": "L"
     },
-    "rawOverallScore": 55.03472350334516,
+    "rawOverallScore": 55.041646371435256,
     "relieverComponent": 5.4,
     "rule5Eligible": false,
     "runningScoreComponent": null,
@@ -16712,7 +16712,7 @@
      "throwHand": "Right",
      "workEthic": "L"
     },
-    "rawOverallScore": 54.66109175293537,
+    "rawOverallScore": 54.66137961315902,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -1.71,
@@ -16831,7 +16831,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 54.57419632035181,
+    "rawOverallScore": 54.57272603867884,
     "relieverComponent": 10.2,
     "rule5Eligible": true,
     "runningScoreComponent": null,
@@ -17028,7 +17028,7 @@
      "throwHand": "Right",
      "workEthic": "H"
     },
-    "rawOverallScore": 53.35678389933423,
+    "rawOverallScore": 53.35581594765546,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -2.85,
@@ -17240,7 +17240,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 53.02454877186366,
+    "rawOverallScore": 53.02323206112641,
     "relieverComponent": 8.75,
     "rule5Eligible": false,
     "runningScoreComponent": null,
@@ -17737,7 +17737,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 51.79412100960846,
+    "rawOverallScore": 51.79367835556804,
     "relieverComponent": 5.9,
     "rule5Eligible": false,
     "runningScoreComponent": -2.15,
@@ -17830,7 +17830,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 51.73965117421563,
+    "rawOverallScore": 51.738189019758636,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.16,
@@ -18120,7 +18120,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 51.443354069652,
+    "rawOverallScore": 51.44331081899599,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -0.51,
@@ -18317,7 +18317,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 51.18125715016832,
+    "rawOverallScore": 51.18103032950249,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -4.46,
@@ -18514,7 +18514,7 @@
      "throwHand": "Left",
      "workEthic": "N"
     },
-    "rawOverallScore": 51.15341582959037,
+    "rawOverallScore": 51.149765348349156,
     "relieverComponent": 7.84,
     "rule5Eligible": false,
     "runningScoreComponent": null,
@@ -18700,7 +18700,7 @@
      "throwHand": "Left",
      "workEthic": "H"
     },
-    "rawOverallScore": 50.95783350772015,
+    "rawOverallScore": 50.956418007917925,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -4.31,
@@ -19000,7 +19000,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 50.79857030989986,
+    "rawOverallScore": 50.7964126854607,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.16,
@@ -19372,7 +19372,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 50.400777132138316,
+    "rawOverallScore": 50.39943773615536,
     "relieverComponent": null,
     "rule5Eligible": true,
     "runningScoreComponent": -2.43,
@@ -19403,7 +19403,7 @@
     "modelScore": 50.33,
     "name": "Parker Fenwick",
     "org": "Boise Bison",
-    "pitcherScore": 0.21,
+    "pitcherScore": 0.2,
     "position": "C",
     "positionPlayerScore": 0.33,
     "rank": 64,
@@ -19465,7 +19465,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 50.33395558424709,
+    "rawOverallScore": 50.332875853631016,
     "relieverComponent": -25.13,
     "rule5Eligible": false,
     "runningScoreComponent": -3.75,
@@ -19558,7 +19558,7 @@
      "throwHand": "Left",
      "workEthic": "L"
     },
-    "rawOverallScore": 50.3189987738867,
+    "rawOverallScore": 50.31894493359752,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -3.28,
@@ -19589,7 +19589,7 @@
     "modelScore": 50.24,
     "name": "Avery Ingram",
     "org": "Pittsburgh Pirates",
-    "pitcherScore": 0.14,
+    "pitcherScore": 0.13,
     "position": "3B",
     "positionPlayerScore": 0.24,
     "rank": 66,
@@ -19651,7 +19651,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 50.23929380250296,
+    "rawOverallScore": 50.23873714348986,
     "relieverComponent": -26.62,
     "rule5Eligible": true,
     "runningScoreComponent": -2.26,
@@ -19744,7 +19744,7 @@
      "throwHand": "Right",
      "workEthic": "N"
     },
-    "rawOverallScore": 50.2384845989003,
+    "rawOverallScore": 50.23804915713703,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -2.74,
@@ -19848,7 +19848,7 @@
      "throwHand": "Right",
      "workEthic": "L"
     },
-    "rawOverallScore": 50.204124682006956,
+    "rawOverallScore": 50.203737322779624,
     "relieverComponent": 3.07,
     "rule5Eligible": false,
     "runningScoreComponent": null,
@@ -19941,7 +19941,7 @@
      "throwHand": "Right",
      "workEthic": "L"
     },
-    "rawOverallScore": 50.17454068863739,
+    "rawOverallScore": 50.17429698297316,
     "relieverComponent": null,
     "rule5Eligible": false,
     "runningScoreComponent": -1.67,
@@ -20034,7 +20034,7 @@
      "throwHand": "Left",
      "workEthic": "H"
     },
-    "rawOverallScore": 50.1479188445508,
+    "rawOverallScore": 50.14724654482863,
     "relieverComponent": -21.51,
     "rule5Eligible": false,
     "runningScoreComponent": -3.16,

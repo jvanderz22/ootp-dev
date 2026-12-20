@@ -226,6 +226,17 @@ def stuff_factor(stuff) -> float:
     return next((factor for high, factor in STUFF_STEPS if stuff <= high), 1.0)
 
 
+def floored(readiness, cut):
+    """His WAR now as the odds read it under a Stuff floor `cut`
+    (stuff_factor of his potential Stuff, 2026-12-20): the part above
+    replacement takes the same cut as his ceiling, so a low-Stuff arm can't
+    earn back through readiness what the floor took off it. A number or an
+    array; WAR now below replacement is left as it is."""
+    r = np.asarray(readiness, dtype=float)
+    out = np.where(r > 0, r * cut, r)
+    return float(out) if out.ndim == 0 else out
+
+
 def _top_velocity(velocity) -> float:
     found = re.findall(r"\d+", str(velocity or ""))
     return float(found[-1]) if found else np.nan
@@ -367,21 +378,24 @@ class DraftOdds:
 
     # -- what he's expected to realize -----------------------------------------
 
-    def expected(self, cols, age) -> float:
+    def expected(self, cols, age, cut=1.0) -> float:
         """The Poisson mean: base x (ceiling / reference) ^ exponent x the
-        factors, with the polish judgment for a draftee of draft age `age`."""
+        factors, with the polish judgment for a draftee of draft age `age`
+        (under a Stuff floor `cut`)."""
         z = self._mean_logit(cols)
-        return float(np.exp(z + self.polish(cols, age, self.penalty(cols["log potential"], self._mean_age))))
+        return float(np.exp(z + self.polish(cols, age, self.penalty(cols["log potential"], self._mean_age), cut)))
 
-    def polish(self, cols, age, penalty) -> float:
+    def polish(self, cols, age, penalty, cut=1.0) -> float:
         """The logit the polish judgment (the artifact's) adds back: its share
         of `penalty` - none at `from` WAR now, `share` from `full` up - for a
-        draft age past `eligible`'s start, in full past its end."""
+        draft age past `eligible`'s start, in full past its end; with the
+        pitcher polish, times a Stuff floor's `cut` (2026-12-20: polish is
+        for being near a ceiling worth reaching)."""
         p = self.a["judgment"]["polish"]
         lo, hi = p["eligible"]
         eligible = np.clip((age - lo) / (hi - lo), 0.0, 1.0)
         ready = np.clip((cols["readiness"] - p["from"]) / (p["full"] - p["from"]), 0.0, 1.0)
-        return float(-p["share"] * ready * eligible * min(penalty, 0.0)) + self.pitcher_polish(cols)
+        return cut * (float(-p["share"] * ready * eligible * min(penalty, 0.0)) + self.pitcher_polish(cols))
 
     def pitcher_polish(self, cols) -> float:
         """The logit the pitcher polish judgment (the artifact's, 2026-11-21)
@@ -451,14 +465,15 @@ class DraftOdds:
         shape, scale = self.excess
         return ceiling + self.margin + shape * scale
 
-    def reaching(self, player, ceiling, readiness, group, growth_cols, age, switch=None) -> tuple:
+    def reaching(self, player, ceiling, readiness, group, growth_cols, age, switch=None, cut=1.0) -> tuple:
         """(ledger lines, E[v]) for one side: lines are (kind, label, value,
         stat, note), kind "add" (value in WAR) or "scale" (value a factor),
         from his ceiling to what he's expected to realize; `age` his draft
         age. `switch` is the switch hitter's (label, factor, note), applied
-        with the factors."""
+        with the factors; `cut` a pitcher's Stuff floor, which his polish
+        takes (his `readiness` comes floored)."""
         a, cols = self.a, self.mean_columns(player, ceiling, readiness, group, age)
-        expected = self.expected(cols, age)
+        expected = self.expected(cols, age, cut)
         q = self.outgrows(growth_cols)
         rest = max((expected - q * self.outgrown_worth(ceiling)) / (1 - q), REST_FLOOR * expected)
         growth = expected - rest
@@ -472,7 +487,7 @@ class DraftOdds:
         logit = self._age_logit(cols)
         if logit:
             lines.append(("scale", f"Age {age:.1f}", float(np.exp(logit)), None, None))
-        eased = self.polish(cols, age, self.penalty(cols["log potential"], self._mean_age))
+        eased = self.polish(cols, age, self.penalty(cols["log potential"], self._mean_age), cut)
         if eased:
             lines.append(("scale", "Polish", float(np.exp(eased)), None, None))
         if group == "SP":
@@ -505,7 +520,7 @@ class DraftOdds:
 
     # -- the card's distribution -----------------------------------------------
 
-    def distribution(self, cols, growth_cols, ceiling, group, expected, scale, age) -> dict:
+    def distribution(self, cols, growth_cols, ceiling, group, expected, scale, age, cut=1.0) -> dict:
         """The likely range (P10, P90), the chance he becomes a regular and the
         chance he outgrows his ceiling, for a side whose odds come to
         `expected` WAR and whose value before the board's ranking judgments
@@ -517,7 +532,7 @@ class DraftOdds:
         coef = self.sticks["coef"]
         z = self.sticks["intercept"] + sum(c * cols[n] for n, c in coef.items())
         at = lambda label: (coef[f"age {label}"], coef[f"age {label} x potential"])   # noqa: E731
-        z += self.polish(cols, age, self.penalty(cols["log potential"], at))
+        z += self.polish(cols, age, self.penalty(cols["log potential"], at), cut)
         p = 1 / (1 + np.exp(-z))
         c = card(expected * scale, q, p, self.shape[group], ceiling, self.margin, self.excess)
         return {"p10": card_quantile(0.1, c), "p90": card_quantile(0.9, c),

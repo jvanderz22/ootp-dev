@@ -242,6 +242,38 @@ def test_an_advanced_22_year_old_pitcher_keeps_more_of_his_age_factor(rows):
     assert odds.pitcher_polish(odds.mean_columns(player, 3.0, ahead, "hitter", 22.0)) == 0
 
 
+def test_a_stuff_floor_cuts_ready_war_now_and_polish_too(rows):
+    # judgment (2026-12-20): a floored pitcher's WAR now above replacement
+    # takes his Stuff floor's cut, as his ceiling does, and so does his polish
+    assert draft_odds.floored(0.8, 0.5) == pytest.approx(0.4)
+    assert draft_odds.floored(-1.2, 0.5) == pytest.approx(-1.2)
+    assert draft_odds.floored(np.array([0.8, -1.2]), 0.5).tolist() == pytest.approx([0.4, -1.2])
+    odds = draft_odds.load()
+    cols = odds.mean_columns(GamePlayer(dict(rows[0])), 3.0, 0.3, "SP", 22.2)
+    penalty = odds.penalty(cols["log potential"], odds._mean_age)
+    full = odds.polish(cols, 22.2, penalty)
+    assert full > 0
+    assert odds.polish(cols, 22.2, penalty, 0.5) == pytest.approx(0.5 * full)
+    assert odds.expected(cols, 22.2, 0.5) == pytest.approx(odds.expected(cols, 22.2) * np.exp(-0.5 * full))
+    # the fit reads the same: a hitter's readiness and every unfloored arm untouched
+    d = pd.DataFrame({"group": ["SP", "SP", "SP", "hitter"], "stuff": ["30", "30", "60", "30"],
+                      "readiness": [0.8, -1.0, 0.8, 0.8], "bat": [0.0, 0.0, 0.0, 0.5]})
+    assert fit.developed(d).tolist() == pytest.approx([0.4, -1.0, 0.8, 0.5])
+
+
+def test_a_floored_arm_carries_the_cut_into_his_readiness_line():
+    row = next(r for r in csv.DictReader(io.StringIO(make_draft_class_csv(n=120, seed=11))) if r["POS"] == "SP")
+    ready = {**row, "Age": "22", "STU P": "30", "MOV P": "70", "CONT P": "60", "STU": "30", "MOV": "55", "CONT": "50"}
+    loose = {**ready, "STU P": "45"}
+    by = {}
+    for label, r in (("floored", ready), ("loose", loose)):
+        res = get_ranker("draft_class").rank([GamePlayer(dict(r))], batch_size=1)[0]
+        line = next(l for l in res.ledger.lines if l.label == "Readiness" and l.side == "pitching")
+        by[label] = float(line.note.split()[0])
+    assert by["loose"] > 0
+    assert by["floored"] == pytest.approx(0.5 * by["loose"], abs=0.051)
+
+
 def test_a_hitters_glove_counts_at_the_glove_weight(ranked):
     # interim judgment (2026-11-21): the odds work from a ceiling with the
     # glove at GLOVE_WEIGHT; the card keeps the full ceiling

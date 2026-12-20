@@ -4,22 +4,22 @@
  "min_potential_war": 0.5,
  "log_floor": 0.1,
  "reference_war": 3.0,
- "base": 1.97955,
- "potential_exponent": 1.3385,
+ "base": 1.97811,
+ "potential_exponent": 1.3401,
  "readiness": {
-  "per_war": 1.2961,
+  "per_war": 1.2964,
   "clip": [
    -4.0,
    3.0
   ],
   "by_age": {
-   "18": 1.0339,
-   "22": 1.2532
+   "18": 1.0336,
+   "22": 1.2574
   }
  },
  "role": {
-  "SP": 0.5559,
-  "RP": 0.2648
+  "SP": 0.5556,
+  "RP": 0.2641
  },
  "age": {
   "date": [
@@ -33,20 +33,20 @@
   ],
   "reference": 21,
   "factor": {
-   "18": 0.9919,
+   "18": 0.9922,
    "22": 0.55
   },
   "by_potential": {
-   "18": -0.7901,
-   "22": -0.2438
+   "18": -0.7918,
+   "22": -0.2465
   }
  },
  "makeup": {
-  "WE H": 1.4604,
-  "WE L": 0.6263,
-  "INT H": 1.1051,
-  "INT L": 0.7617,
-  "durable": 1.041,
+  "WE H": 1.4618,
+  "WE L": 0.6282,
+  "INT H": 1.1046,
+  "INT L": 0.7626,
+  "durable": 1.0421,
   "fragile P": 0.6,
   "fragile H": 0.85
  },
@@ -55,14 +55,14 @@
   5.0,
   0.35
  ],
- "pitcher_balance": 0.8383,
+ "pitcher_balance": 0.8392,
  "pitcher_ramp": {
   "ramp": 0.25,
   "war": 1.0
  },
  "upside": {
   "weight": 0.15,
-  "reference": 4.0511
+  "reference": 4.0546
  },
  "plays": {
   "intercept": -0.7872,
@@ -210,33 +210,33 @@
  },
  "distribution": {
   "growth": {
-   "intercept": -3.4409,
+   "intercept": -3.4407,
    "coef": {
     "log potential": -0.0672,
     "readiness": -0.1933,
-    "SP": 0.2641,
-    "RP": 1.3824,
-    "age 19-": 0.245,
-    "age 22+": 0.1725,
+    "SP": 0.2642,
+    "RP": 1.3822,
+    "age 19-": 0.2449,
+    "age 22+": 0.1724,
     "years": 0.1813,
     "WE H": 0.2294,
-    "WE L": -0.2078,
+    "WE L": -0.2079,
     "INT H": -0.0417,
     "INT L": -0.0758,
-    "fragile": -0.0097,
-    "durable": 0.0863,
-    "AD H": 0.2136,
-    "AD L": 0.0407,
+    "fragile": -0.0101,
+    "durable": 0.0862,
+    "AD H": 0.2134,
+    "AD L": 0.0405,
     "velocity": 0.0869,
     "Stuff P / 10": -0.0855,
-    "pitches": 0.0473
+    "pitches": 0.0472
    },
    "judgment": {
     "WE H": 1.3,
     "velocity": 1.06
    },
    "reference_years": 7,
-   "realized_shift": -1.3973
+   "realized_shift": -1.3975
   },
   "outgrown": {
    "margin": 1.0,
@@ -246,31 +246,31 @@
    ]
   },
   "sticks": {
-   "intercept": 2.5943,
+   "intercept": 2.6022,
    "coef": {
-    "log potential": 2.1008,
-    "readiness": 0.5641,
-    "SP": -1.365,
-    "RP": -0.1888,
-    "age 18": -0.3988,
-    "age 22": -1.9327,
-    "age 18 x potential": -1.4016,
-    "age 22 x potential": -1.1067,
-    "readiness x age 18": -0.1494,
-    "readiness x age 22": 0.1886,
-    "WE H": 0.4288,
-    "WE L": -0.3245,
-    "INT H": 0.332,
-    "INT L": -0.0811,
-    "durable": -0.1139,
-    "fragile P": -0.5755,
-    "fragile H": -0.6056
+    "log potential": 2.0988,
+    "readiness": 0.566,
+    "SP": -1.3744,
+    "RP": -0.2045,
+    "age 18": -0.3926,
+    "age 22": -1.9191,
+    "age 18 x potential": -1.3994,
+    "age 22 x potential": -1.1079,
+    "readiness x age 18": -0.1471,
+    "readiness x age 22": 0.2034,
+    "WE H": 0.4298,
+    "WE L": -0.3234,
+    "INT H": 0.3309,
+    "INT L": -0.0801,
+    "durable": -0.1124,
+    "fragile P": -0.576,
+    "fragile H": -0.6027
    }
   },
   "gamma_shape": {
-   "hitter": 1.3949,
-   "SP": 2.4825,
-   "RP": 1.4872
+   "hitter": 1.3921,
+   "SP": 2.4785,
+   "RP": 1.478
   }
  },
  "check": {
@@ -286,20 +286,20 @@
      "fit": {
       "rho": 0.389,
       "top 25": 1.54,
-      "top 50": 1.346,
+      "top 50": 1.354,
       "top 100": 1.035
      },
      "fit, hitters": {
       "rho": 0.372,
       "top 25": 1.273,
       "top 50": 1.055,
-      "top 100": 0.804
+      "top 100": 0.801
      }
     },
     "glove": {
      "bat only": {
       "n": 580.0,
-      "realized / predicted": 0.89
+      "realized / predicted": 0.889
      },
      "glove 0-25%": {
       "n": 231.0,
@@ -307,11 +307,11 @@
      },
      "glove 25-45%": {
       "n": 98.0,
-      "realized / predicted": 1.268
+      "realized / predicted": 1.269
      },
      "glove 45%+": {
       "n": 97.0,
-      "realized / predicted": 1.213
+      "realized / predicted": 1.215
      },
      "catchers": {
       "n": 70.0,
@@ -330,14 +330,14 @@
      "fit": {
       "rho": 0.324,
       "top 25": 4.452,
-      "top 50": 3.561,
+      "top 50": 3.594,
       "top 100": 2.41
      },
      "fit, hitters": {
       "rho": 0.32,
       "top 25": 4.122,
       "top 50": 2.896,
-      "top 100": 2.027
+      "top 100": 2.009
      }
     },
     "glove": {
@@ -351,15 +351,15 @@
      },
      "glove 25-45%": {
       "n": 82.0,
-      "realized / predicted": 1.075
+      "realized / predicted": 1.076
      },
      "glove 45%+": {
       "n": 83.0,
-      "realized / predicted": 0.878
+      "realized / predicted": 0.879
      },
      "catchers": {
       "n": 41.0,
-      "realized / predicted": 0.4
+      "realized / predicted": 0.401
      }
     }
    }
@@ -373,75 +373,75 @@
     0.556
    ],
    "fit": [
-    0.609,
-    0.636,
-    0.589,
+    0.6,
+    0.644,
+    0.587,
     0.584,
     0.564
    ],
    "fit, no judgment lines": [
     0.613,
-    0.591,
-    0.556,
+    0.578,
+    0.562,
     0.546,
-    0.553
+    0.554
    ],
    "fit, one factor": [
-    0.404,
-    0.458,
+    0.413,
+    0.453,
     0.482,
-    0.569,
-    0.584
+    0.567,
+    0.585
    ],
    "fit, balanced": [
     0.489,
     0.476,
     0.464,
-    0.511,
-    0.558
+    0.509,
+    0.561
    ]
   },
   "catcher": [
    0.411,
    [
     0.117,
-    0.653
+    0.654
    ]
   ],
   "reliever": {
-   "fit": 1.1113,
+   "fit": 1.1076,
    "realized_over_predicted": {
-    "RP": 0.194,
-    "SP": 0.571,
-    "hitter": 0.816
+    "RP": 0.195,
+    "SP": 0.572,
+    "hitter": 0.819
    }
   },
   "b_fit": {
-   "log potential": 1.9283,
-   "readiness": 0.2311,
-   "SP": -1.3266,
-   "RP": -0.4732,
-   "age 18": 0.2505,
+   "log potential": 1.9291,
+   "readiness": 0.2307,
+   "SP": -1.3235,
+   "RP": -0.4719,
+   "age 18": 0.2527,
    "age 22": -0.5978,
-   "age 18 x potential": -0.8009,
-   "age 22 x potential": -0.0958,
-   "readiness x age 18": 0.0615,
-   "readiness x age 22": 0.2587,
-   "WE H": 0.503,
-   "WE L": -1.0212,
-   "INT H": 0.1708,
-   "INT L": -0.4869,
-   "durable": 0.2419,
+   "age 18 x potential": -0.8015,
+   "age 22 x potential": -0.0943,
+   "readiness x age 18": 0.0619,
+   "readiness x age 22": 0.2572,
+   "WE H": 0.5045,
+   "WE L": -1.0155,
+   "INT H": 0.1702,
+   "INT L": -0.4843,
+   "durable": 0.2437,
    "fragile P": -0.5108,
    "fragile H": -0.1625
   },
   "distribution": {
    "held_out": {
     "Poisson": {
-     "rho": 0.403,
-     "top 25": 1.501,
-     "top 50": 1.315,
-     "top 100": 1.056
+     "rho": 0.404,
+     "top 25": 1.523,
+     "top 50": 1.341,
+     "top 100": 1.058
     },
     "board": {
      "rho": 0.409,
@@ -451,9 +451,9 @@
     },
     "the odds": {
      "rho": 0.412,
-     "top 25": 1.479,
-     "top 50": 1.333,
-     "top 100": 1.054
+     "top 25": 1.471,
+     "top 50": 1.338,
+     "top 100": 1.06
     }
    },
    "above_p90": {
@@ -477,14 +477,14 @@
     ],
     "SP": [
      0.882,
-     1.827
+     1.824
     ],
     "RP": [
      2.35,
      6.103
     ],
     "age 19-": [
-     1.019,
+     1.02,
      1.588
     ],
     "age 22+": [
@@ -500,7 +500,7 @@
      1.244
     ],
     "WE L": [
-     0.589,
+     0.59,
      1.096
     ],
     "INT H": [
@@ -509,15 +509,15 @@
     ],
     "INT L": [
      0.639,
-     1.222
+     1.223
     ],
     "fragile": [
-     0.641,
-     1.409
+     0.64,
+     1.41
     ],
     "durable": [
      0.865,
-     1.326
+     1.327
     ],
     "AD H": [
      1.066,
@@ -532,7 +532,7 @@
      1.203
     ],
     "Stuff P / 10": [
-     0.729,
+     0.728,
      1.047
     ],
     "pitches": [
@@ -547,23 +547,23 @@
     ],
     "readiness": [
      0.782,
-     1.57
+     1.572
     ],
     "SP": [
      0.386,
-     1.298
+     1.296
     ],
     "RP": [
-     1.063,
-     6.612
+     1.062,
+     6.614
     ],
     "age 19-": [
-     2.388,
-     6.299
+     2.389,
+     6.3
     ],
     "age 22+": [
      0.303,
-     1.333
+     1.334
     ],
     "years": [
      0.686,
@@ -578,7 +578,7 @@
      0.76
     ],
     "INT H": [
-     0.627,
+     0.626,
      1.905
     ],
     "INT L": [
@@ -587,7 +587,7 @@
     ],
     "fragile": [
      0.406,
-     1.378
+     1.377
     ],
     "durable": [
      0.689,
@@ -595,7 +595,7 @@
     ],
     "AD H": [
      0.95,
-     2.292
+     2.293
     ],
     "AD L": [
      0.448,
@@ -603,7 +603,7 @@
     ],
     "velocity": [
      1.021,
-     1.394
+     1.395
     ],
     "Stuff P / 10": [
      0.378,
@@ -629,7 +629,7 @@
     ],
     "RP": [
      2.494,
-     6.364
+     6.356
     ],
     "age 19-": [
      1.016,
@@ -637,7 +637,7 @@
     ],
     "age 22+": [
      0.863,
-     1.541
+     1.54
     ],
     "years": [
      1.132,
@@ -665,7 +665,7 @@
     ],
     "durable": [
      0.867,
-     1.333
+     1.334
     ],
     "AD H": [
      1.01,
@@ -691,7 +691,7 @@
   }
  },
  "meta": {
-  "created_at": "2026-12-20T20:06:46+00:00",
+  "created_at": "2026-12-20T20:17:25+00:00",
   "league": "yfmlb",
   "fit_classes": [
    2033,

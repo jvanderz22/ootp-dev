@@ -158,7 +158,7 @@ class Value(BatchStage):
             state.odds = {"ceiling": odds["ceiling"]}
             return
         out = self.odds.distribution(odds["columns"], odds["growth"], odds["ceiling"], odds["group"],
-                                     odds["expected"], odds["scale"], odds["age"])
+                                     odds["expected"], odds["scale"], odds["age"], odds.get("cut", 1.0))
         state.odds = {"ceiling": odds["ceiling"], **out}
 
     # -- hitters ---------------------------------------------------------------
@@ -492,6 +492,12 @@ class Value(BatchStage):
         companion = state.companions["readiness"]
         readiness = companion.sides[side_name] if self.prospects else companion.model
         developed = companion.bat if side_name == BATTING else readiness
+        # the draft odds read a floored pitcher's WAR now and polish under
+        # his Stuff floor's cut, as his ceiling is (2026-12-20)
+        cut = 1.0
+        if not self.prospects and side_name == PITCHING:
+            cut = float(np.prod([factor for name, factor, _ in floors if name == "Stuff floor"]))
+            developed = draft_odds.floored(developed, cut)
         age = draft_odds.draft_age(player, self.draft_year)
         points = SCALE * ceiling
         odds_ceiling = ceiling
@@ -508,7 +514,7 @@ class Value(BatchStage):
                 points -= SCALE * static
             growth = self.odds.growth_columns(player, odds_ceiling, developed, group,
                                               self.ratings.pitch_count(player), age)
-            lines, expected = self.odds.reaching(player, odds_ceiling, developed, group, growth, age, switch)
+            lines, expected = self.odds.reaching(player, odds_ceiling, developed, group, growth, age, switch, cut)
         # every line to his value before the balance, as (stage, kind, label,
         # amount, stat, note) - "add" amounts in WAR, "scale" factors
         steps = [(DEVELOPMENT, *line) for line in lines]
@@ -551,7 +557,7 @@ class Value(BatchStage):
                          "expected": expected / (switch[1] if switch else 1.0),
                          "scale": outcome / expected * (switch[1] if switch else 1.0) if expected > 0 else 0.0,
                          "columns": self.odds.mean_columns(player, odds_ceiling, developed, group, age), "growth": growth,
-                         "age": age}
+                         "age": age, "cut": cut}
         write_runtime_component(player.id, f"{side_name}.value.war", modified)
         return modified
 
