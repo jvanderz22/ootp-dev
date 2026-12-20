@@ -30,6 +30,7 @@ import {
   pitchingComponents,
   pitchingMiscRows,
   pitchingSkillRows,
+  ratingTier,
   positionFielding,
   showBatting,
   showPitching,
@@ -115,6 +116,9 @@ export class PlayerDetailCardComponent {
     if (v == null || combined == null || v === combined) return '';
     return v > combined ? 'up' : 'down';
   }
+
+  /** OOTP's colour band for a 20-80 rating. */
+  protected readonly tier = ratingTier;
 
   protected splitValue(v: number | null): string {
     return v == null ? '—' : String(v);

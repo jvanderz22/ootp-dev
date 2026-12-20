@@ -239,6 +239,7 @@
                 [class.tone-danger]="c.tone?.(cv) === 'danger'"
                 [class.tone-warn]="c.tone?.(cv) === 'warn'"
                 [class.tone-good]="c.tone?.(cv) === 'good'"
+                [class]="c.tier ? ratingTier(cv) : ''"
                 [attr.title]="cellTitle(c, cv)"
               >{{ cellText(c, cv) }}</td>
             }

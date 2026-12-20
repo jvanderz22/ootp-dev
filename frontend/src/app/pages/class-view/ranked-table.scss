@@ -374,6 +374,8 @@
   ::ng-deep td.tone-danger { color: var(--tone-weak); font-weight: 700; }
   ::ng-deep td.tone-warn { color: var(--tone-mid); font-weight: 600; }
   ::ng-deep td.tone-good { color: var(--ok); font-weight: 600; }
+  /* 20-80 ratings in OOTP's colour bands */
+  ::ng-deep td[class*='rt-'] { color: var(--rt); }
 }
 
 /* trade-list "labels" popover — p-popover content is appended to <body>, so

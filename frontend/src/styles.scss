@@ -15,6 +15,13 @@
      drafted red so no two of the three ever read as the same thing */
   --tone-weak: #ea580c;
   --tone-mid: #a16207;
+  /* 20-80 ratings, OOTP's bands (20s red … 70s blue): darker for white */
+  --r20: #d64541;
+  --r30: #d97706;
+  --r40: #a68b00;
+  --r50: #4f9a1e;
+  --r60: #138a72;
+  --r70: #1f6fd1;
   /* a roster's parts: hitting, rotation, bullpen (the Roster WAR bars) */
   --part-hit: #2f6fed;
   --part-sp: #0d9488;
@@ -36,6 +43,13 @@
     --drafted: #e08383;
     --tone-weak: #fb923c;
     --tone-mid: #facc15;
+    /* sampled from OOTP / StatsPlus */
+    --r20: #ed655f;
+    --r30: #f19b38;
+    --r40: #fbe04d;
+    --r50: #87de47;
+    --r60: #58c3a4;
+    --r70: #3f99f7;
     --part-hit: #5b8def;
     --part-sp: #2dd4bf;
     --part-rp: #a78bfa;
@@ -43,6 +57,14 @@
 }
 
 * { box-sizing: border-box; }
+
+/* a 20-80 rating's band (ratingTier): sets --rt, which a cell reads */
+.rt-20 { --rt: var(--r20); }
+.rt-30 { --rt: var(--r30); }
+.rt-40 { --rt: var(--r40); }
+.rt-50 { --rt: var(--r50); }
+.rt-60 { --rt: var(--r60); }
+.rt-70 { --rt: var(--r70); }
 
 html, body {
   margin: 0;

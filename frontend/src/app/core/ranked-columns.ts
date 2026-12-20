@@ -73,6 +73,8 @@ export interface ColumnDef {
   wide?: boolean;
   /** optional colour cue for the cell text, from its formatted-ish value */
   tone?: (v: unknown) => '' | 'danger' | 'warn' | 'good';
+  /** a 20-80 rating: coloured by its OOTP band */
+  tier?: boolean;
   /** optional per-cell tooltip (e.g. the full team name behind a short code) */
   cellTitle?: (v: unknown) => string;
 }
@@ -265,6 +267,7 @@ export const LEADING_COLUMNS: ColumnDef[] = [
     group: 'In-Game',
     value: model('inGameOverall'),
     fmt: fmtInt,
+    tier: true,
   },
   {
     field: 'inGamePotential',
@@ -274,6 +277,7 @@ export const LEADING_COLUMNS: ColumnDef[] = [
     group: 'In-Game',
     value: model('inGamePotential'),
     fmt: fmtInt,
+    tier: true,
   },
   {
     field: 'modelScore',
@@ -327,6 +331,7 @@ const gradeCol = (
   group,
   value,
   fmt: fmtGrade,
+  tier: true,
 });
 
 /** compact factory for a descriptive text-grade column (personality, etc.) */
@@ -609,6 +614,7 @@ const PITCHING_COLUMNS: ColumnDef[] = [
     group: 'Arsenal',
     value: arsenal(name),
     fmt: fmtGrade,
+    tier: true,
   })),
   DURABILITY_COLUMN,
   ...PERSONALITY_COLUMNS,

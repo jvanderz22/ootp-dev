@@ -38,7 +38,7 @@ import {
   groupSpans,
   viewColumns,
 } from '../../core/ranked-columns';
-import { abbreviatePlayerName, typeSeverity } from '../../core/player-stats';
+import { abbreviatePlayerName, ratingTier, typeSeverity } from '../../core/player-stats';
 import { PlayerDetailCardComponent } from './player-detail-card';
 import { PositionFilterComponent } from './position-filter';
 import { HandednessFilterComponent } from './handedness-filter';
@@ -143,6 +143,7 @@ export class RankedTableComponent {
   readonly setRankChange = output<{ id: string; rank: number }>();
 
   protected readonly typeSeverity = typeSeverity;
+  protected readonly ratingTier = ratingTier;
   protected readonly viewOptions = computed(() =>
     VIEW_OPTIONS.filter((o) => o.value !== 'compare' || this.compareView()),
   );

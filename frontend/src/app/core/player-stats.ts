@@ -65,6 +65,16 @@ export function abbreviatePlayerName(name: string): string {
 }
 
 /**
+ * OOTP's colour band for a 20-80 rating, by tens: 20s red, 30s orange,
+ * 40s yellow, 50s green, 60s teal, 70 and up blue. Blank / 0 gets none.
+ */
+export function ratingTier(v: unknown): string {
+  const n = Number(v);
+  if (v == null || v === '' || !Number.isFinite(n) || n <= 0) return '';
+  return `rt-${Math.min(70, Math.max(20, Math.floor(n / 10) * 10))}`;
+}
+
+/**
  * Colour cue for the descriptive scouting grades (personality, injury
  * proneness, scout accuracy): red for the weakest tiers, amber for "average".
  */

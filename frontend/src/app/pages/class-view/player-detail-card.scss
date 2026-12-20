@@ -200,7 +200,9 @@
 }
 .rating span { color: var(--text-dim); overflow-wrap: anywhere; }
 .rating b { font-variant-numeric: tabular-nums; }
-.rating i { color: var(--text-dim); font-style: normal; font-variant-numeric: tabular-nums; }
+/* 20-80 ratings in OOTP's colour bands (ratingTier) */
+.rating b[class*='rt-'], .stat b[class*='rt-'], .vt-num span[class*='rt-'] { color: var(--rt); }
+.rating i { color: var(--rt, var(--text-dim)); font-style: normal; font-variant-numeric: tabular-nums; }
 .rating-head { color: var(--text-dim); }
 .rating-head b, .rating-head i, .rating-head .col-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
 /* the ratings in one column so cur / pot line up */
@@ -338,13 +340,13 @@
 .fm-cell {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  color: var(--text-dim);
+  color: var(--rt, var(--text-dim));
   font-weight: 500;
   border-bottom: 1px dotted var(--border);
   padding-bottom: 2px;
 }
 .fm-group.primary { color: var(--text); font-weight: 600; }
-.fm-cell.primary { color: var(--text); font-weight: 700; }
+.fm-cell.primary { color: var(--rt, var(--text)); font-weight: 700; }
 
 /* v2: fielding by position, his first and bold; ones he can't play faded */
 .pos-table {

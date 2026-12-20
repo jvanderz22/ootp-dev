@@ -131,7 +131,7 @@
       <div class="vt">
         <span class="vt-head">OVR / POT</span>
         <span class="vt-num"
-          ><b>{{ p.inGameOverall ?? '—' }}<span class="vt-sep">/</span>{{ p.inGamePotential ?? '—' }}</b></span
+          ><b><span [class]="tier(p.inGameOverall)">{{ p.inGameOverall ?? '—' }}</span><span class="vt-sep">/</span><span [class]="tier(p.inGamePotential)">{{ p.inGamePotential ?? '—' }}</span></b></span
         >
       </div>
     </div>
@@ -153,10 +153,10 @@
         <div class="stat-list">
           @if (!isV2()) {
             <div class="stat">
-              <span>OVR</span><b>{{ p.inGameOverall ?? '—' }}</b>
+              <span>OVR</span><b [class]="tier(p.inGameOverall)">{{ p.inGameOverall ?? '—' }}</b>
             </div>
             <div class="stat">
-              <span>POT</span><b>{{ p.inGamePotential ?? '—' }}</b>
+              <span>POT</span><b [class]="tier(p.inGamePotential)">{{ p.inGamePotential ?? '—' }}</b>
             </div>
           }
           @for (m of bioRows(p); track m[0]) {
@@ -202,8 +202,8 @@
               @for (r of battingSkillRows(p); track r.label) {
                 <div class="rating" [class.part]="r.part">
                   <span>{{ r.label }}</span>
-                  <i>{{ r.current ?? '—' }}</i>
-                  <b>{{ r.potential ?? '—' }}</b>
+                  <i [class]="tier(r.current)">{{ r.current ?? '—' }}</i>
+                  <b [class]="tier(r.potential)">{{ r.potential ?? '—' }}</b>
                 </div>
               }
             }
@@ -213,7 +213,7 @@
             @for (s of speedRows(p); track s[0]) {
               <div class="stat">
                 <span>{{ s[0] }}</span>
-                <b>{{ s[1] ?? '—' }}</b>
+                <b [class]="tier(s[1])">{{ s[1] ?? '—' }}</b>
               </div>
             }
           </div>
@@ -240,7 +240,7 @@
               }
               <span class="fm-group" [class.primary]="g.primary">{{ g.label }}</span>
               @for (c of g.cells; track $index) {
-                <b class="fm-cell" [class.primary]="g.primary">{{ c ?? '' }}</b>
+                <b class="fm-cell" [class.primary]="g.primary" [class]="tier(c)">{{ c ?? '' }}</b>
               }
               @if (g.cells.length < 4) {
                 <span></span>
@@ -295,8 +295,8 @@
               @for (r of pitchingSkillRows(p); track r.label) {
                 <div class="rating" [class.part]="r.part">
                   <span>{{ r.label }}</span>
-                  <i>{{ r.current ?? '—' }}</i>
-                  <b>{{ r.potential ?? '—' }}</b>
+                  <i [class]="tier(r.current)">{{ r.current ?? '—' }}</i>
+                  <b [class]="tier(r.potential)">{{ r.potential ?? '—' }}</b>
                 </div>
               }
             }
@@ -307,7 +307,7 @@
               @for (m of pitchingMiscRows(p); track m[0]) {
                 <div class="stat">
                   <span>{{ m[0] }}</span>
-                  <b>{{ m[1] }}</b>
+                  <b [class]="m[0] === 'Stamina' ? tier(m[1]) : ''">{{ m[1] }}</b>
                 </div>
               }
             </div>
@@ -323,8 +323,8 @@
             @for (pi of pitchArsenal(p); track pi.name) {
               <div class="rating">
                 <span>{{ pi.name }}</span>
-                <i>{{ pi.current ?? '—' }}</i>
-                <b>{{ pi.potential ?? '—' }}</b>
+                <i [class]="tier(pi.current)">{{ pi.current ?? '—' }}</i>
+                <b [class]="tier(pi.potential)">{{ pi.potential ?? '—' }}</b>
               </div>
             }
           </div>
@@ -586,7 +586,7 @@
       @for (r of splitRows(splits(), side); track r.label) {
         <div class="rating lr" [class.part]="r.part" [class.model]="r.model">
           <span>{{ r.label }}</span>
-          <i>{{ splitValue(r.combined) }}</i>
+          <i [class]="tier(r.combined)">{{ splitValue(r.combined) }}</i>
           <b [class]="splitTone(r.vsL, r.combined)">{{ splitValue(r.vsL) }}</b>
           <b [class]="splitTone(r.vsR, r.combined)">{{ splitValue(r.vsR) }}</b>
         </div>
