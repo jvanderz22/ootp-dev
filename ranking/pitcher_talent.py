@@ -3,10 +3,13 @@ allowed, as a starter and as a reliever.
 
 Each rating drives one rate per batter faced, the mirror of the hitters':
 
-    k     strikeouts per BF                   Stuff
+    k     strikeouts per BF                   Stuff (and Control, a joint shift)
     bb    unintentional walks + HBP per BF    Control
     hr    home runs per contact               HRA
     hit   non-HR hits per ball in play        PBABIP
+
+Control also adds strikeouts (2026-12-20): a fitted `joint` shift in the
+logit, by Stuff and Control, on top of the Stuff table (read at Control 50).
 
 Movement is OOTP's composite of HRA and PBABIP (~0.8 / 0.2), so it isn't read
 when they are. Classes exported without HRA / PBABIP (the draft view) use
@@ -44,7 +47,7 @@ from pathlib import Path
 import numpy as np
 
 from ranking import artifacts
-from ranking.hitter_talent import ARTIFACTS_DIR, HIGH, LOW, outcomes, runs_per_pa
+from ranking.hitter_talent import ARTIFACTS_DIR, HIGH, LOW, _clip, _interp_grid, outcomes, runs_per_pa
 
 ARTIFACT = "pitcher_talent_v1"
 
@@ -91,6 +94,13 @@ class PitcherTalent:
             role: {name: np.asarray(t) for name, t in tables.items()}
             for role, tables in artifact["movement_tables"].items()
         }
+        # {role: {component: {rating: [[logit shift at (own, rating)]]}}} over
+        # STEPS, for a rating whose effect depends on the component's own;
+        # the tables are read with that rating at 50
+        self.joint = {
+            role: {name: {rating: np.asarray(g) for rating, g in grids.items()} for name, grids in by_name.items()}
+            for role, by_name in artifact.get("joint", {}).items()
+        }
         self.weights = artifact["linear_weights"]
         self.extra_base_share = artifact["extra_base_share"]
         self.triple_share = artifact["triple_share"]
@@ -116,7 +126,14 @@ class PitcherTalent:
             table = self.tables[role][name]
             if movement and name in MOVEMENT_COMPONENTS:
                 rating, table = MOVEMENT_COMPONENTS[name], self.movement_tables[role][name]
-            out[name] = table[np.clip(np.asarray(ratings[rating], dtype=int), LOW, HIGH) - LOW]
+            rate = table[np.clip(np.asarray(ratings[rating], dtype=int), LOW, HIGH) - LOW]
+            grids = self.joint.get(role, {}).get(name)
+            if grids:
+                logit = np.log(rate / (1 - rate))
+                for other, grid in grids.items():
+                    logit = logit + _interp_grid(grid, _clip(ratings[rating]), _clip(ratings[other]))
+                rate = 1 / (1 + np.exp(-logit))
+            out[name] = rate
         return out
 
     def stuff_shift(self, top, side: str):

@@ -206,3 +206,30 @@ def test_a_flat_top_is_continued_at_the_slope_below():
     assert np.all(np.diff(extended[39:]) < 0)
     rising = list(np.linspace(0.1, 0.3, 61))
     assert extend_tail(rising) == pytest.approx(rising, abs=1e-5)
+
+
+def _pitcher(**over):
+    return {"stuff": 50, "control": 50, "hra": 50, "pbabip": 50, "movement": 50, **over}
+
+
+@pytest.mark.parametrize("role", pitcher_talent.ROLES)
+def test_control_adds_strikeouts_on_top_of_stuff(model, role):
+    for stuff in (35, 50, 70):
+        ks = [float(model.rates(_pitcher(stuff=stuff, control=c), role)["k"]) for c in range(20, 81, 5)]
+        assert ks == sorted(ks)
+        assert ks[0] < ks[-1]
+    # Stuff still drives them: Control's whole range is worth less than 10 Stuff
+    wild_ace = float(model.rates(_pitcher(stuff=60, control=20), role)["k"])
+    precise = float(model.rates(_pitcher(stuff=50, control=80), role)["k"])
+    assert wild_ace > precise
+
+
+def test_an_artifact_without_the_joint_shift_reads_its_k_table_alone(model):
+    import json
+
+    bare = json.loads((pitcher_talent.ARTIFACTS_DIR / f"{pitcher_talent.ARTIFACT}.json").read_text())
+    bare.pop("joint")
+    flat = pitcher_talent.PitcherTalent(bare)
+    assert float(flat.rates(_pitcher(stuff=65, control=25), "sp")["k"]) == pytest.approx(flat.tables["sp"]["k"][65 - 20])
+    # at Control 50 the shift is zero, so both read the same
+    assert float(model.rates(_pitcher(stuff=65), "sp")["k"]) == pytest.approx(float(flat.rates(_pitcher(stuff=65), "sp")["k"]))

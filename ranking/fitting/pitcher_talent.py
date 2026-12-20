@@ -85,6 +85,16 @@ TARGETS = {
     "hit": ("hits_in_play", "in_play", -1),
 }
 ROLE_SP = {"sp": 1, "rp": 0}
+# component -> {a rating that shares trees with its own: its direction}
+# (2026-12-20). Control adds strikeouts on top of Stuff (logit +0.035 per 10
+# Control against Stuff's 0.20, pooled over every level, no Stuff x Control
+# interaction); without it the model was too kind to wild arms and too hard
+# on precise ones, about 0.12 runs per 38 BF per 10 Control at every level
+JOINT = {
+    "k": {"control": 1},
+}
+# (component, joint rating) -> the share of its fitted logit shifts kept
+JOINT_SCALE = {}
 TERMS = ["level_id", "sp"]
 FOLDS = 5
 # the share of the fitted PBABIP -> hits-in-play effect that is kept
@@ -99,14 +109,23 @@ ROLE_SHIFT_SIDES = {
 REPORT_MIN_BF = 150
 
 
-def _tables(rows, components) -> dict:
-    out = {role: {} for role in ROLES}
+def _tables(rows, components, joint=None, scale=None) -> tuple:
+    """({role: {component: its MLB rate at every rating, the joint ratings at
+    50}}, {role: {component: {rating: [[logit shift at (own, joint) in steps
+    of 5]]}}}) with `joint` ({component: {rating: direction}}) fit with the
+    component's own rating and kept at `scale`'s share."""
+    joint, scale = joint or {}, JOINT_SCALE if scale is None else scale
+    out, grids = {role: {} for role in ROLES}, {role: {} for role in ROLES}
     for name, rating in components.items():
         num, den, sign = TARGETS[name]
-        rate = Rate(rows, rating, num, den, sign, TERMS)
+        rate = Rate(rows, rating, num, den, sign, TERMS, joint.get(name))
         for role in ROLES:
-            out[role][name] = rate.table(level_id=LEVEL_MLB, sp=ROLE_SP[role])
-    return out
+            at = dict(level_id=LEVEL_MLB, sp=ROLE_SP[role])
+            out[role][name] = rate.table(**at)
+            if rate.joint:
+                grids[role][name] = {other: (np.asarray(g) * scale.get((name, other), 1.0)).round(5).tolist()
+                                     for other, g in rate.joint_grids(**at).items()}
+    return out, grids
 
 
 def fit_role_shift(reference_dir) -> dict:
@@ -159,11 +178,14 @@ def in_line_role(rows, role_shift) -> pd.DataFrame:
     return rows.assign(stuff=np.rint(stuff).astype(int))
 
 
-def fit_tables(rows) -> dict:
+def fit_tables(rows, joint=JOINT, scale=None) -> dict:
+    tables, grids = _tables(rows, COMPONENTS, joint, scale)
     out = {
-        "tables": _tables(rows, COMPONENTS),
-        "movement_tables": _tables(rows, MOVEMENT_COMPONENTS),
+        "tables": tables,
+        "movement_tables": _tables(rows, MOVEMENT_COMPONENTS)[0],
     }
+    if any(grids.values()):
+        out["joint"] = grids
     mlb = rows[(rows.level_id == LEVEL_MLB) & (rows.in_play > 0)]
     for key, rating in (("tables", COMPONENTS["hit"]), ("movement_tables", MOVEMENT_COMPONENTS["hit"])):
         for role in ROLES:
