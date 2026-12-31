@@ -11,10 +11,13 @@ Before the database every piece of state was a file under $DATA_DIR:
     league_snapshots/<league>/<Ranker>/ranked_players.csv     the scored rankings
     trade_lists.json                               per-league trade-target lists
 
+    datasets/<class>.csv                           the class's scouting export
+    league_snapshots/<league>/{players,teams}.csv  the joined StatsPlus snapshot
+
 `db._migration_1` calls `import_legacy_files` and `db._migration_2` calls
 `import_trade_lists`, each exactly once inside its migration transaction, so a
-partial import never commits. The files are left where they
-are; the datasets and snapshot CSVs are still read from disk.
+partial import never commits; `db._migration_14` calls `import_raw_files` for the
+last two (raw_store.py). The files are left where they are, and never read again.
 
 The ranked CSVs come in as stored runs (`results_store`), their stringified
 `components` dicts mapped onto the nested score breakdown, so an upgraded
@@ -29,7 +32,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import db
+import raw_store
 import results_store
+from models.game_players import GamePlayers
 from models.player_type import classify, prune_breakdown
 from scoring.runtime_components import set_path
 
@@ -155,7 +160,9 @@ def _drafted_info(ctx, path: Path) -> dict:
         fieldnames = [(n or "").strip().lower() for n in (reader.fieldnames or [])]
         rows = list(reader)
     if "id" not in fieldnames:
-        return resolve_selection_rows(ctx, rows)
+        # from the file: the dataset isn't in the database yet
+        with open(ctx.data_file, newline="") as f:
+            return resolve_selection_rows(ctx, rows, GamePlayers(list(csv.DictReader(f))))
     drafted = {}
     for row in rows:
         norm = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
@@ -194,6 +201,32 @@ def _import_snapshots(base_dir: Path) -> None:
                 meta.get("player_count"), meta.get("total_row_count"), meta.get("league_date"),
             ),
         )
+
+
+# ----------------------------------------------------------- raw inputs
+def import_raw_files(base_dir) -> None:
+    """Every class's dataset and every league's snapshot CSVs into the raw
+    tables. Versions stay put, so the stored rankings stay current. A class or
+    league without its file is left without data; an unreadable file raises,
+    and the migration rolls back."""
+    base_dir = Path(base_dir)
+    for (name,) in db.query("SELECT name FROM draft_classes WHERE columns IS NULL ORDER BY name"):
+        path = base_dir / "datasets" / f"{name}.csv"
+        if path.is_file():
+            with open(path, newline="") as f:
+                reader = csv.reader(f)
+                raw_store.save_class(name, next(reader, []), reader)
+    for (league_id,) in db.query("SELECT id FROM leagues ORDER BY id"):
+        folder = base_dir / "league_snapshots" / league_id
+        if raw_store.has_snapshot(league_id) or not (folder / "players.csv").is_file():
+            continue
+        db.execute("INSERT OR IGNORE INTO league_snapshots (league_id) VALUES (?)", (league_id,))
+        teams = folder / "teams.csv"
+        with open(folder / "players.csv", newline="") as f:
+            reader = csv.reader(f)
+            raw_store.save_snapshot(
+                league_id, next(reader, []), reader,
+                *raw_store.parse_csv(teams.read_text() if teams.is_file() else ""))
 
 
 # ----------------------------------------------------------- trade lists

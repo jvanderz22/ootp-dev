@@ -21,6 +21,7 @@ from league_snapshot import (
     ranked_rows,
 )
 from models.game_players import PLAYER_FIELDS, GamePlayer
+import raw_store
 import results_store
 from rankers.get_ranker import get_ranker_for_method
 
@@ -340,20 +341,20 @@ def test_rankers_score_snapshot_rows(snapshot_csvs, method):
     assert all(s.overall_score is not None for s in scores)
 
 
-def test_build_snapshot_writes_files(data_dir, snapshot_csvs):
+def test_build_snapshot_stores_players_and_teams(data_dir, snapshot_csvs):
     ctx = _ctx_for("yfmlb")
     build_snapshot(ctx, *snapshot_csvs)
 
-    assert ctx.data_file.exists()
-    with open(ctx.data_file, newline="") as f:
-        written = list(csv.DictReader(f))
+    assert ctx.exists()
+    written = list(raw_store.snapshot_rows("yfmlb"))
+    assert list(written[0]) == league_snapshot.SNAPSHOT_FIELDNAMES
     assert [r["ID"] for r in written] == ["100", "200"]
 
     meta = ctx.load_meta()
     assert meta["league_id"] == "yfmlb"
     assert meta["player_count"] == 2
     assert "fetched_at" in meta
-    assert ctx.teams_file.exists()
+    assert list(raw_store.team_rows("yfmlb")) == list(csv.DictReader(io.StringIO(snapshot_csvs[2])))
     assert not ctx.archive_dir.exists()   # no league date -> nothing archived
 
 

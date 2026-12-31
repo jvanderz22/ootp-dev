@@ -260,10 +260,10 @@ def _prone(value) -> int:
     return prone_index(value)
 
 
-def solve(players_csv, orgs: dict, league=None, league_date=None, progress=None) -> dict:
+def solve(snapshot_rows, orgs: dict, league=None, league_date=None, progress=None) -> dict:
     """{org id: Team} for `orgs` ({org id: name}): each org's best 26, the
     choices made the way the roster solve makes them (decided 2026-12-05)."""
-    rows = rows_by_org(players_csv, orgs)
+    rows = rows_by_org(snapshot_rows, orgs)
     pen = pitcher_program.Pen(league=league)
     model = value.load(league=league)
     teams = {}

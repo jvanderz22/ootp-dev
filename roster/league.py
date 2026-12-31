@@ -5,7 +5,6 @@ bullpen WAR, and its WAR at each lineup position, ranked against the league.
 The same solve as one org's Roster page (roster/plan.py), less the next man
 up, with the snapshot read once for every org.
 """
-import csv
 import hashlib
 from collections import defaultdict
 from pathlib import Path
@@ -18,16 +17,15 @@ from roster.plan import NoStatus, _player, active, best, holes, notes, positions
 SPLITS = {"war": "war", "hitter_war": "hitter", "starter_war": "starter", "reliever_war": "reliever"}
 
 
-def rows_by_org(players_csv, orgs) -> dict:
-    """{org id: its snapshot rows}, every level, amateurs out."""
+def rows_by_org(rows, orgs) -> dict:
+    """{org id: its players among the snapshot `rows`}, every level, amateurs out."""
     wanted = {int(o) for o in orgs}
     out = defaultdict(list)
-    with open(players_csv, newline="") as f:
-        for r in csv.DictReader(f):
-            if r.get("snap_org_id") and r.get("is_amateur") != "1":
-                org = int(float(r["snap_org_id"]))
-                if org in wanted:
-                    out[org].append(r)
+    for r in rows:
+        if r.get("snap_org_id") and r.get("is_amateur") != "1":
+            org = int(float(r["snap_org_id"]))
+            if org in wanted:
+                out[org].append(r)
     return out
 
 
@@ -62,12 +60,12 @@ def ranked(teams) -> list:
     return sorted(teams, key=lambda t: t["ranks"]["war"])
 
 
-def solve(players_csv, orgs: dict, url=None, progress=None, view="best", league_date=None,
+def solve(snapshot_rows, orgs: dict, url=None, progress=None, view="best", league_date=None,
           on_plan=None, league=None) -> list:
-    """`orgs` is {org id: name}. `progress(done, total)` after each org, and
+    """`snapshot_rows` are the league's players, `orgs` {org id: name}. `progress(done, total)` after each org, and
     `on_plan(org, plan)` with each org's Plan (for its Roster page).
     `view` as roster/plan.solve's: "best" or "active"."""
-    rows = rows_by_org(players_csv, orgs)
+    rows = rows_by_org(snapshot_rows, orgs)
     if view == "active" and not has_status([r for rs in rows.values() for r in rs]):
         raise NoStatus("Refresh from StatsPlus to pull active rosters.")
     pen = pitcher_program.Pen(league=league)

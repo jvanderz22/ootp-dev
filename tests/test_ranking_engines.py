@@ -6,6 +6,7 @@ import sqlite3
 import pytest
 
 import ranking_engine
+import raw_store
 import results_store
 
 CLASS = "engines-fx"
@@ -16,11 +17,9 @@ def fixture_class(data_dir):
     from context import DraftClassContext
     from tests.e2e_fixtures import make_draft_class_csv
 
-    (data_dir / "datasets").mkdir(parents=True)
-    (data_dir / "processed_classes" / CLASS).mkdir(parents=True)
-    (data_dir / "datasets" / f"{CLASS}.csv").write_text(make_draft_class_csv(n=80, seed=11))
     ctx = DraftClassContext(CLASS)
     ctx.register("draft_class")
+    raw_store.save_class(CLASS, *raw_store.parse_csv(make_draft_class_csv(n=80, seed=11)))
     return ctx
 
 
@@ -43,7 +42,7 @@ def test_migration_3_keeps_existing_runs_as_legacy(data_dir):
     conn.commit()
     conn.close()
 
-    assert db.query_one("PRAGMA user_version")[0] == len(db._MIGRATIONS) == 13
+    assert db.query_one("PRAGMA user_version")[0] == len(db._MIGRATIONS) == 14
     info = results_store.run_info("class", "c", "draft_class", "legacy")
     assert info["source_version"] == 3 and info["manifest"] is None
     assert results_store.run_info("class", "c", "draft_class", "v2") is None

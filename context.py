@@ -1,11 +1,10 @@
 """DraftClassContext - the explicit replacement for the constants.DRAFT_CLASS_NAME global.
 
 A class is a row in the `draft_classes` table (ranking method, league pin,
-custom order, ...) plus its uploaded dataset file; its scored rankings live in
-`results_store`:
+custom order, ...) plus its uploaded dataset (`raw_store`); its scored rankings
+live in `results_store`:
 
     ctx = DraftClassContext("yfmlb-2042-draft")
-    ctx.data_file          -> <base>/datasets/yfmlb-2042-draft.csv
     ctx.upload_players_file-> <base>/processed_classes/yfmlb-2042-draft/upload_ranked_players.csv
     ctx.ranking_method     -> draft_classes.ranking_method
 
@@ -18,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import db
+import raw_store
 
 _REPO_ROOT = Path(__file__).resolve().parent
 
@@ -55,6 +55,8 @@ class DraftClassContext:
     # --- files -----------------------------------------------------------
     @property
     def data_file(self) -> Path:
+        """The dataset CSV an install from before `raw_store` left behind (the
+        importer reads it, deleting the class removes it)."""
         return self.datasets_dir / f"{self.name}.csv"
 
     @property
@@ -134,13 +136,10 @@ class DraftClassContext:
 
     # --- helpers -----------------------------------------------------
     def exists(self) -> bool:
-        return (
-            db.query_one("SELECT 1 FROM draft_classes WHERE name = ?", (self.name,)) is not None
-            and self.data_file.exists()
-        )
+        """Registered, with a dataset."""
+        return raw_store.has_class(self.name)
 
     def ensure_dirs(self) -> None:
-        self.datasets_dir.mkdir(parents=True, exist_ok=True)
         self.processed_dir.mkdir(parents=True, exist_ok=True)
 
     @classmethod

@@ -19,7 +19,7 @@ from roster import moves as moves_program
 from roster import simulate
 from roster import pitchers as pitcher_program
 from roster import plan as roster_plan
-from roster.inputs import league_orgs, resolve_org
+from roster.inputs import csv_rows, league_orgs, resolve_org
 
 
 def report(name, data) -> str:
@@ -124,7 +124,7 @@ def main(argv=None):
     who = p.add_mutually_exclusive_group(required=True)
     who.add_argument("--org", help="org id or part of its name")
     who.add_argument("--all", action="store_true", help="every org in the league")
-    p.add_argument("--data-dir", help="a DATA_DIR copy, e.g. fly_data (default: the app's)")
+    p.add_argument("--data-dir", help="where the snapshot CSVs are, e.g. fly_data: a raw_store export (default: the app's)")
     p.add_argument("--min-lefties", type=int, default=pitcher_program.MIN_LEFTIES)
     p.add_argument("--view", choices=roster_plan.VIEWS, default="best")
     p.add_argument("--simulate", type=int, metavar="GAMES", help="check each lineup's order in simulated games")
@@ -132,14 +132,14 @@ def main(argv=None):
     base = Path(args.data_dir) if args.data_dir else default_base_dir()
     snapshot = base / "league_snapshots" / args.league
     if args.all:
-        print(league_report(league_program.solve(snapshot / "players.csv", league_orgs(snapshot))))
+        print(league_report(league_program.solve(csv_rows(snapshot / "players.csv"), league_orgs(snapshot))))
         return
     org, name = resolve_org(snapshot, args.org)
     try:   # the in-game date, for injuries in the offseason
         league_date = json.loads((snapshot / "meta.json").read_text()).get("league_date")
     except (OSError, ValueError):
         league_date = None
-    plan = roster_plan.solve(snapshot / "players.csv", org, args.min_lefties, args.view, league_date)
+    plan = roster_plan.solve(csv_rows(snapshot / "players.csv"), org, args.min_lefties, args.view, league_date)
     print(report(name, roster_plan.payload(plan)))
     if args.view == "active":
         print(moves_report(moves_program.payload(plan, moves_program.moves(plan))))

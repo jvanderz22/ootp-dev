@@ -67,14 +67,14 @@ class Plan:
         return self.carried > ROSTER
 
 
-def solve(players_csv, org, min_lefties=pitcher_program.MIN_LEFTIES, view="best", league_date=None,
+def solve(snapshot_rows, org, min_lefties=pitcher_program.MIN_LEFTIES, view="best", league_date=None,
           league=None) -> Plan:
     """`view` "best": the org's best 26. "forty": the best 26 of its 40-man
     roster, the call-ups off it too. "active": the active roster, deployed
     as the solve would; the org's other available players are the call-ups.
     All leave off those out over OUT_DAYS (in the offseason: past opening
     day)."""
-    rows = org_rows(players_csv, org)
+    rows = org_rows(snapshot_rows, org)
     hitters, pitchers = read(rows, league)
     pen = pitcher_program.Pen(league=league)
     if view in ("active", "forty") and not has_status(rows):

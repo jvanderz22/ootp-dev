@@ -1,12 +1,12 @@
 from pathlib import Path
 
+import raw_store
 from context import DraftClassContext, default_base_dir
 
 
 def test_base_dir_follows_data_dir_env(data_dir):
     assert default_base_dir() == Path(data_dir)
     ctx = DraftClassContext("abc")
-    assert ctx.data_file == Path(data_dir) / "datasets" / "abc.csv"
     assert ctx.processed_dir == Path(data_dir) / "processed_classes" / "abc"
 
 
@@ -43,9 +43,8 @@ def test_register_again_bumps_versions_and_keeps_config(data_dir):
 def test_exists_needs_row_and_dataset(data_dir):
     ctx = DraftClassContext("ex")
     ctx.register()
-    assert not ctx.exists()  # no dataset file yet
-    ctx.ensure_dirs()
-    ctx.data_file.write_text("ID,POS,Name\n")
+    assert not ctx.exists()  # no dataset yet
+    raw_store.save_class("ex", ["ID", "POS", "Name"], [])
     assert ctx.exists()
     ctx.unregister()
     assert not ctx.exists()

@@ -19,13 +19,12 @@ before. Games before the snapshot's date are left out.
     python -m season.fit --data-dir fly_data
 """
 import argparse
+import csv
 import gzip
 import hashlib
 import json
 import math
-import shutil
 import sys
-import tempfile
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -339,11 +338,8 @@ def teams_for(league, date, path, base=None, log=print) -> dict:
     if cache.exists():
         return T.load(cache)
     log(f"solving {league} {date} ...")
-    with tempfile.TemporaryDirectory() as tmp:
-        csv_path = Path(tmp) / "players.csv"
-        with gzip.open(path, "rb") as src, open(csv_path, "wb") as dst:
-            shutil.copyfileobj(src, dst)
-        teams = T.solve(csv_path, club_names(league, base), league=league, league_date=date)
+    with gzip.open(path, "rt", newline="") as f:
+        teams = T.solve(csv.DictReader(f), club_names(league, base), league=league, league_date=date)
     cache.parent.mkdir(parents=True, exist_ok=True)
     T.save(teams, cache)
     return teams

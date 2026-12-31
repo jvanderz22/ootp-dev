@@ -1,5 +1,4 @@
 import os
-import shutil
 from pathlib import Path
 
 import pytest
@@ -52,12 +51,10 @@ def sample_class(data_dir):
     if not SAMPLE_DATASET.exists():
         pytest.skip("sample dataset datasets/yfmlb-2042-draft.csv not present")
     name = "fixture"
-    (data_dir / "datasets").mkdir(parents=True)
-    (data_dir / "processed_classes" / name).mkdir(parents=True)
-    shutil.copy(SAMPLE_DATASET, data_dir / "datasets" / f"{name}.csv")
     from context import DraftClassContext
+    from load_draft_class import store_dataset
 
-    DraftClassContext(name).register("draft_class")
+    store_dataset(DraftClassContext(name), SAMPLE_DATASET, "draft_class")
     return name
 
 

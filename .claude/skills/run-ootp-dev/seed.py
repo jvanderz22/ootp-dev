@@ -25,27 +25,27 @@ data_dir = Path(args.data_dir).resolve()
 name = args.name or (Path(args.csv).stem if args.csv else "smoke-class")
 if data_dir.exists():
     shutil.rmtree(data_dir)
-(data_dir / "datasets").mkdir(parents=True)
-(data_dir / "processed_classes" / name).mkdir(parents=True)
+data_dir.mkdir(parents=True)
 
 # DATA_DIR has to be set before anything that opens app.db is imported
 os.environ["DATA_DIR"] = str(data_dir)
 sys.path.insert(0, os.getcwd())
 
-if args.csv:
-    shutil.copy(args.csv, data_dir / "datasets" / f"{name}.csv")
-else:
-    from tests.e2e_fixtures import make_draft_class_csv
-
-    (data_dir / "datasets" / f"{name}.csv").write_text(make_draft_class_csv(n=80, seed=11))
-
 import ranking_engine
+import raw_store
 import results_store
 from context import DraftClassContext
 from pipeline import process_class
 
 ctx = DraftClassContext(name)
 ctx.register("draft_class")
+if args.csv:
+    text = Path(args.csv).read_text()
+else:
+    from tests.e2e_fixtures import make_draft_class_csv
+
+    text = make_draft_class_csv(n=80, seed=11)
+raw_store.save_class(name, *raw_store.parse_csv(text))
 with contextlib.redirect_stdout(io.StringIO()):  # the pipeline prints per-player progress
     process_class(ctx)
 counts = {e: results_store.run_info("class", name, "draft_class", e)["player_count"] for e in ranking_engine.ENGINES}

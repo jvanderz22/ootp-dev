@@ -36,6 +36,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import db
+import raw_store
 import results_store
 from context import default_base_dir
 from models.game_players import (
@@ -341,8 +342,8 @@ _META_COLUMNS = (
 
 @dataclass
 class LeagueSnapshotContext:
-    """One league's stored snapshot: its `league_snapshots` row plus the files
-    under ``$DATA_DIR/league_snapshots/<league_id>/``. Deliberately has none of
+    """One league's stored snapshot: its `league_snapshots` row and raw rows
+    (`raw_store`), plus the archives and solved pages under ``$DATA_DIR/league_snapshots/<league_id>/``. Deliberately has none of
     the draft-class-only concepts (custom order, drafted players, upload file)."""
 
     league_id: str
@@ -354,14 +355,6 @@ class LeagueSnapshotContext:
     @property
     def snapshot_dir(self) -> Path:
         return self.base_dir / "league_snapshots" / self.league_id
-
-    @property
-    def data_file(self) -> Path:
-        return self.snapshot_dir / "players.csv"
-
-    @property
-    def teams_file(self) -> Path:
-        return self.snapshot_dir / "teams.csv"
 
     @property
     def archive_dir(self) -> Path:
@@ -377,7 +370,7 @@ class LeagueSnapshotContext:
         self.snapshot_dir.mkdir(parents=True, exist_ok=True)
 
     def exists(self) -> bool:
-        return self.data_file.exists()
+        return raw_store.has_snapshot(self.league_id)
 
     def load_meta(self) -> dict:
         row = db.query_one(
@@ -633,10 +626,9 @@ STALE_AFTER = timedelta(days=1)
 
 # ------------------------------------------------------------ snapshot summary
 # The league pickers (orgs, teams, levels, in-game leagues) only need a few
-# columns of players.csv, but parsing the whole ~5MB file costs ~0.3s a pass and
-# the league view asked for several passes per load. One pass is boiled down to
-# the snapshot row's `summary` column, keyed by the CSV's mtime + size so any
-# rewrite (a refresh, a test fixture) invalidates it, and held in memory on top -
+# columns of the snapshot, but a pass over every row costs ~0.3s and the league
+# view asked for several per load. One pass is boiled down to the snapshot row's
+# `summary` column, keyed by the snapshot's version, and held in memory on top -
 # the row is what survives a Fly machine stopping and starting.
 
 _SUMMARY_FORMAT = 1
@@ -645,39 +637,39 @@ _summary_lock = threading.Lock()
 
 
 def _summary_key(ctx) -> str:
-    st = ctx.data_file.stat()
-    return f"{_SUMMARY_FORMAT}:{st.st_mtime_ns}:{st.st_size}"
+    # fetched_at too: a deleted league's id can come back, at version 1 again
+    meta = ctx.load_meta()
+    return f"{_SUMMARY_FORMAT}:{meta.get('version')}:{meta.get('fetched_at')}"
 
 
-def _build_summary(ctx) -> dict:
+def _build_summary(rows) -> dict:
     orgs, teams, levels = set(), set(), set()
     team_levels: dict = {}
     org_leagues: dict = {}
     game_leagues: dict = {}
-    with open(ctx.data_file, newline="") as f:
-        for r in csv.DictReader(f):
-            oid = (r.get("snap_org_id") or "").strip()
-            tid = (r.get("snap_team_id") or "").strip()
-            lid = (r.get("snap_league_id") or "").strip()
-            lev = (r.get("Lev") or "").strip()
-            if oid:
-                orgs.add(oid)
-            if tid:
-                teams.add(tid)
-                if lev:
-                    counts = team_levels.setdefault(tid, {})
-                    counts[lev] = counts.get(lev, 0) + 1
-            if oid and lid:
-                org_leagues.setdefault(oid, set()).add(lid)
-            if r.get("is_amateur") == "1":
-                continue
+    for r in rows:
+        oid = (r.get("snap_org_id") or "").strip()
+        tid = (r.get("snap_team_id") or "").strip()
+        lid = (r.get("snap_league_id") or "").strip()
+        lev = (r.get("Lev") or "").strip()
+        if oid:
+            orgs.add(oid)
+        if tid:
+            teams.add(tid)
             if lev:
-                levels.add(lev)
-            if lid:
-                bucket = game_leagues.setdefault(lid, {"players": 0, "orgs": {}})
-                bucket["players"] += 1
-                if oid:
-                    bucket["orgs"].setdefault(oid, (r.get("ORG") or "").strip() or oid)
+                counts = team_levels.setdefault(tid, {})
+                counts[lev] = counts.get(lev, 0) + 1
+        if oid and lid:
+            org_leagues.setdefault(oid, set()).add(lid)
+        if r.get("is_amateur") == "1":
+            continue
+        if lev:
+            levels.add(lev)
+        if lid:
+            bucket = game_leagues.setdefault(lid, {"players": 0, "orgs": {}})
+            bucket["players"] += 1
+            if oid:
+                bucket["orgs"].setdefault(oid, (r.get("ORG") or "").strip() or oid)
     return {
         "org_ids": sorted(orgs),
         "team_ids": sorted(teams),
@@ -691,12 +683,11 @@ def _build_summary(ctx) -> dict:
 
 
 def snapshot_summary(ctx) -> dict:
-    """The picker-facing digest of `ctx.data_file` (see above); empty before
-    the league's first snapshot."""
-    try:
-        key = _summary_key(ctx)
-    except FileNotFoundError:
+    """The picker-facing digest of the snapshot (see above); empty before the
+    league's first one."""
+    if not ctx.exists():
         return {}
+    key = _summary_key(ctx)
     cached = _summary_cache.get(ctx.league_id)
     if cached and cached[0] == key:
         return cached[1]
@@ -715,12 +706,9 @@ def snapshot_summary(ctx) -> dict:
             except ValueError:
                 pass
         if summary is None:
-            try:
-                summary = _build_summary(ctx)
-            except FileNotFoundError:
-                return {}
-            # a no-op before the league's snapshot row exists (test fixtures
-            # that write players.csv by hand); the memory copy still holds
+            summary = _build_summary(raw_store.snapshot_rows(ctx.league_id))
+            if _summary_key(ctx) != key:   # a refresh landed while it was read
+                return summary
             db.execute(
                 "UPDATE league_snapshots SET summary_key = ?, summary = ? WHERE league_id = ?",
                 (key, json.dumps(summary), ctx.league_id),
@@ -739,35 +727,37 @@ def build_snapshot(
     extensions_csv: str = "",
     league_date: str = None,
 ) -> LeagueSnapshotContext:
-    """Pure transform + write: join the CSV blobs, write `ctx.data_file`,
-    stash the teams CSV, and record the snapshot row (bumping its `version`).
+    """Pure transform + write: join the CSV blobs and store the players, the
+    teams and the snapshot row (bumping its `version`) in one transaction, so a
+    failure leaves the last snapshot whole.
     `league_date` is the in-game date the data was pulled at, kept so a later
     load can tell the sim has advanced."""
     rows = join_rows(ratings_csv, players_csv, teams_csv, contracts_csv, extensions_csv)
     ctx.ensure_dirs()
-    with open(ctx.data_file, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=SNAPSHOT_FIELDNAMES)
-        writer.writeheader()
-        writer.writerows(rows)
-    ctx.teams_file.write_text(teams_csv)
-    archive_season_snapshot(ctx, league_date)
-    log_injuries(ctx, rows, league_date)
     now = datetime.now(timezone.utc).isoformat()
     # `player_count` is the number the league page shows and is the count the
     # rankings actually work from: the amateur pools (draft class + international
     # / undrafted amateur FAs) are excluded from every ranking, so they don't
     # count as players here either. `total_row_count` keeps the raw snapshot size.
     ranked_pool = sum(1 for r in rows if r.get("is_amateur") != "1")
-    db.execute(
-        "INSERT INTO league_snapshots (league_id, fetched_at, last_checked_at, "
-        "player_count, total_row_count, league_date) VALUES (?, ?, ?, ?, ?, ?) "
-        "ON CONFLICT(league_id) DO UPDATE SET version = version + 1, "
-        "fetched_at = excluded.fetched_at, last_checked_at = excluded.last_checked_at, "
-        "player_count = excluded.player_count, total_row_count = excluded.total_row_count, "
-        "league_date = excluded.league_date",
-        (ctx.league_id, now, now, ranked_pool, len(rows), league_date),
-    )
-    snapshot_summary(ctx)
+    players = raw_store.cells(rows, SNAPSHOT_FIELDNAMES)
+    teams = raw_store.parse_csv(teams_csv)
+    summary = json.dumps(_build_summary(rows))
+    with db.transaction() as conn:
+        conn.execute(
+            "INSERT INTO league_snapshots (league_id, fetched_at, last_checked_at, "
+            "player_count, total_row_count, league_date) VALUES (?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(league_id) DO UPDATE SET version = version + 1, "
+            "fetched_at = excluded.fetched_at, last_checked_at = excluded.last_checked_at, "
+            "player_count = excluded.player_count, total_row_count = excluded.total_row_count, "
+            "league_date = excluded.league_date",
+            (ctx.league_id, now, now, ranked_pool, len(rows), league_date),
+        )
+        raw_store.save_snapshot(ctx.league_id, SNAPSHOT_FIELDNAMES, players, *teams)
+        conn.execute("UPDATE league_snapshots SET summary_key = ?, summary = ? WHERE league_id = ?",
+                     (_summary_key(ctx), summary, ctx.league_id))
+    archive_season_snapshot(ctx, league_date)
+    log_injuries(ctx, rows, league_date)
     return ctx
 
 
@@ -795,13 +785,13 @@ def archive_season_snapshot(ctx: LeagueSnapshotContext, league_date: str = None)
     Writes `archive/<season>.csv.gz` plus `<season>.json` with the in-game date
     it was taken. Returns whether it archived."""
     season = season_snapshot_due(league_date)
-    if season is None or ctx.has_season_snapshot(season) or not ctx.data_file.exists():
+    if season is None or ctx.has_season_snapshot(season) or not ctx.exists():
         return False
     ctx.archive_dir.mkdir(parents=True, exist_ok=True)
     target = ctx.season_snapshot_file(season)
     tmp = target.with_suffix(".tmp")
-    with open(ctx.data_file, "rb") as src, gzip.open(tmp, "wb") as dst:
-        dst.write(src.read())
+    with gzip.open(tmp, "wt", newline="", encoding="utf-8") as f:
+        raw_store.write_players_csv(ctx.league_id, f)
     tmp.replace(target)
     (ctx.archive_dir / f"{season}.json").write_text(
         json.dumps({"league_date": league_date, "archived_at": datetime.now(timezone.utc).isoformat()})
@@ -918,7 +908,7 @@ def ranked_method_is_fresh(ctx: LeagueSnapshotContext, method: str) -> bool:
     serve without a re-score. Drives the "model hasn't run yet" hint on the
     league page."""
     info = results_store.run_info(results_store.LEAGUE, ctx.league_id, method)
-    return ctx.data_file.exists() and results_store.is_current(info, snapshot_version(ctx))
+    return ctx.exists() and results_store.is_current(info, snapshot_version(ctx))
 
 
 def _score(ctx: LeagueSnapshotContext, ranker, method: str, progress=None) -> list[dict]:
@@ -931,20 +921,19 @@ def _score(ctx: LeagueSnapshotContext, ranker, method: str, progress=None) -> li
     rookies_only = method == "potential"
 
     def _players():
-        # Stream GamePlayers straight off disk so the batched ranker never holds
-        # the whole ~15k-player pool in memory at once.
-        with open(ctx.data_file, newline="") as f:
-            for row in csv.DictReader(f):
-                # Amateur pools (draft class + international / undrafted amateur
-                # FAs) are not real rostered players - drop them from every
-                # ranking, not just the potential one.
-                if row.get("is_amateur") == "1":
-                    continue
-                if rookies_only and _int(row.get("mlb_service_years"), 0) >= 1:
-                    continue
-                # Heal a legacy data file that stored the raw `GB` rating here.
-                row["G/F"] = coerce_gf(row.get("G/F"))
-                yield GamePlayer(row)
+        # Stream GamePlayers so the batched ranker never holds the whole
+        # ~15k-player pool in memory at once.
+        for row in raw_store.snapshot_rows(ctx.league_id):
+            # Amateur pools (draft class + international / undrafted amateur
+            # FAs) are not real rostered players - drop them from every
+            # ranking, not just the potential one.
+            if row.get("is_amateur") == "1":
+                continue
+            if rookies_only and _int(row.get("mlb_service_years"), 0) >= 1:
+                continue
+            # Heal a legacy snapshot that stored the raw `GB` rating here.
+            row["G/F"] = coerce_gf(row.get("G/F"))
+            yield GamePlayer(row)
 
     scored = ranker.rank(_players(), batch_size=DEFAULT_BATCH_SIZE, progress=progress)
     return [results_store.result_from_scored(s) for s in scored]
@@ -965,7 +954,7 @@ def ranked_rows(
         raise ValueError(
             f"League view supports {LEAGUE_RANKING_METHODS}, not {ranking_method!r}."
         )
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         raise FileNotFoundError(
             f"No league snapshot for {ctx.league_id!r}; refresh it first."
         )

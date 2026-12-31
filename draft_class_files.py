@@ -15,9 +15,5 @@ def _ctx(ctx=None) -> DraftClassContext:
     return DraftClassContext(DRAFT_CLASS_NAME)
 
 
-def get_draft_class_data_file(ctx=None) -> str:
-    return str(_ctx(ctx).data_file)
-
-
 def get_draft_class_upload_players_file(ctx=None) -> str:
     return str(_ctx(ctx).upload_players_file)

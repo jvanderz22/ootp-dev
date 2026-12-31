@@ -1,7 +1,6 @@
 """Operations the GraphQL resolvers call. Keeps resolver functions thin and
 keeps all storage / pipeline access in one place."""
 import asyncio
-import csv
 import dataclasses
 import json
 import os
@@ -19,6 +18,7 @@ import db
 import league_snapshot
 import pipeline
 import ranking_engine
+import raw_store
 import results_store
 from context import DraftClassContext, default_base_dir
 from web import class_index, leagues, org_rankings, trade_lists
@@ -88,13 +88,11 @@ def _engines_first():
 
 
 def _dataset_ids(ctx) -> set:
-    with open(ctx.data_file, newline="") as f:
-        return {row["ID"] for row in csv.DictReader(f) if row.get("ID")}
+    return raw_store.class_ids(ctx.name)
 
 
 def _dataset_count(ctx) -> int:
-    with open(ctx.data_file, newline="") as f:
-        return sum(1 for _ in csv.DictReader(f))
+    return raw_store.class_count(ctx.name)
 
 
 def _read_ranked_rows(ctx):
@@ -119,11 +117,7 @@ def _to_int(value):
 
 def _game_players_by_id(ctx):
     """The raw scouting grid for this class, keyed by OOTP id, for the detail view."""
-    try:
-        with open(ctx.data_file, newline="") as f:
-            return GamePlayers(list(csv.DictReader(f))).game_players_by_id
-    except FileNotFoundError:
-        return {}
+    return GamePlayers(list(raw_store.class_rows(ctx.name))).game_players_by_id
 
 
 def _pitch_ratings(gp):
@@ -882,7 +876,7 @@ def _league_ctx(league_id: str):
 
 def league_snapshot_payload(league_id: str):
     _, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return None
     meta = ctx.load_meta()
     return {
@@ -908,7 +902,7 @@ def _org_snapshot(league_id: str, org_id: str):
     """(league, ctx, org id, org name) for one org's roster views, or None
     before the league's first snapshot."""
     lg, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return None
     org = str(org_id or "").strip()
     if not org.isdigit():
@@ -923,7 +917,7 @@ def _roster_plan(ctx, org: str, view: str, meta: dict):
     from roster import plan as roster_plan
 
     try:
-        return roster_plan.solve(ctx.data_file, int(org), view=view, league_date=meta.get("league_date"),
+        return roster_plan.solve(raw_store.snapshot_rows(ctx.league_id, org), int(org), view=view, league_date=meta.get("league_date"),
                                  league=ctx.league_id)
     except roster_plan.NoStatus as exc:
         raise InvalidInput(str(exc)) from exc
@@ -986,7 +980,7 @@ def roster_orders(league_id: str, org_id: str, view: str = "best", hand: str = "
     # the lineup's hitters, read from their rows alone: each one's reads don't
     # depend on the rest of the org
     ids = {s["player"]["id"] for s in spots}
-    hitters = {x.id: x for x in read([r for r in org_rows(ctx.data_file, int(org)) if str(r.get("ID")) in ids], ctx.league_id)[0]}
+    hitters = {x.id: x for x in read([r for r in org_rows(raw_store.snapshot_rows(ctx.league_id, org), int(org)) if str(r.get("ID")) in ids], ctx.league_id)[0]}
     if any(s["player"]["id"] not in hitters for s in spots):
         raise InvalidInput("The lineup's hitters aren't all in the snapshot; reload the page.")
     lineup = [(s["position"], hitters[s["player"]["id"]]) for s in spots]
@@ -1153,7 +1147,7 @@ def league_rosters(league_id: str, view: str = "best"):
     teams."""
     view = _rosters_view(view)
     lg, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return None
     stamp = _rosters_stamp(lg, ctx.load_meta() or {})
     hit = _league_rosters.get((league_id, view))
@@ -1181,7 +1175,7 @@ def solve_league_rosters(league_id: str, view: str = "best", on_progress=None):
 
     view = _rosters_view(view)
     lg, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return None
     meta = ctx.load_meta() or {}
     stamp = _rosters_stamp(lg, meta)
@@ -1210,7 +1204,7 @@ def solve_league_rosters(league_id: str, view: str = "best", on_progress=None):
         url = lambda pid: statsplus_player_url(lg.get("league_url") or "", pid)
         plans = {}
         try:
-            teams = league_program.solve(ctx.data_file, orgs, url, progress, view=view,
+            teams = league_program.solve(raw_store.snapshot_rows(ctx.league_id), orgs, url, progress, view=view,
                                          league_date=meta.get("league_date"),
                                          on_plan=lambda org, plan: plans.__setitem__(str(org), plan),
                                          league=ctx.league_id)
@@ -1224,7 +1218,7 @@ def solve_league_rosters(league_id: str, view: str = "best", on_progress=None):
         # on its own ("Diablos Rojos", not "de CDMX")
         short = {r["ID"]: next((x for x in (r.get("Nickname"), r.get("Name"))
                                 if x and x.strip()[:1].isupper()), "").strip()
-                 for r in _read_teams_csv(ctx)}
+                 for r in _team_rows(ctx)}
         for t in teams:
             t["org_short"] = short.get(t["org_id"]) or t["org_name"]
         out = {"stamp": stamp, "fetched_at": meta.get("fetched_at"), "teams": teams}
@@ -1298,11 +1292,7 @@ def _write_season_teams(ctx, rosters_stamp, profiles: dict) -> None:
 
 def _prone_by_id(ctx) -> dict:
     """{player id: Prone} from the snapshot, for the season sim's injuries."""
-    try:
-        with open(ctx.data_file, newline="") as f:
-            return {r["ID"]: r.get("Prone") or "" for r in csv.DictReader(f)}
-    except OSError:
-        return {}
+    return {r["ID"]: r.get("Prone") or "" for r in raw_store.snapshot_rows(ctx.league_id)}
 
 
 def _read_season_teams(ctx, stamp) -> "dict | None":
@@ -1340,7 +1330,7 @@ def _season_teams(league_id, lg, ctx, meta, progress) -> dict:
     # failed): solve again for the plans, offense from the stored pages
     orgs = {o["id"]: o["name"] for o in list_league_orgs(league_id)}
     plans = {}
-    league_program.solve(ctx.data_file, orgs, None,
+    league_program.solve(raw_store.snapshot_rows(ctx.league_id), orgs, None,
                          lambda d, t: progress(f"Solving rosters — {d} of {t} orgs"),
                          league_date=meta.get("league_date"),
                          on_plan=lambda org, plan: plans.__setitem__(str(org), plan), league=ctx.league_id)
@@ -1363,7 +1353,7 @@ def league_season(league_id: str):
     snapshot. Never simulates (that's `simulate_season`); `stale` when it
     isn't for the current snapshot, code and playoff format."""
     lg, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return None
     stamp = _season_stamp(lg, ctx.load_meta() or {})
     hit = _season_cache.get(league_id)
@@ -1444,7 +1434,7 @@ def simulate_season(league_id: str, on_progress=None):
     from season import sim
 
     lg, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return None
     meta = ctx.load_meta() or {}
     league_date = (meta.get("league_date") or "")[:10]
@@ -1502,7 +1492,7 @@ def _season_rows(ctx, result, lgdata) -> list:
     clubs = season_games.clubs(lgdata)
     short = {r["ID"]: next((x for x in (r.get("Nickname"), r.get("Name"))
                             if x and x.strip()[:1].isupper()), "").strip()
-             for r in _read_teams_csv(ctx)}
+             for r in _team_rows(ctx)}
     rows = []
     # by league and division in OOTP's order, most projected wins first
     for r in sorted(result.table(), key=lambda r: (clubs[r["club"]].league, clubs[r["club"]].division, -r["wins"])):
@@ -1520,12 +1510,8 @@ def _season_rows(ctx, result, lgdata) -> list:
     return rows
 
 
-def _read_teams_csv(ctx) -> list:
-    try:
-        with open(ctx.teams_file, newline="") as f:
-            return [r for r in csv.DictReader(f) if r.get("ID")]
-    except FileNotFoundError:
-        return []
+def _team_rows(ctx) -> list:
+    return [r for r in raw_store.team_rows(ctx.league_id) if r.get("ID")]
 
 
 def _team_payload(row: dict) -> dict:
@@ -1590,7 +1576,7 @@ def list_league_teams(league_id: str) -> list:
     playing level and ordered MLB -> AAA -> ... so the by-org picker reads
     top-down."""
     _, ctx = _league_ctx(league_id)
-    rows = _read_teams_csv(ctx)
+    rows = _team_rows(ctx)
     _, members = _snapshot_membership(ctx)
     if members:
         rows = [r for r in rows if r["ID"] in members]
@@ -1614,11 +1600,11 @@ def list_league_levels(league_id: str) -> list:
 
 def list_league_orgs(league_id: str) -> list:
     """Top-level clubs that actually field players in the snapshot - i.e. the
-    ~30 MLB parents, not every stub franchise in `teams.csv`. When the league
+    ~30 MLB parents, not every stub franchise StatsPlus lists. When the league
     pins `game_league_ids`, only orgs in those OOTP in-game leagues are kept, so
     a StatsPlus export that spans several leagues still yields one league's orgs."""
     lg, ctx = _league_ctx(league_id)
-    rows = [r for r in _read_teams_csv(ctx) if _is_org(r)]
+    rows = [r for r in _team_rows(ctx) if _is_org(r)]
     members, _ = _snapshot_membership(ctx)
     if members:
         rows = [r for r in rows if r["ID"] in members]
@@ -1630,16 +1616,15 @@ def list_league_orgs(league_id: str) -> list:
 
 def _team_display_names(ctx) -> dict:
     return {
-        r["ID"]: _team_payload(r)["name"] for r in _read_teams_csv(ctx)
+        r["ID"]: _team_payload(r)["name"] for r in _team_rows(ctx)
     }
 
 
 def _snapshot_side_tables(ctx):
     """`(game_players_by_id, {player_id: {org_id, team_id, org, team, level}})`
-    from the stored snapshot CSV - the scouting grid for the ratings payload plus
+    from the stored snapshot - the scouting grid for the ratings payload plus
     the roster/org identity shown in the league table and used by the grouping."""
-    with open(ctx.data_file, newline="") as f:
-        raw = list(csv.DictReader(f))
+    raw = list(raw_store.snapshot_rows(ctx.league_id))
     game_players = GamePlayers(raw).game_players_by_id
     team_names = _team_display_names(ctx)
     meta = {r["ID"]: _snapshot_meta(r, team_names) for r in raw if r.get("ID")}
@@ -1653,7 +1638,7 @@ def _snapshot_meta(r, team_names) -> dict:
     return {
         "org_id": org_id,
         "team_id": team_id,
-        # prefer the "City Nickname" from teams.csv; fall back to the plain
+        # prefer the "City Nickname" from the teams; fall back to the plain
         # ORG name the snapshot join wrote.
         "org": team_names.get(org_id) or r.get("ORG") or None,
         "team": team_names.get(team_id) or None,
@@ -1710,7 +1695,7 @@ def league_scoring_progress(league_id: str, method: str):
 
 def _league_built_rows(league_id: str, method: str) -> list:
     lg, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         raise NotFound(
             f"League {league_id!r} has no snapshot yet - refresh it from StatsPlus first."
         )
@@ -1783,7 +1768,7 @@ def league_snapshot_players_page(
     # No snapshot yet is a normal state (the league page loads before the first
     # refresh) - hand back an empty page rather than erroring the whole query.
     _, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return {"rows": [], "total_records": 0}
     # ORG / TEAM view with nothing selected: skip the (expensive) score+build
     # entirely - the page shows a "pick one" prompt, not a table.
@@ -1822,7 +1807,7 @@ def league_trade_block(league_id: str) -> list:
     """Ids of the players on the league's trade block: the stored one while
     it's fresh, else pulled (the stored one again if that fails)."""
     lg, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return []
     stored, age = [], None
     try:
@@ -1846,7 +1831,7 @@ def league_snapshot_player(league_id: str, method: str, player_id):
     doesn't build all ~11k payloads to show one card. A stale run falls back to
     the full build (which re-scores it). None if the player isn't ranked."""
     lg, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return None
     pid = str(player_id)
     key = (league_id, method, ranking_engine.current())
@@ -1860,8 +1845,7 @@ def league_snapshot_player(league_id: str, method: str, player_id):
     row = results_store.load_result(results_store.LEAGUE, league_id, method, pid)
     if row is None:
         return None
-    with open(ctx.data_file, newline="") as f:
-        snap = next((r for r in csv.DictReader(f) if r.get("ID") == pid), None)
+    snap = raw_store.snapshot_row(league_id, pid)
     game_player = GamePlayers([snap]).game_players_by_id.get(pid) if snap else None
     meta = _snapshot_meta(snap, _team_display_names(ctx)) if snap else {}
     return _league_row_payload(
@@ -1879,7 +1863,7 @@ def league_org_rankings(league_id: str) -> list:
     Scoped to the league's `game_league_ids` when set, so a farm system from
     another in-game league in the same StatsPlus export isn't ranked in."""
     lg, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return []
     rows = _league_built_rows(league_id, "potential")
     allowed = _allowed_org_ids(lg, ctx)
@@ -1893,13 +1877,13 @@ def list_league_game_leagues(league_id: str) -> list:
     for a league's `game_league_ids` config. Each entry carries a handful of org
     names so the user can tell which id is which without opening OOTP."""
     _, ctx = _league_ctx(league_id)
-    if not ctx.data_file.exists():
+    if not ctx.exists():
         return []
     names = _team_display_names(ctx)
     by_league = league_snapshot.snapshot_summary(ctx).get("game_leagues", {})
     out = []
     for lid, bucket in by_league.items():
-        # teams.csv's "City Nickname" over the plain ORG the snapshot wrote
+        # the teams' "City Nickname" over the plain ORG the snapshot wrote
         org_names = sorted(names.get(oid) or fallback for oid, fallback in bucket["orgs"].items())
         out.append({
             "id": int(lid),
@@ -1967,17 +1951,6 @@ def _breakdown_payload(player_type: str, b: dict) -> dict:
     }
 
 
-def _snapshot_row(ctx, player_id):
-    """One player's raw row from the stored snapshot CSV (a linear scan - for
-    single-player lookups, not bulk use), or None."""
-    pid = str(player_id)
-    try:
-        with open(ctx.data_file, newline="") as f:
-            return next((r for r in csv.DictReader(f) if r.get("ID") == pid), None)
-    except FileNotFoundError:
-        return None
-
-
 def player_splits(source: dict, player_id):
     """vs-L / vs-R overalls for one live-league player (see `scoring/splits.py`).
     None for a draft class (OOTP's export has no splits), a player not in the
@@ -1986,7 +1959,7 @@ def player_splits(source: dict, player_id):
     if not league_id:
         return None
     _, ctx = _league_ctx(league_id)
-    row = _snapshot_row(ctx, player_id)
+    row = raw_store.snapshot_row(ctx.league_id, player_id)
     if row is None:
         return None
     row["G/F"] = league_snapshot.coerce_gf(row.get("G/F"))
@@ -2095,7 +2068,7 @@ def _entry_denorm(ctx, player_id: str) -> dict:
     """Add-time snapshot capture (name / position / org) stored on an entry so it
     still renders after the player leaves the snapshot. Empty when the player is
     not in the current snapshot (or there is no snapshot)."""
-    r = _snapshot_row(ctx, player_id)
+    r = raw_store.snapshot_row(ctx.league_id, player_id)
     if r is None:
         return {}
     org_id = (r.get("snap_org_id") or "").strip()
@@ -2205,7 +2178,7 @@ def trade_list_players(league_id: str, list_id: str) -> dict:
     entries = lst.get("entries") or []
 
     built = {}
-    if ctx.data_file.exists():
+    if ctx.exists():
         for method in _TRADE_LIST_METHODS:
             for row in _league_built_rows(league_id, method):
                 built.setdefault(row["id"], row)

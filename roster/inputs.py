@@ -112,11 +112,16 @@ class Pitcher:
     starter_era: dict = field(default_factory=dict)
 
 
-def org_rows(snapshot, org) -> list:
-    """The snapshot rows of `org`'s players, every level, amateurs out."""
-    with open(snapshot, newline="") as f:
-        return [r for r in csv.DictReader(f)
-                if r.get("snap_org_id") and int(float(r["snap_org_id"])) == int(org) and r.get("is_amateur") != "1"]
+def csv_rows(path) -> list:
+    """A snapshot CSV's rows (the CLI and the fitting; the app reads raw_store)."""
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def org_rows(rows, org) -> list:
+    """`org`'s players among the snapshot `rows`, every level, amateurs out."""
+    return [r for r in rows
+            if r.get("snap_org_id") and int(float(r["snap_org_id"])) == int(org) and r.get("is_amateur") != "1"]
 
 
 def league_orgs(snapshot_dir: Path, min_players: int = 26) -> dict:

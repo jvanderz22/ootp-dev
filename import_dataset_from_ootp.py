@@ -1,11 +1,13 @@
 import getopt
+import os
 import sys
+import tempfile
 import pyautogui
 import time
 import ScriptingBridge
 from AppKit import NSWorkspace, NSApplicationActivateIgnoringOtherApps
 from context import DraftClassContext
-from load_draft_class import create_csv
+from load_draft_class import create_csv, store_dataset
 
 
 ootp_app = [
@@ -109,10 +111,12 @@ def create_dataset(dataset_name, num_pages, page_has_option_bar):
     ctx = DraftClassContext(dataset_name)
     ctx.ensure_dirs()
     existed = ctx.exists()
-    load_data_into_file(str(ctx.data_file), num_pages, page_has_option_bar)
-    ctx.register()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "dataset.csv")
+        load_data_into_file(path, num_pages, page_has_option_bar)
+        store_dataset(ctx, path)
     print(
-        f'{"Updated" if existed else "Created"} class at {ctx.data_file}. Set "{dataset_name}" to be the active dataset in constants.py to process it.'
+        f'{"Updated" if existed else "Created"} class {dataset_name}. Set "{dataset_name}" to be the active dataset in constants.py to process it.'
     )
     print("Change its ranking method with update_config.py -r <method>.")
 

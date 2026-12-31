@@ -5,16 +5,16 @@ import json
 
 import pytest
 
+import raw_store
 from web import leagues
 
 
 def _make_class(data_dir, name, config=None):
     from context import DraftClassContext
 
-    (data_dir / "datasets").mkdir(parents=True, exist_ok=True)
-    (data_dir / "datasets" / f"{name}.csv").write_text("ID,POS,Name\n1,SS,Test\n")
     ctx = DraftClassContext(name)
     ctx.register()
+    raw_store.save_class(name, ["ID", "POS", "Name"], [["1", "SS", "Test"]])
     ctx.save_config(config or {"ranking_method": "draft_class"})
 
 

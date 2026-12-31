@@ -1,23 +1,17 @@
 import csv
 import getopt
-import os
 import sys
+import tempfile
+from pathlib import Path
 
+import db
+import raw_store
 from context import DraftClassContext
 
 VALID_RANKING_METHODS = ("draft_class", "potential", "overall")
 
 # Columns without which the ranking pipeline can't produce anything meaningful.
 REQUIRED_HEADERS = ("ID", "POS", "Name")
-
-# Some OOTP exports label the pitcher-control columns so they collide with the
-# batter "CON" column (and duplicate "CONT P"); the CSV writer then de-dupes
-# them by suffixing "_1". Map those back to the names the ranking pipeline and
-# models/game_players.py expect.
-HEADER_ALIASES = {
-    "CON_1": "CONT",
-    "CONT P_1": "CONT P",
-}
 
 
 class DatasetFormatError(ValueError):
@@ -60,34 +54,7 @@ def _looks_like_html(path) -> bool:
     return head.startswith(b"<") or b"<table" in head or b"<html" in head
 
 
-def _normalize_headers(data_file) -> None:
-    """Rewrite known aliased column names (see HEADER_ALIASES) to their canonical
-    form, in place. Only renames when the canonical column isn't already present,
-    so a well-formed export is left untouched."""
-    with open(data_file, newline="") as f:
-        rows = list(csv.reader(f))
-    if not rows:
-        return
-    header = rows[0]
-    present = {h.strip() for h in header}
-    changed = False
-    for i, col in enumerate(header):
-        target = HEADER_ALIASES.get(col.strip())
-        if target and target not in present:
-            header[i] = target
-            present.add(target)
-            changed = True
-    if not changed:
-        return
-    tmp = f"{data_file}.norm"
-    with open(tmp, "w", newline="") as f:
-        csv.writer(f).writerows(rows)
-    os.replace(tmp, data_file)
-
-
-def _validate_headers(data_file) -> None:
-    with open(data_file, newline="") as f:
-        header = next(csv.reader(f), [])
+def _validate_header(header) -> None:
     present = {h.strip() for h in header}
     missing = [h for h in REQUIRED_HEADERS if h not in present]
     if missing:
@@ -98,39 +65,40 @@ def _validate_headers(data_file) -> None:
         )
 
 
+def store_dataset(ctx, csv_path, ranking_method=None, validate=False) -> None:
+    """Make a CSV the class's dataset: its rows and the class row's new data
+    version commit together, or a bad file changes nothing."""
+    with open(csv_path, newline="") as f:
+        reader = csv.reader(f)
+        header, rows = next(reader, []), list(reader)
+    if validate:
+        _validate_header(raw_store.normalise_header(header))
+    with db.transaction():
+        ctx.register(ranking_method)
+        raw_store.save_class(ctx.name, header, rows)
+
+
 def create_dataset_from_upload(name, upload_path, ranking_method="draft_class"):
-    """Build datasets/<name>.csv + the class's `draft_classes` row from an
-    uploaded file - either an OOTP HTML report or an already-converted CSV."""
+    """Store an uploaded file - either an OOTP HTML report or an
+    already-converted CSV - as the class's dataset."""
     if ranking_method not in VALID_RANKING_METHODS:
         raise ValueError(f"Unknown ranking_method: {ranking_method!r}")
 
     ctx = DraftClassContext(name)
     ctx.ensure_dirs()
-
-    # write to a staging file first so a bad upload never leaves a half-made class
-    staged = ctx.data_file.with_suffix(".csv.incoming")
-    try:
+    with tempfile.TemporaryDirectory() as tmp:
         if _looks_like_html(upload_path):
+            converted = Path(tmp) / "dataset.csv"
             try:
-                create_csv(upload_path, str(staged))
+                create_csv(upload_path, str(converted))
             except (IndexError, AttributeError, ValueError) as exc:
                 raise DatasetFormatError(
                     "Could not parse this HTML file as an OOTP scouting report. "
                     "Export the draft class as an HTML report (or upload the "
                     "converted CSV)."
                 ) from exc
-        else:
-            with open(upload_path, "rb") as src, open(staged, "wb") as dst:
-                dst.write(src.read())
-
-        _normalize_headers(staged)
-        _validate_headers(staged)
-        os.replace(staged, ctx.data_file)
-    finally:
-        if staged.exists():
-            staged.unlink()
-
-    ctx.register(ranking_method)
+            upload_path = converted
+        store_dataset(ctx, upload_path, ranking_method, validate=True)
     return ctx
 
 
@@ -139,9 +107,11 @@ def create_dataset(file_path, class_name):
     ctx = DraftClassContext(class_name)
     ctx.ensure_dirs()
     existed = ctx.exists()
-    create_csv(file_path, str(ctx.data_file))
-    ctx.register()
-    print(f"{'Updated' if existed else 'Created'} class at {ctx.data_file}.")
+    with tempfile.TemporaryDirectory() as tmp:
+        converted = Path(tmp) / "dataset.csv"
+        create_csv(file_path, str(converted))
+        store_dataset(ctx, converted)
+    print(f"{'Updated' if existed else 'Created'} class {class_name}.")
     print(f"Set DRAFT_CLASS_NAME = {class_name!r} in constants.py to process it.")
     print("Change its ranking method with update_config.py -r <method>.")
 

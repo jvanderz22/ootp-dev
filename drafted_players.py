@@ -68,9 +68,9 @@ def save_picks(ctx, picks) -> None:
     save_drafted_info(ctx, info)
 
 
-def _players_by_name(ctx):
+def _players_by_name(game_players):
     players_by_name = {}
-    for player in get_game_players(ctx).game_players:
+    for player in game_players.game_players:
         name = player.name.lower()
         position = player.position.lower()
         if position in ("sp", "rp", "cl"):
@@ -79,10 +79,11 @@ def _players_by_name(ctx):
     return players_by_name
 
 
-def resolve_selection_rows(ctx, rows):
+def resolve_selection_rows(ctx, rows, game_players=None):
     """{player_id: info} for scrape-format rows (`Round`, `Pick`, `Overall`,
-    `Team`, `Selection` = "POS First Last"), matched by name + position."""
-    players_by_name = _players_by_name(ctx)
+    `Team`, `Selection` = "POS First Last"), matched by name + position
+    among the class's players (`game_players`, or the stored dataset's)."""
+    players_by_name = _players_by_name(game_players or get_game_players(ctx))
     drafted = {}
     for drafted_player in rows:
         selection = (drafted_player.get("Selection") or "").split(" ")

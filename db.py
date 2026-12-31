@@ -7,8 +7,8 @@ per database path (tests point DATA_DIR at a fresh directory each time).
 
 Writes go through `transaction()`; reads can use `query` / `query_one` directly.
 The schema is versioned with `PRAGMA user_version`; the first connection to a
-database runs any pending migrations. Migrations 1 and 2 also import the files a
-pre-SQLite install left under $DATA_DIR (see `db_import.py`).
+database runs any pending migrations. Migrations 1, 2 and 14 also import the files
+an older install left under $DATA_DIR (see `db_import.py`).
 """
 import sqlite3
 import threading
@@ -373,8 +373,55 @@ def _migration_13(conn):
         conn.execute("ALTER TABLE leagues ADD COLUMN playoff_format TEXT NOT NULL DEFAULT ''")
 
 
+# The raw inputs (raw_store.py): each table's header sits on its parent row, and
+# each row is a JSON array of its CSV cells, keyed by its place in the file so
+# repeated and blank ids survive. NULL `columns` = no dataset / no snapshot.
+_RAW_TABLES = """
+CREATE TABLE IF NOT EXISTS class_players (
+  class_name TEXT NOT NULL REFERENCES draft_classes(name) ON DELETE CASCADE,
+  row_index INTEGER NOT NULL,
+  player_id TEXT NOT NULL,
+  attrs TEXT NOT NULL,
+  PRIMARY KEY (class_name, row_index)
+);
+
+CREATE TABLE IF NOT EXISTS snapshot_players (
+  league_id TEXT NOT NULL REFERENCES leagues(id) ON DELETE CASCADE,
+  row_index INTEGER NOT NULL,
+  player_id TEXT NOT NULL,
+  org_id TEXT NOT NULL,
+  attrs TEXT NOT NULL,
+  PRIMARY KEY (league_id, row_index)
+);
+
+CREATE INDEX IF NOT EXISTS snapshot_players_id ON snapshot_players (league_id, player_id);
+
+CREATE INDEX IF NOT EXISTS snapshot_players_org ON snapshot_players (league_id, org_id);
+
+CREATE TABLE IF NOT EXISTS snapshot_teams (
+  league_id TEXT NOT NULL REFERENCES leagues(id) ON DELETE CASCADE,
+  row_index INTEGER NOT NULL,
+  attrs TEXT NOT NULL,
+  PRIMARY KEY (league_id, row_index)
+)
+"""
+
+
+def _migration_14(conn):
+    # the draft-class datasets and league snapshots, out of their CSVs
+    for table, columns in (("draft_classes", ("columns",)), ("league_snapshots", ("columns", "team_columns"))):
+        have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        for column in columns:
+            if column not in have:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT")
+    _run_script(conn, _RAW_TABLES)
+    import db_import
+
+    db_import.import_raw_files(_path_of(conn).parent)
+
+
 # index i holds the step that takes the schema from version i to i + 1
-_MIGRATIONS = [_migration_1, _migration_2, _migration_3, _migration_4, _migration_5, _migration_6, _migration_7, _migration_8, _migration_9, _migration_10, _migration_11, _migration_12, _migration_13]
+_MIGRATIONS = [_migration_1, _migration_2, _migration_3, _migration_4, _migration_5, _migration_6, _migration_7, _migration_8, _migration_9, _migration_10, _migration_11, _migration_12, _migration_13, _migration_14]
 
 _conns: "dict[tuple, sqlite3.Connection]" = {}
 _conns_lock = threading.Lock()

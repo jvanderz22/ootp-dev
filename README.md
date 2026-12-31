@@ -35,9 +35,11 @@ Angular 22 SPA  --POST /graphql/-->  Ariadne GraphQL (Python, ASGI)  -->  rankin
 ```
 
 - Data lives under `$DATA_DIR` (defaults to the repo root; set to a volume in
-  production): a SQLite database, `app.db` (`db.py`), plus the raw inputs it
-  points at — uploaded datasets in `datasets/<class>.csv` and StatsPlus pulls in
-  `league_snapshots/<league>/`.
+  production): a SQLite database, `app.db` (`db.py`), which also holds the
+  raw inputs — uploaded datasets and StatsPlus pulls (`raw_store.py`). Season
+  archives and solved roster pages are files in `league_snapshots/<league>/`.
+- The model-fitting scripts and the roster CLI read CSVs. Write them with
+  `python -m raw_store export --out DIR` (`--class` / `--league` to pick).
 - The database holds the leagues (name + StatsPlus URL + optional `lid` + that
   league's StatsPlus API token, or the older `sessionid` / `csrftoken` cookie), each class's settings / custom order /
   drafted picks, snapshot metadata, refresh-job status, each league's trade
@@ -128,7 +130,7 @@ fly secrets set APP_PASSWORD=... [STATSPLUS_COOKIE=...]   # leagues are added in
 fly deploy
 ```
 
-The image bundles `training_data/`; `app.db`, `datasets/` and `league_snapshots/`
+The image bundles `training_data/`; `app.db` and `league_snapshots/`
 live on the `draft_data` volume so they survive redeploys. The machine has 1 GB
 RAM; the XGBoost/scikit-learn models train once at startup.
 

@@ -4,9 +4,8 @@ Building a class's rows means reading the rankings CSV, resolving any custom
 order, joining the raw scouting grid, and turning each player into the payload
 the GraphQL layer serves. That work happens once here and is reused for every
 subsequent filter / sort / page request until the class changes (a new stored
-ranking, its dataset on disk, or its `revision`) or the entry ages out.
+ranking or its `revision`) or the entry ages out.
 """
-import os
 import threading
 import time
 from collections import OrderedDict
@@ -35,7 +34,7 @@ class ClassIndex:
     name: str
     ranking_method: str
     built_at: float
-    source_mtimes: tuple
+    source_stamp: tuple
     rows: list
     positions: list
     draft_teams: list
@@ -43,22 +42,14 @@ class ClassIndex:
     def is_stale(self, ctx) -> bool:
         if time.monotonic() - self.built_at > _TTL_SECONDS:
             return True
-        return self.source_mtimes != _source_mtimes(ctx)
+        return self.source_stamp != _source_stamp(ctx)
 
 
-def _mtime(path):
-    try:
-        return os.path.getmtime(path)
-    except OSError:
-        return None
-
-
-def _source_mtimes(ctx) -> tuple:
+def _source_stamp(ctx) -> tuple:
     run = results_store.run_info(results_store.CLASS, ctx.name, ctx.ranking_method)
     return (
         run and (run["scored_at"], run["source_version"]),
-        _mtime(ctx.data_file),
-        ctx.revision,  # custom order, drafted picks, config
+        ctx.revision,  # dataset, custom order, drafted picks, config
     )
 
 
@@ -94,7 +85,7 @@ def _build_index(ctx) -> ClassIndex:
         name=ctx.name,
         ranking_method=ctx.ranking_method,
         built_at=time.monotonic(),
-        source_mtimes=_source_mtimes(ctx),
+        source_stamp=_source_stamp(ctx),
         rows=payloads,
         positions=_ordered_positions(p["position"] for p in payloads),
         draft_teams=sorted({p["drafted_team"] for p in payloads if p["drafted_team"]}),
