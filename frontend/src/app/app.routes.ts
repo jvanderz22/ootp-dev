@@ -120,6 +120,11 @@ export const routes: Routes = [
                     (m) => m.SystemRankingsPage,
                   ),
               },
+              {
+                path: 'systems/history',
+                loadComponent: () =>
+                  import('./pages/farm-history/farm-history').then((m) => m.FarmHistoryPage),
+              },
             ],
           },
           {

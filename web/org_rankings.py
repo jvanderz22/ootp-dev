@@ -6,8 +6,9 @@ per-org rollup. `print_org_summaries.py` imports `ORG_POINTS_MODEL` from here so
 the curve lives in one place; `web.service.league_org_rankings` feeds
 `summarize_orgs` the already-built live-league rows.
 
-Under v2 a row's score is 50 + 10 x potential WAR, so the curve is read in WAR
-(`ORG_WAR_MODEL`).
+Under v2 a row's score is 50 + 10 x potential WAR, and a prospect's worth is a
+smooth power of his WAR above a floor (`org_points`). An org's score is the plain sum,
+not scaled to the league's best, so systems compare across seasons too.
 """
 from ranking.value import DISPLAY_OFFSET, DISPLAY_SCALE
 from utils.rank_graditated_model import RankGradiatedModel
@@ -18,14 +19,15 @@ ORG_POINTS_MODEL = RankGradiatedModel(
     [0, 58, 62, 65, 68, 70, 72, 75, 80, 85, 90, 100, 110, 120],
     [0, 0, 2.2, 6, 9, 11, 14, 19, 32, 45, 61, 81, 92, 100],
 )
-# The same curve in potential WAR, for v2 (2026-11-09; plans/xgboost-phaseout-plan.md,
-# step 3): each breakpoint is the WAR at the same percentile of the live league's
-# v2 potential board as its points were of legacy's (yfmlb, 2042-11-07) - 58
-# points was the top 3.6%, +3.9 WAR. 110 is smoothed: only 3 players reached it.
-ORG_WAR_MODEL = RankGradiatedModel(
-    [0, 3.9, 4.3, 4.6, 4.9, 5.1, 5.3, 5.6, 6.0, 6.4, 7.1, 8.1, 8.8, 9.6],
-    ORG_POINTS_MODEL.vals,
-)
+# Under v2 a prospect is worth (WAR - ORG_WAR_FLOOR) ^ ORG_WAR_POWER, nothing
+# below the floor (2026-12-30). It replaced the points curve carried over to WAR,
+# whose 3.9 WAR floor was set before the prospect odds rescaled the board: 42
+# players cleared it, and 12 of yfmlb's 32 orgs scored 0. The floor keeps
+# organizational filler from adding up. The power is judged: stars count for more
+# than their WAR, but the board's WAR already includes their upside, and at 2 a
+# single star outranked deep systems.
+ORG_WAR_FLOOR = 1.0
+ORG_WAR_POWER = 1.5
 
 # Global-rank cutoffs for the tier-count line. The CLI compared a 0-based
 # `overall_ranking < N`; the web rows carry a 1-based `rank`, so the equivalent
@@ -50,7 +52,8 @@ def _org_name(rows) -> str:
 def org_points(model_score, engine: str = "legacy") -> float:
     """What one prospect adds to his org's score, from his `engine` score."""
     if engine == "v2":
-        return ORG_WAR_MODEL.rank((model_score - DISPLAY_OFFSET) / DISPLAY_SCALE)
+        war = (model_score - DISPLAY_OFFSET) / DISPLAY_SCALE
+        return max(war - ORG_WAR_FLOOR, 0.0) ** ORG_WAR_POWER
     return ORG_POINTS_MODEL.rank(model_score)
 
 

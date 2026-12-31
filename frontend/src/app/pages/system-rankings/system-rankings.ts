@@ -14,6 +14,8 @@ import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { OrgProspectSummary, RankedPlayer } from '../../core/api.types';
 import { routeParam } from '../../core/route-param';
 import { PlayerDetailCardComponent } from '../class-view/player-detail-card';
+import { farmTabs } from '../farm-history/farm-tabs';
+import { TabsComponent } from '../tabs';
 
 /**
  * System Rankings: every org's farm system ranked against each other by the
@@ -27,8 +29,9 @@ import { PlayerDetailCardComponent } from '../class-view/player-detail-card';
  */
 @Component({
   selector: 'app-system-rankings',
-  imports: [RouterLink, DecimalPipe, PlayerDetailCardComponent],
+  imports: [RouterLink, DecimalPipe, PlayerDetailCardComponent, TabsComponent],
   template: `
+    <app-tabs level="sub" [items]="tabs()" label="Farm Systems" />
     @if (!store.refreshing()) {
       @if (!store.methodReady('potential') && loading()) {
         <p class="notice">
@@ -184,6 +187,8 @@ export class SystemRankingsPage {
   protected readonly store = inject(LeagueSnapshotStore);
 
   protected readonly leagueId = routeParam(this.route, 'id');
+
+  protected readonly tabs = computed(() => farmTabs(this.leagueId()));
 
   protected readonly orgs = signal<OrgProspectSummary[]>([]);
   protected readonly loading = signal(false);

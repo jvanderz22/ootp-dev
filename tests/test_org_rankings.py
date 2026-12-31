@@ -1,6 +1,8 @@
 """Unit coverage for web/org_rankings.py - the per-org rollup shared by the
 System Rankings page and print_org_summaries.py."""
-from web.org_rankings import ORG_POINTS_MODEL, ORG_WAR_MODEL, org_points, summarize_orgs
+import pytest
+
+from web.org_rankings import ORG_POINTS_MODEL, org_points, summarize_orgs
 
 
 def _row(org_id, org, rank, model_score, **extra):
@@ -24,22 +26,32 @@ def test_curve_breakpoints_are_frozen():
     ]
 
 
-def test_v2_reads_the_same_curve_in_war():
-    # converted once from points by percentile on the live league (2026-11-09)
-    assert ORG_WAR_MODEL.ranks == [0, 3.9, 4.3, 4.6, 4.9, 5.1, 5.3, 5.6, 6.0, 6.4, 7.1, 8.1, 8.8, 9.6]
-    assert ORG_WAR_MODEL.vals == ORG_POINTS_MODEL.vals
+def test_v2_points_are_a_power_of_war_above_the_floor():
     # a v2 score is 50 + 10 x WAR
-    assert org_points(89.0, "v2") == 0 and org_points(146.0, "v2") == 100
-    assert 0 < org_points(95.0, "v2") < org_points(100.0, "v2")
+    assert org_points(40.0, "v2") == org_points(60.0, "v2") == 0
+    assert org_points(61.0, "v2") > 0
+    assert org_points(100.0, "v2") == pytest.approx(8.0)  # 5 WAR: 4 ^ 1.5
+    # legacy keeps its points curve
     assert org_points(75.0) == ORG_POINTS_MODEL.rank(75.0)
 
 
-def test_summarize_orgs_reads_v2_scores_in_war():
-    rows = [_row("A", "Sea Dogs", 1, 120.0), _row("B", "Rainiers", 2, 100.0), _row("B", "Rainiers", 3, 98.0)]
+def test_summarize_orgs_sums_v2_points_unscaled():
+    rows = [
+        _row("A", "Sea Dogs", 1, 100.0),
+        _row("B", "Rainiers", 2, 70.0),
+        _row("B", "Rainiers", 3, 70.0),
+        _row("B", "Rainiers", 4, 55.0),  # under the floor: adds nothing
+    ]
     out = summarize_orgs(rows, engine="v2")
     assert [o["org_id"] for o in out] == ["A", "B"]
-    assert out[0]["org_score"] == ORG_WAR_MODEL.rank(7.0)
-    assert out[1]["org_score"] == ORG_WAR_MODEL.rank(5.0) + ORG_WAR_MODEL.rank(4.8)
+    assert out[0]["org_score"] == pytest.approx(8.0)
+    assert out[1]["org_score"] == pytest.approx(2.0)
+
+
+def test_summarize_orgs_v2_without_a_scoring_prospect():
+    assert summarize_orgs([], engine="v2") == []
+    [org] = summarize_orgs([_row("A", "Sea Dogs", 1, 55.0)], engine="v2")
+    assert org["org_score"] == 0
 
 
 def test_cli_shares_the_same_curve():

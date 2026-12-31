@@ -366,6 +366,30 @@ class LeagueSnapshotContext:
     def has_season_snapshot(self, season: int) -> bool:
         return self.season_snapshot_file(season).exists()
 
+    @property
+    def farm_dir(self) -> Path:
+        return self.snapshot_dir / "farm"
+
+    def farm_snapshot_file(self, slot: str) -> Path:
+        return self.farm_dir / f"{slot}.csv.gz"
+
+    def farm_snapshots(self) -> dict:
+        """{slot: (its file, the in-game date it was taken)}, oldest first. A
+        season archive stands in for its slot when that has no file of its own:
+        the seasons from before the farm snapshots."""
+        found = {}
+        for folder in (self.archive_dir, self.farm_dir):
+            for path in folder.glob("*.csv.gz"):
+                try:
+                    note = path.with_name(path.name.replace(".csv.gz", ".json"))
+                    date = json.loads(note.read_text())["league_date"]
+                except (OSError, ValueError, KeyError):
+                    continue
+                slot = farm_slot(date)
+                if slot:
+                    found[slot] = (path, date)
+        return dict(sorted(found.items()))
+
     def ensure_dirs(self) -> None:
         self.snapshot_dir.mkdir(parents=True, exist_ok=True)
 
@@ -757,6 +781,7 @@ def build_snapshot(
         conn.execute("UPDATE league_snapshots SET summary_key = ?, summary = ? WHERE league_id = ?",
                      (_summary_key(ctx), summary, ctx.league_id))
     archive_season_snapshot(ctx, league_date)
+    archive_farm_snapshot(ctx, league_date)
     log_injuries(ctx, rows, league_date)
     return ctx
 
@@ -787,15 +812,45 @@ def archive_season_snapshot(ctx: LeagueSnapshotContext, league_date: str = None)
     season = season_snapshot_due(league_date)
     if season is None or ctx.has_season_snapshot(season) or not ctx.exists():
         return False
-    ctx.archive_dir.mkdir(parents=True, exist_ok=True)
-    target = ctx.season_snapshot_file(season)
+    _archive(ctx, ctx.season_snapshot_file(season), league_date)
+    return True
+
+
+def _archive(ctx: LeagueSnapshotContext, target: Path, league_date: str) -> None:
+    """Write the stored players to `target` (a .csv.gz), with a .json beside it
+    holding the in-game date they were taken."""
+    target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_suffix(".tmp")
     with gzip.open(tmp, "wt", newline="", encoding="utf-8") as f:
         raw_store.write_players_csv(ctx.league_id, f)
     tmp.replace(target)
-    (ctx.archive_dir / f"{season}.json").write_text(
+    target.with_name(target.name.replace(".csv.gz", ".json")).write_text(
         json.dumps({"league_date": league_date, "archived_at": datetime.now(timezone.utc).isoformat()})
     )
+
+
+# The farm systems' history (web/farm_history.py) reads two snapshots a season,
+# each the first taken on or after its in-game date: about opening day, and
+# after the draft and the trade deadline.
+FARM_SNAPSHOT_DATES = ("04-01", "08-01")
+
+
+def farm_slot(league_date: str):
+    """The farm snapshot `league_date` counts for, as the date it's due
+    ("2042-08-01"), or None before the season's first (or for a bad date)."""
+    if not league_date or len(league_date) < 10 or not league_date[:4].isdigit():
+        return None
+    due = [d for d in FARM_SNAPSHOT_DATES if d <= league_date[5:10]]
+    return f"{league_date[:4]}-{due[-1]}" if due else None
+
+
+def archive_farm_snapshot(ctx: LeagueSnapshotContext, league_date: str = None) -> bool:
+    """Keep the stored snapshot as its slot's farm snapshot if the slot has
+    none yet - the first one wins. Returns whether it archived."""
+    slot = farm_slot(league_date)
+    if slot is None or slot in ctx.farm_snapshots() or not ctx.exists():
+        return False
+    _archive(ctx, ctx.farm_snapshot_file(slot), league_date)
     return True
 
 
@@ -911,7 +966,8 @@ def ranked_method_is_fresh(ctx: LeagueSnapshotContext, method: str) -> bool:
     return ctx.exists() and results_store.is_current(info, snapshot_version(ctx))
 
 
-def _score(ctx: LeagueSnapshotContext, ranker, method: str, progress=None) -> list[dict]:
+def ranked_players(rows, method: str):
+    """The GamePlayers `method` ranks, of a snapshot's `rows`, lazily."""
     # The potential ranking is about players who haven't established themselves in
     # the majors yet, so it only scores players with under a year of MLB service
     # time (an OOTP service year is 172 days; `mlb_service_years` is already the
@@ -920,22 +976,24 @@ def _score(ctx: LeagueSnapshotContext, ranker, method: str, progress=None) -> li
     # column - are unaffected.
     rookies_only = method == "potential"
 
-    def _players():
-        # Stream GamePlayers so the batched ranker never holds the whole
-        # ~15k-player pool in memory at once.
-        for row in raw_store.snapshot_rows(ctx.league_id):
-            # Amateur pools (draft class + international / undrafted amateur
-            # FAs) are not real rostered players - drop them from every
-            # ranking, not just the potential one.
-            if row.get("is_amateur") == "1":
-                continue
-            if rookies_only and _int(row.get("mlb_service_years"), 0) >= 1:
-                continue
-            # Heal a legacy snapshot that stored the raw `GB` rating here.
-            row["G/F"] = coerce_gf(row.get("G/F"))
-            yield GamePlayer(row)
+    # Stream GamePlayers so the batched ranker never holds the whole
+    # ~15k-player pool in memory at once.
+    for row in rows:
+        # Amateur pools (draft class + international / undrafted amateur
+        # FAs) are not real rostered players - drop them from every
+        # ranking, not just the potential one.
+        if row.get("is_amateur") == "1":
+            continue
+        if rookies_only and _int(row.get("mlb_service_years"), 0) >= 1:
+            continue
+        # Heal a legacy snapshot that stored the raw `GB` rating here.
+        row["G/F"] = coerce_gf(row.get("G/F"))
+        yield GamePlayer(row)
 
-    scored = ranker.rank(_players(), batch_size=DEFAULT_BATCH_SIZE, progress=progress)
+
+def _score(ctx: LeagueSnapshotContext, ranker, method: str, progress=None) -> list[dict]:
+    players = ranked_players(raw_store.snapshot_rows(ctx.league_id), method)
+    scored = ranker.rank(players, batch_size=DEFAULT_BATCH_SIZE, progress=progress)
     return [results_store.result_from_scored(s) for s in scored]
 
 

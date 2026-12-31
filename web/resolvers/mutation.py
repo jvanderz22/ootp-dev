@@ -1,7 +1,7 @@
 import anyio
 from ariadne import MutationType
 
-from web import service
+from web import farm_history, service
 
 mutation = MutationType()
 
@@ -119,6 +119,13 @@ async def resolve_simulate_season(_, __, league_id):
     first when needed); the client polls `leagueScoringProgress(method:
     "season")` meanwhile."""
     return await anyio.to_thread.run_sync(service.simulate_season, league_id)
+
+
+@mutation.field("scoreFarmHistory")
+async def resolve_score_farm_history(_, __, league_id):
+    """Scores one snapshot on a worker thread; the client polls
+    `leagueScoringProgress(method: "farm-history")` meanwhile."""
+    return await anyio.to_thread.run_sync(farm_history.score_next, league_id)
 
 
 @mutation.field("checkLeagueSnapshotFreshness")

@@ -17,7 +17,9 @@ import {
   DRAFT_CLASSES,
   LEAGUE_GAME_LEAGUES,
   LEAGUE_ORGS,
+  LEAGUE_FARM_HISTORY,
   LEAGUE_ORG_RANKINGS,
+  SCORE_FARM_HISTORY,
   LEAGUE_REFRESH_STATUS,
   LEAGUE_SCORING_PROGRESS,
   LEAGUE_SEASON,
@@ -64,6 +66,7 @@ import {
   PlayoffFormat,
   LeagueSnapshot,
   LeagueTeam,
+  FarmHistory,
   OrgProspectSummary,
   RANKED_PAGE_SIZE,
   RankedPlayer,
@@ -612,6 +615,38 @@ export class ApiService {
         }),
       );
       return res.data!.leagueOrgRankings;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
+  /** The farm systems over time. Never scores: `pending` until
+   *  `scoreFarmHistory`. */
+  async leagueFarmHistory(leagueId: string): Promise<FarmHistory> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.query<{ leagueFarmHistory: FarmHistory }>({
+          query: LEAGUE_FARM_HISTORY,
+          variables: { leagueId },
+          fetchPolicy: 'network-only',
+        }),
+      );
+      return res.data!.leagueFarmHistory;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
+  /** Score the next pending snapshot (progress under "farm-history"). */
+  async scoreFarmHistory(leagueId: string): Promise<FarmHistory> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.mutate<{ scoreFarmHistory: FarmHistory }>({
+          mutation: SCORE_FARM_HISTORY,
+          variables: { leagueId },
+        }),
+      );
+      return res.data!.scoreFarmHistory;
     } catch (e) {
       unwrap(e);
     }

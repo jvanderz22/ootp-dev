@@ -3,7 +3,7 @@ from functools import partial
 import anyio
 from ariadne import ObjectType, QueryType
 
-from web import service
+from web import farm_history, service
 
 query = QueryType()
 
@@ -116,6 +116,11 @@ async def resolve_league_teams(_, __, league_id):
 @query.field("leagueOrgRankings")
 async def resolve_league_org_rankings(_, __, league_id):
     return await _off_loop(service.league_org_rankings, league_id)
+
+
+@query.field("leagueFarmHistory")
+async def resolve_league_farm_history(_, __, league_id):
+    return await _off_loop(farm_history.league_farm_history, league_id)
 
 
 @query.field("leagueLevels")

@@ -502,7 +502,8 @@ type DraftedRefreshResult {
 """
 One org's farm system rolled up for the System Rankings page. Scored by the
 potential model over rostered players with under a year of MLB service.
-`orgScore` is the steeply convex points curve from `print_org_summaries.py`;
+`orgScore` sums each prospect's WAR above 1 to the 1.5 power,
+comparable across seasons (legacy engine: the points curve from `print_org_summaries.py`);
 `top10..top500` count this org's players inside that global rank.
 """
 type OrgProspectSummary {
@@ -517,6 +518,42 @@ type OrgProspectSummary {
   top500: Int!
   "this org's best prospects, best-first, capped at 25 server-side"
   topProspects: [RankedPlayer!]!
+}
+
+"The farm systems over time (web/farm_history.py): two snapshots a season and the current one, scored by today's model."
+type FarmHistory {
+  "oldest first; only the ones scored"
+  snapshots: [FarmSnapshot!]!
+  "snapshots still to score: see scoreFarmHistory"
+  pending: Int!
+}
+
+type FarmSnapshot {
+  "the in-game date it was taken"
+  date: String!
+  "the league's snapshot now, not one kept for the history"
+  current: Boolean!
+  "best system first"
+  systems: [FarmSystem!]!
+}
+
+type FarmSystem {
+  orgId: ID!
+  orgName: String!
+  orgShort: String!
+  "as OrgProspectSummary.orgScore"
+  score: Float!
+  top100: Int!
+  "its best, at most 5"
+  prospects: [FarmProspect!]!
+}
+
+type FarmProspect {
+  id: ID!
+  name: String!
+  position: String
+  age: Int
+  war: Float
 }
 
 "Every org's best 26 or active roster on current ratings, ranked (the Roster WAR page)."
@@ -897,6 +934,8 @@ type Query {
   leagueOrgs(leagueId: ID!): [LeagueTeam!]!
   "Farm systems ranked against each other by the potential model, best first."
   leagueOrgRankings(leagueId: ID!): [OrgProspectSummary!]!
+  "Never scores: see scoreFarmHistory."
+  leagueFarmHistory(leagueId: ID!): FarmHistory!
   leagueTeams(leagueId: ID!): [LeagueTeam!]!
   "Distinct playing levels present in the snapshot, ordered MLB-first - the level filter's options."
   leagueLevels(leagueId: ID!): [String!]!
@@ -979,6 +1018,8 @@ type Mutation {
   solveLeagueRosters(leagueId: ID!, view: String = "best"): LeagueRosters
   "Simulate the rest of the season (next season in the offseason) from the current snapshot; solves the league's best 26 first when needed. A no-op once current. Progress under leagueScoringProgress(method: \"season\")."
   simulateSeason(leagueId: ID!): LeagueSeason
+  "Score the next pending snapshot of the farm history; call again while any are pending."
+  scoreFarmHistory(leagueId: ID!): FarmHistory!
   createTradeList(leagueId: ID!, name: String!): TradeList!
   renameTradeList(leagueId: ID!, listId: ID!, name: String!): TradeList!
   deleteTradeList(leagueId: ID!, listId: ID!): String!

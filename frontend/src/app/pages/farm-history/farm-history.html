@@ -1,0 +1,73 @@
+<app-tabs level="sub" [items]="tabs()" label="Farm Systems" />
+
+@if (error()) { <p class="error">{{ error() }}</p> }
+@if (scoring()) {
+  <p class="running muted"><span class="spin" aria-hidden="true"></span>{{ progress() ?? 'Scoring…' }}</p>
+} @else if (loading() && !data()) {
+  <p class="muted">Loading…</p>
+} @else if (!snapshots().length && !error() && !store.refreshing()) {
+  <p class="muted">No snapshots yet</p>
+}
+
+@if (snapshots().length) {
+  <h3>Best</h3>
+  <table class="t best">
+    <thead>
+      <tr>
+        <th class="n">#</th>
+        <th class="org">Org</th>
+        <th class="when">Date</th>
+        <th class="num">Score</th>
+        @if (!narrow()) {
+          <th class="num">Top 100</th>
+          <th class="names">Prospects</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of best(); track r.when + r.system.orgId; let i = $index) {
+        <tr [class.mine]="r.system.orgId === myOrgId()">
+          <td class="n muted">{{ i + 1 }}</td>
+          <td class="org">
+            <a [routerLink]="orgLink(r.system.orgId)">{{ narrow() ? r.system.orgShort : r.system.orgName }}</a>
+            @if (narrow()) { <span class="sub">{{ names(r.system) }}</span> }
+          </td>
+          <td class="when" [class.muted]="!r.current">{{ r.when }}</td>
+          <td class="num strong">{{ r.system.score | number: '1.1-1' }}</td>
+          @if (!narrow()) {
+            <td class="num">{{ r.system.top100 }}</td>
+            <td class="names muted">{{ names(r.system) }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <h3>By org</h3>
+  <div class="scroll">
+    <table class="t grid">
+      <thead>
+        <tr>
+          <th class="org">Org</th>
+          @for (s of snapshots(); track s.date; let i = $index) {
+            <th class="num" [attr.aria-sort]="i === sortIndex() ? 'descending' : null">
+              <button type="button" [class.on]="i === sortIndex()" (click)="sortDate.set(s.date)">{{ when(s) }}</button>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (o of orgs(); track o.orgId) {
+          <tr [class.mine]="o.orgId === myOrgId()">
+            <td class="org"><a [routerLink]="orgLink(o.orgId)">{{ narrow() ? o.orgShort : o.orgName }}</a></td>
+            @for (score of o.scores; track $index) {
+              <td class="num" [style.background]="shade(score)">
+                @if (score != null) { {{ score | number: '1.1-1' }} } @else { — }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

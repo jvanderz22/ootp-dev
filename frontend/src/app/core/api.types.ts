@@ -87,8 +87,39 @@ export interface LeagueSnapshot {
   rankedMethods: string[];
 }
 
+/** The farm systems at two snapshots a season and now, oldest first, all
+ *  scored by today's model. `pending` snapshots aren't scored yet. */
+export interface FarmHistory {
+  snapshots: FarmSnapshot[];
+  pending: number;
+}
+
+export interface FarmSnapshot {
+  /** the in-game date it was taken */
+  date: string;
+  current: boolean;
+  /** best first */
+  systems: FarmSystem[];
+}
+
+export interface FarmSystem {
+  orgId: string;
+  orgName: string;
+  orgShort: string;
+  score: number;
+  top100: number;
+  /** its best, at most 5 */
+  prospects: {
+    id: string;
+    name: string;
+    position: string | null;
+    age: number | null;
+    war: number | null;
+  }[];
+}
+
 /** One org's farm system rolled up for the System Rankings page (potential
- *  model). `orgScore` is the convex points curve from `print_org_summaries.py`;
+ *  model). `orgScore` sums WAR above 1 to the 1.5 power;
  *  `top10..top500` count this org's players inside that global rank. */
 export interface OrgProspectSummary {
   orgId: string;

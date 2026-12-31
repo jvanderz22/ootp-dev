@@ -363,6 +363,38 @@ export const LEAGUE_SNAPSHOT_PLAYER = gql`
   }
 `;
 
+const FARM_HISTORY_FIELDS = gql`
+  fragment FarmHistoryFields on FarmHistory {
+    pending
+    snapshots {
+      date
+      current
+      systems {
+        orgId
+        orgName
+        orgShort
+        score
+        top100
+        prospects { id name position age war }
+      }
+    }
+  }
+`;
+
+export const LEAGUE_FARM_HISTORY = gql`
+  ${FARM_HISTORY_FIELDS}
+  query LeagueFarmHistory($leagueId: ID!) {
+    leagueFarmHistory(leagueId: $leagueId) { ...FarmHistoryFields }
+  }
+`;
+
+export const SCORE_FARM_HISTORY = gql`
+  ${FARM_HISTORY_FIELDS}
+  mutation ScoreFarmHistory($leagueId: ID!) {
+    scoreFarmHistory(leagueId: $leagueId) { ...FarmHistoryFields }
+  }
+`;
+
 export const LEAGUE_ORG_RANKINGS = gql`
   ${PLAYER_FIELDS}
   query LeagueOrgRankings($leagueId: ID!) {

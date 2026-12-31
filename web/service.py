@@ -1216,11 +1216,7 @@ def solve_league_rosters(league_id: str, view: str = "best", on_progress=None):
             _scoring_progress.pop(pkey, None)
         if best is not None:
             teams = league_program.against(teams, best["teams"])
-        # "Padres" for a phone; the club name when the nickname isn't one
-        # on its own ("Diablos Rojos", not "de CDMX")
-        short = {r["ID"]: next((x for x in (r.get("Nickname"), r.get("Name"))
-                                if x and x.strip()[:1].isupper()), "").strip()
-                 for r in _team_rows(ctx)}
+        short = org_short_names(ctx)
         for t in teams:
             t["org_short"] = short.get(t["org_id"]) or t["org_name"]
         out = {"stamp": stamp, "fetched_at": meta.get("fetched_at"), "teams": teams}
@@ -1492,9 +1488,7 @@ def _season_rows(ctx, result, lgdata) -> list:
     divisions = {(d["sub_league_id"], d["division_id"]): d["name"].removesuffix(" Division").strip() or d["name"]
                  for d in lgdata["divisions"] if d["league_id"] == top}
     clubs = season_games.clubs(lgdata)
-    short = {r["ID"]: next((x for x in (r.get("Nickname"), r.get("Name"))
-                            if x and x.strip()[:1].isupper()), "").strip()
-             for r in _team_rows(ctx)}
+    short = org_short_names(ctx)
     rows = []
     # by league and division in OOTP's order, most projected wins first
     for r in sorted(result.table(), key=lambda r: (clubs[r["club"]].league, clubs[r["club"]].division, -r["wins"])):
@@ -1514,6 +1508,14 @@ def _season_rows(ctx, result, lgdata) -> list:
 
 def _team_rows(ctx) -> list:
     return [r for r in raw_store.team_rows(ctx.league_id) if r.get("ID")]
+
+
+def org_short_names(ctx) -> dict:
+    """{team id: "Padres"} for a phone; the club name when the nickname isn't
+    one on its own ("Diablos Rojos", not "de CDMX")."""
+    return {r["ID"]: next((x for x in (r.get("Nickname"), r.get("Name"))
+                           if x and x.strip()[:1].isupper()), "").strip()
+            for r in _team_rows(ctx)}
 
 
 def _team_payload(row: dict) -> dict:
@@ -2497,10 +2499,11 @@ def _refresh_league_snapshot_sync(league_id: str):
 
 
 def collect_season_snapshots() -> dict:
-    """Make sure every league has this season's ratings snapshot (see
-    `league_snapshot.archive_season_snapshot`). Runs when the app wakes up:
+    """Make sure every league has this season's ratings snapshot and its farm
+    snapshots so far (see `league_snapshot.archive_season_snapshot` and
+    `archive_farm_snapshot`). Runs when the app wakes up:
     the stored snapshot is archived if it already qualifies; otherwise, once
-    the league's in-game date is past the season start date, the normal
+    the league's in-game date is past one that's missing, the normal
     refresh is started, and it archives as it builds. Returns
     `{league_id: [what happened, ...]}`."""
     out = {}
@@ -2511,6 +2514,8 @@ def collect_season_snapshots() -> dict:
         stored = (ctx.load_meta() or {}).get("league_date")
         if league_snapshot.archive_season_snapshot(ctx, stored):
             notes.append(f"archived the stored {stored} snapshot")
+        if league_snapshot.archive_farm_snapshot(ctx, stored):
+            notes.append(f"kept the stored {stored} snapshot for the farm history")
         if not lg.get("league_url") or not leagues.has_statsplus_auth(lg):
             notes.append("no StatsPlus login")
             continue
@@ -2520,10 +2525,15 @@ def collect_season_snapshots() -> dict:
             notes.append(f"couldn't check the in-game date: {exc}")
             continue
         season = league_snapshot.season_snapshot_due(current)
-        if season is None or ctx.has_season_snapshot(season):
-            continue
-        start_league_refresh(league_id)
-        notes.append(f"refreshing for the {season} season snapshot ({current})")
+        slot = league_snapshot.farm_slot(current)
+        due = []
+        if season is not None and not ctx.has_season_snapshot(season):
+            due.append(f"{season} season")
+        if slot is not None and slot not in ctx.farm_snapshots():
+            due.append(f"{slot} farm")
+        if due:
+            start_league_refresh(league_id)
+            notes.append(f"refreshing for the {' and '.join(due)} snapshot ({current})")
     return out
 
 

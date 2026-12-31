@@ -40,13 +40,22 @@ def test_refreshes_once_the_season_start_has_passed(league, monkeypatch):
     assert started == [lg["id"]]
 
 
-@pytest.mark.parametrize("game_date", ["2042-03-15", "2042-09-01"])
+@pytest.mark.parametrize("game_date", ["2042-03-15", "2042-07-15"])
 def test_nothing_to_do_before_the_start_or_once_taken(league, monkeypatch, game_date):
     lg, ctx, started = league
     league_snapshot.build_snapshot(ctx, *make_snapshot_csvs(), league_date="2042-04-10")
     _game_date(monkeypatch, game_date)
     service.collect_season_snapshots()
     assert started == []
+
+
+def test_refreshes_for_the_august_farm_snapshot(league, monkeypatch):
+    lg, ctx, started = league
+    league_snapshot.build_snapshot(ctx, *make_snapshot_csvs(), league_date="2042-04-10")
+    assert list(ctx.farm_snapshots()) == ["2042-04-01"]
+    _game_date(monkeypatch, "2042-08-01")
+    service.collect_season_snapshots()
+    assert started == [lg["id"]]
 
 
 def test_league_without_a_login_is_skipped(data_dir, monkeypatch):
