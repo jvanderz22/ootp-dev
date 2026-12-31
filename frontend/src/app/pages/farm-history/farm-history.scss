@@ -1,6 +1,6 @@
 :host { display: block; }
 
-h3 { margin: 20px 0 6px; font-size: 14px; }
+h3 { margin: 28px 0 6px; font-size: 14px; }
 
 .running { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-size: 13px; }
 .spin {
@@ -36,10 +36,44 @@ h3 { margin: 20px 0 6px; font-size: 14px; }
 .best .names { max-width: 0; width: 50%; overflow: hidden; text-overflow: ellipsis; }
 
 /* the seasons pile up: the grid scrolls sideways under a fixed org column */
-.scroll { width: fit-content; max-width: 100%; overflow-x: auto; }
-.grid .org { position: sticky; left: 0; background: var(--bg); padding-right: 16px; }
-.grid td.num { min-width: 72px; }
-.grid th button {
+.scroll { width: fit-content; max-width: 100%; margin-top: 10px; overflow-x: auto; }
+.grid .org { position: sticky; left: 0; z-index: 1; background: var(--bg); padding-right: 20px; }
+.grid tbody tr:hover td { background: var(--bg-elev-2); }
+.grid tr.mine td { background: var(--bg-elev); }
+
+/* a score in its tint, and its league rank beside it in a fixed slot */
+.grid th.cell { text-align: center; padding-right: 26px; }
+.grid td.cell { padding: 4px 4px 4px 8px; }
+.pv {
+  display: inline-block;
+  min-width: 56px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.rk {
+  display: inline-block;
+  width: 20px;
+  padding-left: 4px;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.delta { min-width: 56px; color: var(--text-dim); }
+.delta.up { color: var(--ok); }
+.delta.down { color: var(--tone-weak); }
+
+.grid .trend { padding-left: 20px; }
+.trend svg { display: block; }
+.trend polyline { fill: none; stroke: var(--text-dim); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.trend circle { fill: var(--accent); }
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 0;
   border: none;
   background: none;
@@ -47,7 +81,9 @@ h3 { margin: 20px 0 6px; font-size: 14px; }
   font: inherit;
   cursor: pointer;
 }
-.grid th button.on { color: var(--text); font-weight: 600; }
+.sort:hover:not(:disabled) { background: none; color: var(--text); }
+.sort.on { color: var(--text); font-weight: 600; }
+.sort .pi { font-size: 10px; }
 
 .sub {
   display: block;
@@ -63,5 +99,10 @@ h3 { margin: 20px 0 6px; font-size: 14px; }
   .t th { padding: 4px 5px; }
   .t td { padding: 10px 5px; }
   .best .org { max-width: 0; width: auto; overflow: hidden; text-overflow: ellipsis; }
-  .grid th button { min-height: 32px; }
+  .grid .org { padding-right: 10px; }
+  .grid th.cell { padding-right: 5px; }
+  .grid td.cell { padding: 7px 3px; }
+  .pv { min-width: 50px; }
+  .delta { min-width: 44px; }
+  .sort { min-height: 32px; }
 }

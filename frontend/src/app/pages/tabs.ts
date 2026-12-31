@@ -1,5 +1,5 @@
 import { Component, ElementRef, inject, input, output } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 
 /** One tab: a route (`link`) or, for an in-page view, a `value`. `short` is
  *  the label on a phone. */
@@ -33,7 +33,7 @@ export interface TabItem {
             role="tab"
             [routerLink]="t.link"
             routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: !!t.exact }"
+            [routerLinkActiveOptions]="t.exact ? exactPath : { exact: false }"
             #rla="routerLinkActive"
             [attr.aria-selected]="rla.isActive"
             (isActiveChange)="$event && reveal()"
@@ -107,6 +107,14 @@ export class TabsComponent {
   /** in-page tabs: the active item's `value` */
   readonly active = input<string | null>(null);
   readonly select = output<string>();
+
+  /** An exact tab matches its path alone: a view keeps its state in the query. */
+  protected readonly exactPath: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 

@@ -1,0 +1,110 @@
+<app-tabs level="sub" [items]="tabs()" label="Farm Systems" />
+<app-player-modal #card [leagueId]="leagueId()" />
+
+@if (error()) { <p class="error">{{ error() }}</p> }
+@if (!store.refreshing()) {
+  @if (loading() && !orgs().length) {
+    <p class="muted">{{ store.methodReady('potential') ? 'Loading…' : 'Scoring prospects…' }}</p>
+  } @else if (!orgs().length && !error()) {
+    <p class="muted">No snapshot yet — refresh from StatsPlus.</p>
+  }
+
+  @if (orgs().length) {
+    <table class="lb" [class.stale]="loading()">
+      <thead>
+        <tr>
+          <th class="chev"></th>
+          <th class="n">#</th>
+          <th class="org">Org</th>
+          @for (c of columns; track c.key) {
+            @if (!narrow() || c.key === 'orgScore') {
+              <th class="num" [attr.aria-sort]="ariaSort(c.key)">
+                <button type="button" class="sort" [class.on]="sort().key === c.key" (click)="setSort(c.key)">
+                  {{ c.label }}
+                  @if (sort().key === c.key) {
+                    <i class="pi" [class.pi-arrow-down]="!sort().asc" [class.pi-arrow-up]="sort().asc"></i>
+                  }
+                </button>
+              </th>
+              @if (c.key === 'orgScore' && !narrow()) { <th class="bar-col"></th> }
+            }
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.org.orgId) {
+          <tr class="org-row" [class.mine]="r.org.orgId === myOrgId()" [class.open]="isOpen(r.org.orgId)"
+            (click)="toggle(r.org.orgId)">
+            <td class="chev">
+              <button type="button" [attr.aria-expanded]="isOpen(r.org.orgId)" [attr.aria-label]="r.org.orgName"
+                (click)="toggle(r.org.orgId); $event.stopPropagation()">
+                <i class="pi" [class.pi-chevron-right]="!isOpen(r.org.orgId)" [class.pi-chevron-down]="isOpen(r.org.orgId)"></i>
+              </button>
+            </td>
+            <td class="n muted">{{ r.rank }}</td>
+            <td class="org">
+              <a [routerLink]="['/league', leagueId(), 'org', r.org.orgId, 'prospects']"
+                (click)="$event.stopPropagation()">{{ r.org.orgName }}</a>
+              @if (narrow()) {
+                <span class="sub">{{ r.org.top50 }} top 50 · {{ r.org.top100 }} top 100 · {{ r.org.top250 }} top 250</span>
+              }
+            </td>
+            <td class="num strong">{{ r.org.orgScore | number: '1.1-1' }}</td>
+            @if (!narrow()) {
+              <td class="bar-col"><span class="bar"><span class="fill" [style.width.%]="barWidth(r.org)"></span></span></td>
+              <td class="num" [class.none]="!r.org.top10">{{ r.org.top10 }}</td>
+              <td class="num" [class.none]="!r.org.top50">{{ r.org.top50 }}</td>
+              <td class="num" [class.none]="!r.org.top100">{{ r.org.top100 }}</td>
+              <td class="num" [class.none]="!r.org.top250">{{ r.org.top250 }}</td>
+            }
+          </tr>
+          @if (isOpen(r.org.orgId)) {
+            <tr class="detail">
+              <td [attr.colspan]="narrow() ? 4 : 9">
+                <table class="rt">
+                  <thead>
+                    <tr>
+                      <th class="n">#</th>
+                      <th class="player">Player</th>
+                      @if (!narrow()) {
+                        <th>Pos</th>
+                        <th class="num">Age</th>
+                        <th>Level</th>
+                        <th class="num">OVR</th>
+                      }
+                      <th class="num">POT</th>
+                      <th class="num">{{ v2 ? 'WAR' : 'Score' }}</th>
+                      @if (v2 && !narrow()) { <th class="num">Ceiling</th> }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (p of r.org.topProspects; track p.id) {
+                      <tr>
+                        <td class="n muted">{{ p.rank }}</td>
+                        <td class="player">
+                          <button type="button" class="name" (click)="card.show(p)">{{ p.name }}</button>
+                          @if (narrow()) {
+                            <span class="sub">{{ p.position }} · {{ p.age }} · {{ p.level }}</span>
+                          }
+                        </td>
+                        @if (!narrow()) {
+                          <td>{{ p.position }}</td>
+                          <td class="num">{{ p.age }}</td>
+                          <td>{{ p.level }}</td>
+                          <td class="num">{{ p.inGameOverall }}</td>
+                        }
+                        <td class="num">{{ p.inGamePotential }}</td>
+                        <td class="num strong">{{ (v2 ? p.war : p.modelScore) | number: '1.1-1' }}</td>
+                        @if (v2 && !narrow()) { <td class="num muted">{{ p.ceilingWar | number: '1.1-1' }}</td> }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  }
+}

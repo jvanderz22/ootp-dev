@@ -11,7 +11,8 @@ import { PlayerCompareComponent } from './player-compare';
 /**
  * A player's card in a modal (full screen on a phone), for the pages that
  * list players without ranking them: `card.open({ id, name })` looks up his
- * row in the current ranking. Its Compare button holds a first pick in a bar
+ * row in the current ranking, and `card.show(player)` opens a ranking row the
+ * page already holds. Its Compare button holds a first pick in a bar
  * at the bottom while a second player's card is opened.
  */
 @Component({
@@ -106,6 +107,11 @@ export class PlayerModalComponent {
     } finally {
       this.opening.set(null);
     }
+  }
+
+  show(p: RankedPlayer): void {
+    this.error.set(null);
+    this.player.set(p);
   }
 
   protected close(): void {

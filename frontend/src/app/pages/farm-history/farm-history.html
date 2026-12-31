@@ -10,7 +10,66 @@
 }
 
 @if (snapshots().length) {
-  <h3>Best</h3>
+  <ng-template #sortIcon let-key>
+    @if (sortKey() === key) {
+      <i class="pi" [class.pi-arrow-down]="!sort().asc" [class.pi-arrow-up]="sort().asc"></i>
+    }
+  </ng-template>
+
+  <div class="scroll">
+    <table class="t grid">
+      <thead>
+        <tr>
+          <th class="org">Org</th>
+          @for (s of snapshots(); track s.date) {
+            <th class="cell" [attr.aria-sort]="ariaSort(s.date)">
+              <button type="button" class="sort" [class.on]="sortKey() === s.date" (click)="setSort(s.date)">
+                {{ when(s) }}<ng-container *ngTemplateOutlet="sortIcon; context: { $implicit: s.date }" />
+              </button>
+            </th>
+          }
+          @if (hasDelta()) {
+            <th class="num" [attr.aria-sort]="ariaSort(DELTA)">
+              <button type="button" class="sort" [class.on]="sortKey() === DELTA" (click)="setSort(DELTA)">
+                Δ<ng-container *ngTemplateOutlet="sortIcon; context: { $implicit: DELTA }" />
+              </button>
+            </th>
+          }
+          @if (hasTrend()) { <th class="trend">Trend</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (o of orgs(); track o.orgId) {
+          <tr [class.mine]="o.orgId === myOrgId()">
+            <td class="org"><a [routerLink]="orgLink(o.orgId)">{{ narrow() ? o.orgShort : o.orgName }}</a></td>
+            @for (c of o.cells; track $index) {
+              <td class="cell">
+                @if (c) {
+                  <span class="pv" [style.background]="tint(c.score)">{{ c.score | number: '1.1-1' }}</span>
+                  @if (!narrow()) { <span class="rk">{{ c.rank }}</span> }
+                } @else { <span class="muted">—</span> }
+              </td>
+            }
+            @if (hasDelta()) {
+              <td class="num delta" [class.up]="(o.delta ?? 0) >= 0.05" [class.down]="(o.delta ?? 0) <= -0.05">
+                {{ o.delta == null ? '' : signed(o.delta) }}
+              </td>
+            }
+            @if (hasTrend()) {
+              <td class="trend">
+                <svg [attr.width]="trendBox.width" [attr.height]="trendBox.height" aria-hidden="true">
+                  <polyline [attr.points]="o.trend" />
+                  @if (o.end; as e) { <circle [attr.cx]="e[0]" [attr.cy]="e[1]" r="2.5" /> }
+                </svg>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Best systems</h3>
   <table class="t best">
     <thead>
       <tr>
@@ -42,32 +101,4 @@
       }
     </tbody>
   </table>
-
-  <h3>By org</h3>
-  <div class="scroll">
-    <table class="t grid">
-      <thead>
-        <tr>
-          <th class="org">Org</th>
-          @for (s of snapshots(); track s.date; let i = $index) {
-            <th class="num" [attr.aria-sort]="i === sortIndex() ? 'descending' : null">
-              <button type="button" [class.on]="i === sortIndex()" (click)="sortDate.set(s.date)">{{ when(s) }}</button>
-            </th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (o of orgs(); track o.orgId) {
-          <tr [class.mine]="o.orgId === myOrgId()">
-            <td class="org"><a [routerLink]="orgLink(o.orgId)">{{ narrow() ? o.orgShort : o.orgName }}</a></td>
-            @for (score of o.scores; track $index) {
-              <td class="num" [style.background]="shade(score)">
-                @if (score != null) { {{ score | number: '1.1-1' }} } @else { — }
-              </td>
-            }
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
 }
