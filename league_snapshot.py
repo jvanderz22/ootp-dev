@@ -1,7 +1,7 @@
 """Live league snapshot: the whole player pool pulled from StatsPlus, ranked.
 
 Parallel to the draft-class flow (`context.py` / `pipeline.py`) but covering every
-player in a league instead of one hand-uploaded draft class. Three StatsPlus
+player in a league instead of one hand-uploaded draft class. Its StatsPlus
 endpoints (see `statsplus_api.py`) are joined on the OOTP player `ID` and their
 columns renamed to the OOTP scouting-export headers `models/game_players.py`'s
 `PLAYER_FIELDS` expects, so the existing rankers score a snapshot row exactly as
@@ -10,6 +10,7 @@ they score a draft-class row.
     ratings CSV  (GET /api/ratings/, async)  -> the scouting grid
     players CSV  (GET /api/players/)         -> level, org / parent-team ids
     teams CSV    (GET /api/teams/)           -> id -> name for org resolution
+    contract CSVs (GET /api/contract/, /api/contractextension/) -> the card's contract
 
 `DEM` (demand), `Sign` (signability) and `AD` (adaptability) have no API source
 and are left blank: `rankers/overall_ranker.py` and
@@ -44,6 +45,8 @@ from rankers.base_ranker import DEFAULT_BATCH_SIZE
 import ranking_engine
 from statsplus_api import (
     StatsPlusError,
+    fetch_contract_extensions,
+    fetch_contracts,
     fetch_league_date,
     fetch_players,
     fetch_ratings,
@@ -71,6 +74,9 @@ UNSOURCED_FIELDS = {"DEM", "Sign", "AD"}
 #                                 league when a StatsPlus export spans several
 #                                 (see `web/leagues.py` `game_league_ids`).
 #   mlb_service_years           - gates the potential ranking to < 1 year MLS
+#   mlb_service_days            - his career MLB days, all of them (OOTP's
+#                                 service year is 172); see `service_time`
+#   contract                    - `contract_terms` as JSON ("" without one)
 #   is_amateur ("1" / "")       - the amateur draft class + international
 #                                 amateur pool; excluded from BOTH rankings
 #                                 (see `_is_amateur`)
@@ -85,6 +91,7 @@ UNSOURCED_FIELDS = {"DEM", "Sign", "AD"}
 # The roster optimizer's Active view and moves read the last five (`roster/`).
 SNAPSHOT_META_FIELDS = [
     "snap_team_id", "snap_org_id", "snap_league_id", "mlb_service_years",
+    "mlb_service_days", "contract",
     "is_amateur", "rule_5_eligible",
     "is_active", "on_40_man", "pitcher_role", "injury_days", "on_il",
 ]
@@ -456,12 +463,13 @@ def _map_row(rat: dict, ply: dict, teams: dict, domestic_nations=frozenset()) ->
         team_id = ""
     row["snap_team_id"] = team_id
     row["snap_org_id"] = org_id
-    # `/api/players/` reports MLB service as a floored whole-year count plus
-    # leftover days; the potential ranking only wants players under a year, i.e.
+    # `/api/players/` reports MLB service as a floored whole-year count and
+    # the career total of days; the potential ranking only wants players under a year, i.e.
     # `mlb_service_years == 0`. Missing players row (unjoined id) -> treat as 0.
     row["mlb_service_years"] = (
         (ply.get("mlb_service_years") if ply else "") or ""
     ).strip()
+    row["mlb_service_days"] = ((ply.get("mlb_service_days") if ply else "") or "").strip()
     row["is_amateur"] = "1" if _is_amateur(ply, level_code, domestic_nations) else ""
     row["rule_5_eligible"] = (
         "1" if not row["is_amateur"] and _is_rule5_eligible(ply, org_id) else ""
@@ -484,6 +492,77 @@ def _roster_status(ply: dict) -> dict:
         "injury_days": str(max(0, _int(ply.get("injury_left"), 0))) if injured else "0",
         "on_il": "1" if flag("is_on_dl") or flag("is_on_dl60") else "",
     }
+
+
+# days in an OOTP year of MLB service
+SERVICE_YEAR = 172
+
+
+def service_time(years, days) -> "str | None":
+    """MLB service as "4.140" (years.days) from the snapshot's whole years and
+    career total of days. Just the years where the days don't fit them: an
+    overseas league's season is shorter than 172 days. None when unknown (a
+    snapshot from before the days were stored)."""
+    years, days = _int(years), _int(days)
+    if years is None or days is None:
+        return None
+    left = days - years * SERVICE_YEAR
+    return f"{years}.{left:03d}" if 0 <= left < SERVICE_YEAR else str(years)
+
+
+_MAX_CONTRACT_YEARS = 15     # salary0 .. salary14
+_OPTION_KINDS = ("team", "player", "vesting")
+
+
+def contract_terms(row: dict) -> "dict | None":
+    """What's left of the contract in a `/api/contract/` (or
+    `/contractextension/`) row, from its current season on: the GraphQL
+    `Contract`'s fields but `extension`. None for a blank row, which most are.
+
+    `season_year` is its first season and `current_year` counts the seasons
+    already gone; option years are the last of its `years`. A minor-league
+    deal (`is_major` 0) carries no terms worth showing."""
+    years = min(_int(row.get("years"), 0), _MAX_CONTRACT_YEARS)
+    gone = _int(row.get("current_year"), 0)
+    if years <= gone:
+        return None
+    major = (row.get("is_major") or "").strip() == "1"
+    first = _int(row.get("season_year"), 0)
+    if not major:
+        return {"minor": True, "no_trade": False, "options": []}
+    season = lambda year: first + year if first else None
+    pay = [_int(row.get(f"salary{i}"), 0) for i in range(gone, years)]
+    options = []
+    for prefix, year in (("next_last_year", years - 2), ("last_year", years - 1)):
+        if year < gone:
+            continue
+        for kind in _OPTION_KINDS:
+            if (row.get(f"{prefix}_{kind}_option") or "").strip() == "1":
+                options.append({"season": season(year), "kind": kind.upper(),
+                                "buyout": _int(row.get(f"{prefix}_option_buyout"), 0) or None})
+    return {
+        "minor": False, "start": season(gone), "through": season(years - 1),
+        "salary": pay[0], "years": len(pay), "total": sum(pay),
+        "no_trade": (row.get("no_trade") or "").strip() == "1", "options": options,
+    }
+
+
+def contracts_by_id(contracts_csv: str, extensions_csv: str = "") -> dict:
+    """{player id: his `contract_terms`, with a signed extension under
+    `extension`}, for the players who have either."""
+    out = {}
+    for r in _rows(contracts_csv or ""):
+        terms = contract_terms(r)
+        if terms:
+            out[(r.get("player_id") or "").strip()] = terms
+    for r in _rows(extensions_csv or ""):
+        terms = contract_terms(r)
+        now = out.get((r.get("player_id") or "").strip())
+        # old rows linger: an extension starts after the deal it extends
+        if (terms and now and not terms["minor"] and terms["start"]
+                and terms["start"] > (now.get("through") or now.get("start") or 0)):
+            now["extension"] = terms
+    return out
 
 
 def _is_top_level_team(team_id: str, teams: dict) -> bool:
@@ -518,9 +597,12 @@ def _resolve_org_name(team_id: str, teams: dict) -> str:
     return teams.get(tid, {}).get("Name", "") if tid in teams else ""
 
 
-def join_rows(ratings_csv: str, players_csv: str, teams_csv: str) -> list[dict]:
-    """Left-join the ratings rows (the base population) onto players + teams and
-    rename every column to its OOTP scouting-export header."""
+def join_rows(
+    ratings_csv: str, players_csv: str, teams_csv: str,
+    contracts_csv: str = "", extensions_csv: str = "",
+) -> list[dict]:
+    """Left-join the ratings rows (the base population) onto players + teams
+    (+ contracts) and rename every column to its OOTP scouting-export header."""
     teams = {r["ID"]: r for r in _rows(teams_csv) if r.get("ID")}
     ratings = [r for r in _rows(ratings_csv) if (r.get("ID") or "").strip()]
     rated_ids = {r["ID"].strip() for r in ratings}
@@ -533,9 +615,14 @@ def join_rows(ratings_csv: str, players_csv: str, teams_csv: str) -> list[dict]:
         if (pid := (r.get("ID") or "").strip()) in rated_ids
     }
     domestic = draft_nations(players.values())
+    contracts = contracts_by_id(contracts_csv, extensions_csv)
     out = []
     for rat in ratings:
-        out.append(_map_row(rat, players.get(rat["ID"].strip(), {}), teams, domestic))
+        pid = rat["ID"].strip()
+        row = _map_row(rat, players.get(pid, {}), teams, domestic)
+        if pid in contracts:
+            row["contract"] = json.dumps(contracts[pid], separators=(",", ":"))
+        out.append(row)
     return out
 
 
@@ -648,13 +735,15 @@ def build_snapshot(
     players_csv: str,
     teams_csv: str,
     *,
+    contracts_csv: str = "",
+    extensions_csv: str = "",
     league_date: str = None,
 ) -> LeagueSnapshotContext:
-    """Pure transform + write: join the three CSV blobs, write `ctx.data_file`,
+    """Pure transform + write: join the CSV blobs, write `ctx.data_file`,
     stash the teams CSV, and record the snapshot row (bumping its `version`).
     `league_date` is the in-game date the data was pulled at, kept so a later
     load can tell the sim has advanced."""
-    rows = join_rows(ratings_csv, players_csv, teams_csv)
+    rows = join_rows(ratings_csv, players_csv, teams_csv, contracts_csv, extensions_csv)
     ctx.ensure_dirs()
     with open(ctx.data_file, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=SNAPSHOT_FIELDNAMES)
@@ -763,7 +852,7 @@ def snapshot_age(ctx: LeagueSnapshotContext):
 def fetch_and_build(
     league: dict, *, auth=None, on_phase=None
 ) -> LeagueSnapshotContext:
-    """Fetch the four endpoints for `league` (a `web/leagues.py` dict) and build
+    """Fetch the endpoints for `league` (a `web/leagues.py` dict) and build
     the stored snapshot. `auth` (request headers, see statsplus_api) defaults to
     the league's own StatsPlus auth.
 
@@ -792,10 +881,18 @@ def fetch_and_build(
     players_csv = fetch_players(league_url, auth)
     _phase("Reading team rosters from StatsPlus…")
     teams_csv = fetch_teams(league_url, auth)
+    _phase("Reading contracts from StatsPlus…")
+    contracts_csv = extensions_csv = ""
+    try:
+        contracts_csv = fetch_contracts(league_url, auth)
+        extensions_csv = fetch_contract_extensions(league_url, auth)
+    except StatsPlusError as exc:  # only the card reads them
+        print(f"[contracts {league['id']}] {exc}", flush=True)
     _phase("Building the snapshot…")
 
     ctx = LeagueSnapshotContext(league["id"])
-    return build_snapshot(ctx, ratings_csv, players_csv, teams_csv, league_date=league_date)
+    return build_snapshot(ctx, ratings_csv, players_csv, teams_csv, contracts_csv=contracts_csv,
+                          extensions_csv=extensions_csv, league_date=league_date)
 
 
 # ------------------------------------------------------------------- ranking

@@ -4,6 +4,7 @@
  * Kept free of `this` so components can expose them as plain fields.
  */
 import {
+  ContractTerms,
   LedgerLine,
   PositionFielding,
   PlayerSplits,
@@ -133,6 +134,49 @@ export function bioRows(p: RankedPlayer): [string, string][] {
     ['Durability', r.injuryProne],
     ['Scouting', r.scoutingAccuracy],
   ]);
+}
+
+/** "$18.8M", "$900K" */
+function money(x: number | null): string | null {
+  if (x == null) return null;
+  return x >= 1e6 ? `$${+(x / 1e6).toFixed(1)}M` : `$${Math.round(x / 1e3)}K`;
+}
+
+const OPTION_LABEL = { TEAM: 'club', PLAYER: 'player', VESTING: 'vesting' } as const;
+
+function termLines(c: ContractTerms): string[] {
+  return [
+    ...c.options.map((o) => {
+      const buyout = o.buyout ? ` (${money(o.buyout)} buyout)` : '';
+      return `${o.season ?? ''} ${OPTION_LABEL[o.kind]} option${buyout}`.trim();
+    }),
+    ...(c.noTrade ? ['No-trade'] : []),
+  ];
+}
+
+/** His contract in brief, "$8.3M · 4y" (this season's salary, seasons left),
+ *  and the rest of its terms and any signed extension, a line each, for its
+ *  tooltip. Null without one. */
+export function contractSummary(p: RankedPlayer): { label: string; tip: string } | null {
+  const c = p.contract;
+  if (!c) return null;
+  if (c.minor) return { label: 'Minors', tip: '' };
+  const x = c.extension;
+  const lines = [
+    ...(c.through ? [`Through ${c.through}`] : []),
+    ...((c.years ?? 0) > 1 ? [`${money(c.total)} left`] : []),
+    ...termLines(c),
+    ...(x ? [`Extension ${x.years}y / ${money(x.total)}, through ${x.through}`, ...termLines(x)] : []),
+  ];
+  return { label: `${money(c.salary)} · ${c.years}y${x ? ' + ext' : ''}`, tip: lines.join('\n') };
+}
+
+/** "IL", or "INJ" when he's hurt but not on it, with the days left for its
+ *  tooltip; null when healthy. */
+export function injuryTag(p: RankedPlayer): { label: string; tip: string } | null {
+  if (!p.onIl && !p.injuryDays) return null;
+  const n = p.injuryDays;
+  return { label: p.onIl ? 'IL' : 'INJ', tip: n ? `Out ${n} day${n === 1 ? '' : 's'}` : 'Healthy' };
 }
 
 export function makeupRows(p: RankedPlayer): [string, string][] {

@@ -2,7 +2,7 @@
 playoffs, played many times over from each club's ratings-based strength.
 
 - **Games played are banked;** the rest is the season's own schedule, from
-  OOTP's schedule grid report (season/schedule.py), or last season's less
+  StatsPlus (season/schedule.py), or last season's less
   what each pair has played when the grid isn't stored.
 - **Each game's odds** come from the clubs' run profiles (season/teams.py),
   the starters in turn, the home park, and the fitted calibration
@@ -48,7 +48,7 @@ class Schedule:
     season: int
     banked: list            # [Game] played this season, before the date
     remaining: list         # [Game] still to play (scores blank)
-    source: str = "grid"    # where the rest came from: "grid" / "last season"
+    source: str = "schedule"    # where the rest came from: "schedule" / "last season"
 
 
 def season_of(league, date, base=None) -> int:
@@ -65,14 +65,14 @@ def season_of(league, date, base=None) -> int:
 def schedule(league, date, base=None) -> Schedule:
     """The season `date` is in, or the next one when its regular season is
     over: the games banked before `date`, and the rest. The rest is the
-    season's own schedule (season/schedule.py, OOTP's schedule grid) from
+    season's own schedule (season/schedule.py) from
     `date` on when it's stored, else last season's less what's banked."""
     season = season_of(league, date, base)
     played = [g for g in G.read(league, season, base) if g.game_type == G.REGULAR]
     banked = [g for g in played if g.date < date]
-    grid = [g for g in season_schedule.read(league, season, base) if g.game_type == G.REGULAR]
-    if grid:
-        return Schedule(season, banked, [g for g in grid if g.date >= date], "grid")
+    own = [g for g in season_schedule.read(league, season, base) if g.game_type == G.REGULAR]
+    if own:
+        return Schedule(season, banked, [g for g in own if g.date >= date], "schedule")
     template = [g for g in G.read(league, season - 1, base) if g.game_type == G.REGULAR]
     if not template:
         raise ValueError(f"No {season} schedule stored and no {season - 1} games to play it from.")

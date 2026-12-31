@@ -96,6 +96,13 @@ type RankedPlayer {
   statsPlusUrl: String
   "live-league snapshot only: exposed in the upcoming Rule 5 draft (null for a draft class)"
   rule5Eligible: Boolean
+  "live-league snapshot only: MLB service, years.days (4.140); null when unknown"
+  serviceTime: String
+  "live-league snapshot only: days until he's back (0 healthy, null unknown), and whether he's on the injured list"
+  injuryDays: Int
+  onIl: Boolean
+  "live-league snapshot only: his contract, or null without one (or in a snapshot from before contracts were pulled)"
+  contract: Contract
   modelScore: Float
   inGameOverall: Int
   inGamePotential: Int
@@ -185,6 +192,31 @@ type RankedPlayer {
   priority: String
   "trade-list query only: true when the player is no longer in the current snapshot"
   stale: Boolean
+}
+
+"A player's contract from the snapshot's season on. A minor-league deal has only `minor` set."
+type Contract {
+  minor: Boolean!
+  "the first season it still covers: the snapshot's, or an extension's first"
+  start: Int
+  "its last season, option years included"
+  through: Int
+  "the first season's salary, dollars"
+  salary: Float
+  "seasons left (option years included) and the salary over them"
+  years: Int
+  total: Float
+  noTrade: Boolean!
+  options: [ContractOption!]!
+  "signed, and starting after this one ends"
+  extension: Contract
+}
+
+type ContractOption {
+  season: Int
+  "TEAM | PLAYER | VESTING"
+  kind: String!
+  buyout: Float
 }
 
 """
@@ -507,7 +539,7 @@ type LeagueSeason {
   season: Int
   "games already played, banked"
   played: Int!
-  "where the rest of the schedule came from: grid (the season's own) or last season"
+  "where the rest of the schedule came from: schedule (the season's own) or last season"
   schedule: String
   sims: Int!
   format: PlayoffFormat
@@ -868,6 +900,8 @@ type Query {
   leagueTeams(leagueId: ID!): [LeagueTeam!]!
   "Distinct playing levels present in the snapshot, ordered MLB-first - the level filter's options."
   leagueLevels(leagueId: ID!): [String!]!
+  "Ids of the players on StatsPlus's trade block, pulled again when over an hour old."
+  leagueTradeBlock(leagueId: ID!): [ID!]!
   "OOTP in-game leagues present in the snapshot, biggest first - options for the league's `gameLeagueIds` config."
   leagueGameLeagues(leagueId: ID!): [GameLeagueOption!]!
   "Status of the in-flight (or last) background refresh for this league."

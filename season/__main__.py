@@ -46,7 +46,7 @@ def main(argv=None):
     banked = sum(b[0] for b in result.banked.values())
     source = sim.schedule(args.league, date, base).source
     print(f"{args.league} from {date} ({path.name}): {args.sims:,} sims, {banked} games banked, "
-          f"the rest from {'the schedule grid' if source == 'grid' else source + chr(39) + 's schedule'}; "
+          f"the rest from {'the schedule' if source == 'schedule' else source + chr(39) + 's schedule'}; "
           f"talent sd {result.talent_sd:.3f} W%, injuries {result.injury_sd:.3f}\n")
     print(report(result))
 

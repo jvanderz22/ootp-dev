@@ -478,3 +478,15 @@
   font-size: 12px;
 }
 
+/* beside the name: on StatsPlus's trade block */
+.ranked-table ::ng-deep .block-badge {
+  margin-left: 4px;
+  padding: 0 5px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  vertical-align: 1px;
+}

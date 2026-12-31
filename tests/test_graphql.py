@@ -335,6 +335,46 @@ def _seed_snapshot(league_id="yf"):
     return ctx
 
 
+def test_league_snapshot_card_status_and_trade_block(client, monkeypatch):
+    """His service time, injury and contract on the row; the trade block pulled
+    once an hour, and the stored one kept when StatsPlus is down."""
+    from league_snapshot import LeagueSnapshotContext, build_snapshot
+    from statsplus_api import StatsPlusError
+    from tests.test_league_snapshot import contract_csv, make_snapshot_csvs
+    from web import service
+
+    lid = gql(client, 'mutation { createLeague(name: "TB", leagueUrl: "yfmlb", sessionid: "s", csrftoken: "c") { id } }')[
+        "createLeague"]["id"]
+    ratings, players, teams = make_snapshot_csvs()
+    ctx = LeagueSnapshotContext(lid)
+    build_snapshot(ctx, ratings, players, teams, contracts_csv=contract_csv(
+        dict(player_id="100", is_major="1", season_year="2043", salary0="900000", years="1"),
+        dict(player_id="200", years="1")))
+    q = """query($l: ID!) { leagueSnapshotPlayers(leagueId: $l, method: "overall", groupBy: LEAGUE) { rows {
+        id serviceTime injuryDays onIl
+        contract { minor through salary years noTrade options { kind } extension { through } } } } }"""
+    rows = {r["id"]: r for r in gql(client, q, l=lid)["leagueSnapshotPlayers"]["rows"]}
+    assert rows["100"] == {
+        "id": "100", "serviceTime": "0.000", "injuryDays": 4, "onIl": False,
+        "contract": {"minor": False, "through": 2043, "salary": 900000, "years": 1, "noTrade": False,
+                     "options": [], "extension": None}}
+    assert rows["200"]["contract"]["minor"] is True and rows["200"]["injuryDays"] == 0
+
+    pulls = []
+
+    def fetch(url, auth):
+        pulls.append(url)
+        if len(pulls) > 1:
+            raise StatsPlusError("down")
+        return ["100"]
+
+    monkeypatch.setattr(service, "fetch_trade_block", fetch)
+    block = lambda: gql(client, "query($l: ID!) { leagueTradeBlock(leagueId: $l) }", l=lid)["leagueTradeBlock"]
+    assert block() == ["100"] and block() == ["100"] and len(pulls) == 1
+    monkeypatch.setattr(service, "_TRADE_BLOCK_AGE", service.timedelta(0))
+    assert block() == ["100"] and len(pulls) == 2
+
+
 def test_league_snapshot_queries(client):
     made = gql(
         client,

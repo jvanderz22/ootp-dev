@@ -224,6 +224,9 @@
                 (click)="onNameTap(p, $event)"
               >
                 {{ cellText(c, cv) }}
+                @if (onBlock(p)) {
+                  <span class="block-badge" title="On the trade block">{{ isNarrow() ? 'TB' : 'Block' }}</span>
+                }
                 @if (p.priority) {
                   <span [class]="'prio prio-' + p.priority.toLowerCase()"
                     [title]="p.priority + ' priority'">{{ priorityLabel(p) }}</span>

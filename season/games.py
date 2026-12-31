@@ -69,11 +69,13 @@ def _int(value, default=0) -> int:
         return default
 
 
-def parse(text: str) -> list:
-    """Played games from `/gamehistory/` CSV text, sides named, oldest first."""
+def parse(text: str, unplayed: bool = False) -> list:
+    """Games from `/gamehistory/` CSV text (or `/schedule/`'s, the same
+    columns), sides named, oldest first: the played ones, or with `unplayed`
+    every one (scores 0 until it's played)."""
     games = []
     for r in csv.DictReader(io.StringIO(text)):
-        if r.get("played", "1") != "1" or not r.get("date"):
+        if not r.get("date") or not (unplayed or r.get("played", "1") == "1"):
             continue
         games.append(Game(
             game_id=r["game_id"], date=r["date"][:10], game_type=_int(r["game_type"]),

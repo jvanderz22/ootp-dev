@@ -175,6 +175,11 @@ The game log (checked live 2026-12-05):
     163 on opening day, but no opponents.
   - The website's pages (`/team/53?page=schedule`) answer automated
     fetches with 403, and getting around the bot filter isn't on.
+- **The schedule API (2026-12-30) replaced the grid below:**
+  `/api/schedule/` has every game of the loaded season, played or not, with
+  its real `game_type`. yfmlb 2043 comes back the same: 480 spring games and
+  2,592 regular-season ones. `season/schedule.py` reads it now and stores
+  the same file.
 - **The schedule grid (your find, 2026-12-05):** OOTP's own HTML reports
   on StatsPlus are public static files, and
   `reports/news/html/leagues/league_<lid>_schedule_grid.html` has the whole

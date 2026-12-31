@@ -25,6 +25,7 @@ import {
   RankedQuery,
   TradePriority,
 } from '../../core/api.types';
+import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { TradeListStore } from '../../core/trade-list-store';
 import { Viewport } from '../../core/viewport';
 import { EngineService } from '../../core/engine';
@@ -137,6 +138,13 @@ export class RankedTableComponent {
   /** Offer the Compare view (each engine's score and rank) — off where the
    *  container doesn't fetch the comparison fields (Trade Targets). */
   readonly compareView = input(true);
+
+  /** The league shell's store, for its trade block; absent outside it. */
+  private readonly league = inject(LeagueSnapshotStore, { optional: true });
+
+  protected onBlock(p: RankedPlayerRow): boolean {
+    return this.league?.tradeBlock().has(p.id) ?? false;
+  }
 
   readonly queryChange = output<RankedQuery>();
   readonly loadMore = output<void>();

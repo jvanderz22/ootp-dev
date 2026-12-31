@@ -249,7 +249,7 @@ def fit(logs, opening, source="") -> Rates:
 
 
 def opening_days(league_id, base=None) -> dict:
-    """{season: opening day} from the game log, else the schedule grid."""
+    """{season: opening day} from the game log, else the schedule."""
     from season import games as G
     from season import schedule as season_schedule
 

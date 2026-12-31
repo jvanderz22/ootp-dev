@@ -129,6 +129,23 @@ export type LeagueGroupBy = 'LEAGUE' | 'ORG' | 'TEAM';
 export const LEAGUE_RANKING_METHODS = ['overall', 'potential'] as const;
 export type LeagueRankingMethod = (typeof LEAGUE_RANKING_METHODS)[number];
 
+export interface ContractTerms {
+  /** a minor-league deal: nothing else is set */
+  minor: boolean;
+  start: number | null;
+  through: number | null;
+  salary: number | null;
+  /** seasons left, option years included, and the salary over them */
+  years: number | null;
+  total: number | null;
+  noTrade: boolean;
+  options: { season: number | null; kind: 'TEAM' | 'PLAYER' | 'VESTING'; buyout: number | null }[];
+}
+
+export interface Contract extends ContractTerms {
+  extension: ContractTerms | null;
+}
+
 export interface RankedPlayer {
   rank: number;
   id: string;
@@ -148,6 +165,14 @@ export interface RankedPlayer {
   statsPlusUrl: string | null;
   /** live-league snapshot only: exposed in the upcoming Rule 5 draft */
   rule5Eligible: boolean | null;
+  /** live-league snapshot only: MLB service, years.days ("4.140") */
+  serviceTime: string | null;
+  /** live-league snapshot only: days until he's back (0 healthy), and
+   *  whether he's on the injured list */
+  injuryDays: number | null;
+  onIl: boolean | null;
+  /** live-league snapshot only: null without one */
+  contract: Contract | null;
   modelScore: number | null;
   inGameOverall: number | null;
   inGamePotential: number | null;
@@ -761,7 +786,7 @@ export interface LeagueSeason {
   leagueDate: string | null;
   season: number | null;
   played: number;
-  /** 'grid' (the season's own schedule) or 'last season' */
+  /** 'schedule' (the season's own) or 'last season' */
   schedule: string | null;
   sims: number;
   format: PlayoffFormat | null;

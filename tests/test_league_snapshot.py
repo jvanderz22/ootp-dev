@@ -41,7 +41,7 @@ RATINGS_HEADER = (
 PLAYERS_HEADER = [
     "ID", "First Name", "Last Name", "Team ID", "Parent Team ID", "Level", "Pos",
     "Role", "Age", "Organization ID", "League ID", "bats", "throws",
-    "mlb_service_years", "pro_service_years", "pro_service_days", "last_team_id",
+    "mlb_service_years", "mlb_service_days", "pro_service_years", "pro_service_days", "last_team_id",
     "draft_eligible", "is_on_secondary", "years_protected_from_rule_5",
     "nation_id", "free_agent",
     "is_active", "is_on_dl", "is_on_dl60", "injury_is_injured", "injury_left",
@@ -129,6 +129,58 @@ def make_snapshot_csvs():
         _csv(PLAYERS_HEADER, players),
         TEAMS_CSV,
     )
+
+
+CONTRACT_HEADER = (
+    "player_id,team_id,is_major,no_trade,last_year_team_option,last_year_player_option,"
+    "last_year_vesting_option,next_last_year_team_option,next_last_year_player_option,"
+    "next_last_year_vesting_option,season_year," + ",".join(f"salary{i}" for i in range(15))
+    + ",years,current_year,next_last_year_option_buyout,last_year_option_buyout"
+).split(",")
+
+
+def contract_csv(*rows):
+    return _csv(CONTRACT_HEADER, [{**dict.fromkeys(CONTRACT_HEADER, "0"), **r} for r in rows])
+
+
+def test_service_time_reads_the_days_as_a_career_total():
+    st = league_snapshot.service_time
+    assert st("12", "2067") == "12.003"
+    assert st("0", "77") == "0.077"
+    assert st("16", "2413") == "16"      # an overseas league's shorter seasons
+    assert st("3", "") is None and st("", "") is None
+
+
+def test_contracts_join_what_is_left_and_the_extension(snapshot_csvs):
+    contracts = contract_csv(
+        # year 2 of 4 (0-based), the last a club option
+        dict(player_id="100", is_major="1", no_trade="1", last_year_team_option="1", season_year="2042",
+             salary0="20000000", salary1="21000000", salary2="22000000", salary3="23000000",
+             years="4", current_year="1", last_year_option_buyout="3500000"),
+        dict(player_id="200", years="1"),            # a minor-league deal
+        dict(player_id="999", is_major="1"),         # the usual blank row
+    )
+    extensions = contract_csv(
+        dict(player_id="100", is_major="1", season_year="2046", salary0="25000000", salary1="25000000",
+             years="2", last_year_player_option="1"),
+        dict(player_id="200", is_major="1"),
+    )
+    by_id = league_snapshot.contracts_by_id(contracts, extensions)
+    assert by_id["100"] == {
+        "minor": False, "start": 2043, "through": 2045, "salary": 21000000, "years": 3, "total": 66000000,
+        "no_trade": True, "options": [{"season": 2045, "kind": "TEAM", "buyout": 3500000}],
+        "extension": {"minor": False, "start": 2046, "through": 2047, "salary": 25000000, "years": 2,
+                      "total": 50000000, "no_trade": False,
+                      "options": [{"season": 2047, "kind": "PLAYER", "buyout": None}]},
+    }
+    assert by_id["200"]["minor"] and set(by_id) == {"100", "200"}
+    # an extension that has already started is a leftover
+    stale = contract_csv(dict(player_id="100", is_major="1", season_year="2043", salary0="1", years="1"))
+    assert "extension" not in league_snapshot.contracts_by_id(contracts, stale)["100"]
+
+    rows = {r["ID"]: r for r in join_rows(*snapshot_csvs, contracts, extensions)}
+    assert '"through":2045' in rows["100"]["contract"]
+    assert all(r["contract"] == "" for r in join_rows(*snapshot_csvs))
 
 
 @pytest.fixture

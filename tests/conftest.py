@@ -28,6 +28,8 @@ def data_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     # context.default_base_dir() reads the env each call, nothing to reload
     _reset_process_state()
+    # a league refresh also pulls the trade block: never from a test
+    monkeypatch.setattr("web.service.fetch_trade_block", lambda url, auth: [])
     yield tmp_path
     import db
 

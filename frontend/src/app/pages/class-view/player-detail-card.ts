@@ -13,6 +13,7 @@ import {
   TRADE_PRIORITIES,
   TradePriority,
 } from '../../core/api.types';
+import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { TradeListStore } from '../../core/trade-list-store';
 import {
   battingComponents,
@@ -22,6 +23,8 @@ import {
   hasModifiers,
   ledgerStat,
   batsThrows,
+  contractSummary,
+  injuryTag,
   bioRows,
   makeupRows,
   modifierGroup,
@@ -40,6 +43,7 @@ import {
   typeSeverity,
   valueBuild,
 } from '../../core/player-stats';
+import { TipComponent } from '../tip';
 import { CEILING_TITLE } from '../../core/ranked-columns';
 
 /** The expanded-row content (and, on phones, the full-screen panel's). Under
@@ -48,7 +52,7 @@ import { CEILING_TITLE } from '../../core/ranked-columns';
  *  ratings. Legacy keeps its model-score column. */
 @Component({
   selector: 'app-player-detail-card',
-  imports: [DecimalPipe, PercentPipe, NgTemplateOutlet, FormsModule, TagModule, PanelModule, TooltipModule],
+  imports: [DecimalPipe, PercentPipe, NgTemplateOutlet, FormsModule, TagModule, PanelModule, TooltipModule, TipComponent],
   templateUrl: './player-detail-card.html',
   styleUrl: './player-detail-card.scss',
 })
@@ -99,6 +103,9 @@ export class PlayerDetailCardComponent {
   protected readonly draftRank = signal<number | null>(null);
 
   private readonly api = inject(ApiService);
+  /** The league shell's store; absent outside it. */
+  private readonly league = inject(LeagueSnapshotStore, { optional: true });
+  protected readonly onBlock = computed(() => this.league?.tradeBlock().has(this.player().id) ?? false);
   /** How the score was built — fetched when the card opens, not shipped with
    *  every table row. Null while loading (those sections just stay hidden). */
   protected readonly breakdown = signal<ScoreBreakdown | null>(null);
@@ -309,6 +316,8 @@ export class PlayerDetailCardComponent {
   protected readonly typeSeverity = typeSeverity;
 
   protected readonly bioRows = bioRows;
+  protected readonly contractSummary = contractSummary;
+  protected readonly injuryTag = injuryTag;
   protected readonly makeupRows = makeupRows;
   protected readonly battingSkillRows = battingSkillRows;
   protected readonly speedRows = speedRows;

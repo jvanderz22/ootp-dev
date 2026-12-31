@@ -348,6 +348,8 @@ def fake_statsplus(monkeypatch):
     monkeypatch.setattr("league_snapshot.fetch_ratings", fetch("ratings", ratings))
     monkeypatch.setattr("league_snapshot.fetch_players", fetch("players", players))
     monkeypatch.setattr("league_snapshot.fetch_teams", fetch("teams", teams))
+    monkeypatch.setattr("league_snapshot.fetch_contracts", fetch("contracts", ""))
+    monkeypatch.setattr("league_snapshot.fetch_contract_extensions", fetch("extensions", ""))
     monkeypatch.setattr("league_snapshot.fetch_league_date", fake_date)
     monkeypatch.setattr("web.service.fetch_league_date", fake_date)
     return state

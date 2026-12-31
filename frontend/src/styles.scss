@@ -172,9 +172,18 @@ a { color: var(--accent); }
 
 /* phones: the ranked table's full-screen player panel (a p-drawer appended to
    <body>, so it's styled here rather than in ranked-table.scss) */
-/* the Roster page's card opens as a side panel on desktop (full screen on a
-   phone, like the ranked table's) */
-.p-drawer-right.roster-panel { width: min(680px, 92vw); }
+/* the Roster and Moves pages' card (pages/player-modal.ts): a modal, full
+   screen on a phone like the ranked table's */
+.player-dialog.p-dialog { width: min(1080px, 94vw); max-height: 92vh; }
+.player-dialog .p-dialog-header { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.player-dialog .p-dialog-title { font-size: 17px; }
+.player-dialog .p-dialog-content { padding: 8px 16px 16px; }
+.player-dialog .p-dialog-footer { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+.player-dialog .p-dialog-footer .panel-actions { flex: 1; }
+@media (max-width: 640px) {
+  .player-dialog.p-dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: none; border-radius: 0; }
+  .player-dialog .p-dialog-content { flex: 1; }
+}
 
 .player-panel .p-drawer-header {
   padding: 12px 16px;

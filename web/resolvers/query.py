@@ -123,6 +123,11 @@ async def resolve_league_levels(_, __, league_id):
     return await _off_loop(service.list_league_levels, league_id)
 
 
+@query.field("leagueTradeBlock")
+async def resolve_league_trade_block(_, __, league_id):
+    return await _off_loop(service.league_trade_block, league_id)
+
+
 @query.field("leagueGameLeagues")
 async def resolve_league_game_leagues(_, __, league_id):
     return await _off_loop(service.list_league_game_leagues, league_id)

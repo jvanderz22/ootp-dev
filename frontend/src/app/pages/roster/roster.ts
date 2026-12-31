@@ -1,17 +1,13 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DecimalPipe, NgTemplateOutlet, PercentPipe } from '@angular/common';
-import { DrawerModule } from 'primeng/drawer';
 
 import { ApiService } from '../../core/api';
-import { RankedPlayer, Roster, RosterArm, RosterBench, RosterLineup, RosterOrder, RosterPlayer } from '../../core/api.types';
+import { Roster, RosterArm, RosterBench, RosterLineup, RosterOrder, RosterPlayer } from '../../core/api.types';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { routeParam } from '../../core/route-param';
-import { abbreviatePlayerName } from '../../core/player-stats';
-import { TradeListStore } from '../../core/trade-list-store';
 import { Viewport } from '../../core/viewport';
-import { PlayerDetailCardComponent } from '../class-view/player-detail-card';
-import { PlayerCompareComponent } from '../player-compare';
+import { PlayerModalComponent } from '../player-modal';
 import { TabItem, TabsComponent } from '../tabs';
 
 const HAND_TABS: TabItem[] = [
@@ -27,7 +23,7 @@ const HAND_TABS: TabItem[] = [
  * (plans/roster-moves-plan.md).
  * The two lineups, a bench covering the rest days, the rotation, the bullpen
  * by leverage, and the next man up at each spot. A minor leaguer carries his
- * level as a badge, so a call-up stands out; a row opens the player's card.
+ * level as a badge, so a call-up stands out; a name opens the player's card.
  *
  * Phones: the lineups are two tabs, and each table keeps its key columns with
  * the rest on a line under the name.
@@ -38,7 +34,7 @@ const HAND_TABS: TabItem[] = [
  */
 @Component({
   selector: 'app-roster',
-  imports: [DecimalPipe, PercentPipe, NgTemplateOutlet, RouterLink, DrawerModule, PlayerDetailCardComponent, PlayerCompareComponent, TabsComponent],
+  imports: [DecimalPipe, PercentPipe, NgTemplateOutlet, RouterLink, PlayerModalComponent, TabsComponent],
   host: { '(document:click)': 'closeTip()' },
   templateUrl: './roster.html',
   styleUrl: './roster.scss',
@@ -47,7 +43,6 @@ export class RosterPage {
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   protected readonly store = inject(LeagueSnapshotStore);
-  protected readonly tradeStore = inject(TradeListStore);
   protected readonly narrow = inject(Viewport).narrow;
 
   protected readonly leagueId = routeParam(this.route, 'id');
@@ -110,10 +105,6 @@ export class RosterPage {
   protected lastName(name: string): string {
     return name.split(' ').slice(-1)[0];
   }
-
-  /** The card's player, and the one being looked up for it. */
-  protected readonly panelPlayer = signal<RankedPlayer | null>(null);
-  protected readonly opening = signal<string | null>(null);
 
   private loadedKey: string | null = null;
 
@@ -195,59 +186,5 @@ export class RosterPage {
 
   protected isMinors(p: RosterPlayer): boolean {
     return !!p.level && p.level !== 'MLB';
-  }
-
-  /** Open a player's card: his row in the org's current ranking. */
-  protected async open(p: RosterPlayer): Promise<void> {
-    if (this.opening()) return;
-    this.opening.set(p.id);
-    this.error.set(null);
-    try {
-      const row = await this.api.leagueSnapshotPlayer(this.leagueId(), 'overall', p.id);
-      if (row) this.panelPlayer.set(row);
-      else this.error.set(`${p.name} isn't in the current ranking.`);
-    } catch (e) {
-      this.error.set((e as Error).message);
-    } finally {
-      this.opening.set(null);
-    }
-  }
-
-  protected closePanel(): void {
-    this.panelPlayer.set(null);
-  }
-
-  // ------------------------------------------------------------------ compare
-  /** The panel's compare picks: the first waits in the bar while another
-   *  player's card is opened; picking him opens the comparison. */
-  protected readonly compareSel = signal<RankedPlayer[]>([]);
-  protected readonly compareOpen = signal(false);
-
-  protected isPicked(p: RankedPlayer): boolean {
-    return this.compareSel().some((x) => x.id === p.id);
-  }
-
-  protected compareFromPanel(p: RankedPlayer): void {
-    if (this.isPicked(p)) {
-      this.unpick(p);
-      return;
-    }
-    const pending = this.compareSel().length === 1;
-    this.compareSel.set([...this.compareSel(), p].slice(-2));
-    this.closePanel();
-    if (pending) this.compareOpen.set(true);
-  }
-
-  protected unpick(p: RankedPlayer): void {
-    this.compareSel.set(this.compareSel().filter((x) => x.id !== p.id));
-  }
-
-  protected clearCompare(): void {
-    this.compareSel.set([]);
-    this.compareOpen.set(false);
-  }
-
-  protected shortName(p: RankedPlayer): string {
-    return abbreviatePlayerName(p.name);
   }
 }

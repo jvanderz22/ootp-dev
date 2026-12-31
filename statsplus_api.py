@@ -348,8 +348,8 @@ def fetch_players(league_url: str, auth, timeout: float = 60.0) -> str:
 
 def fetch_game_history(league_url: str, auth, year=None, timeout: float = 120.0) -> str:
     """Raw CSV text from `GET /api/gamehistory/`: big-league games played,
-    every season or one `year`. No unplayed games, by any filter (checked
-    live 2026-12-05). One request every 5 minutes per team: an early one
+    every season or one `year`. No unplayed games (`fetch_schedule` has
+    those). One request every 5 minutes per team: an early one
     comes back as "Request too soon" text, which parses to no games.
     `runs0` / `starter0` are the AWAY club's and `runs1` / `starter1` the
     home club's (the wiki agrees; the public client's notes have it
@@ -358,26 +358,36 @@ def fetch_game_history(league_url: str, auth, year=None, timeout: float = 120.0)
     return _get_api_text(_api_url(league_url, "gamehistory"), auth, params=params, timeout=timeout)
 
 
-def schedule_grid_url(league_url: str, league_id) -> str:
-    """OOTP's HTML report of the season's schedule, as StatsPlus hosts it:
-    one row a date, one column a club (season.schedule)."""
-    return (normalize_league_url(league_url).rstrip("/")
-            + f"/reports/news/html/leagues/league_{int(league_id)}_schedule_grid.html")
+def fetch_schedule(league_url: str, auth, lid=None, timeout: float = 60.0) -> str:
+    """Raw CSV text from `GET /api/schedule/`: every game of the season loaded
+    in OOTP, played or not (`played`), in `/gamehistory/`'s columns, spring
+    training and the all-star game included (`game_type`). No year parameter
+    and no rate limit. `game_id` isn't `/gamehistory/`'s."""
+    params = {"lid": int(lid)} if lid is not None else None
+    return _get_api_text(_api_url(league_url, "schedule"), auth, params=params, timeout=timeout)
 
 
-def fetch_schedule_grid(league_url: str, league_id, timeout: float = 60.0) -> str:
-    """The schedule grid's HTML. A public static page: no auth is sent."""
-    import httpx
+def fetch_contracts(league_url: str, auth, timeout: float = 60.0) -> str:
+    """Raw CSV text from `GET /api/contract/` (one row per player, most of
+    them blank; see `league_snapshot.contract_terms`)."""
+    return _get_api_text(_api_url(league_url, "contract"), auth, timeout=timeout)
 
-    url = schedule_grid_url(league_url, league_id)
+
+def fetch_contract_extensions(league_url: str, auth, timeout: float = 60.0) -> str:
+    """Raw CSV text from `GET /api/contractextension/`: signed extensions that
+    start in a later season, in `/contract/`'s columns."""
+    return _get_api_text(_api_url(league_url, "contractextension"), auth, timeout=timeout)
+
+
+def fetch_trade_block(league_url: str, auth, timeout: float = 30.0) -> list:
+    """Player ids (strings) on the league's trade block, `GET /api/tradeblock/`.
+    It can change at any time, not just with the game date; a league with no
+    trade block answers the same as an empty one."""
+    body = _get_api_text(_api_url(league_url, "tradeblock"), auth, timeout=timeout)
     try:
-        resp = httpx.get(url, headers={"User-Agent": _USER_AGENT, "Accept": "text/html"},
-                         timeout=timeout, follow_redirects=True)
-    except httpx.HTTPError as exc:
-        raise StatsPlusError(f"Couldn't reach {url}: {exc}") from exc
-    if resp.status_code != 200:
-        raise StatsPlusError(f"{url} answered HTTP {resp.status_code}.")
-    return resp.text
+        return [str(i) for i in json.loads(body)["player_ids"]]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise StatsPlusError(f"Unexpected trade block response: {body.strip()[:160]!r}") from exc
 
 
 def fetch_league_date(league_url: str, auth, timeout: float = 30.0) -> str:

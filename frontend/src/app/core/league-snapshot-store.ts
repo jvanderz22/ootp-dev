@@ -24,6 +24,9 @@ export class LeagueSnapshotStore {
   readonly phase = signal<string | null>(null);
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
+  /** Ids of the players on StatsPlus's trade block. Loaded on its own, so a
+   *  slow StatsPlus never holds up a table; its badges fill in after. */
+  readonly tradeBlock = signal<ReadonlySet<string>>(new Set());
 
   private leagueId = '';
   private destroyed = false;
@@ -47,6 +50,8 @@ export class LeagueSnapshotStore {
     this.leagueId = leagueId;
     this.error.set(null);
     this.notice.set(null);
+    this.tradeBlock.set(new Set());
+    void this.loadTradeBlock(leagueId);
     const inflight = await this.api.leagueRefreshStatus(leagueId).catch(() => null);
     if (inflight?.state === 'running') {
       await this.trackRefresh(leagueId, inflight);
@@ -80,6 +85,11 @@ export class LeagueSnapshotStore {
     if (!this.leagueId) return;
     const s = await this.api.leagueSnapshot(this.leagueId).catch(() => null);
     if (s) this.snapshot.set(s);
+  }
+
+  private async loadTradeBlock(id: string): Promise<void> {
+    const ids = await this.api.leagueTradeBlock(id).catch(() => null);
+    if (ids && id === this.leagueId) this.tradeBlock.set(new Set(ids));
   }
 
   private async gateOnFreshness(id: string): Promise<void> {
@@ -139,6 +149,7 @@ export class LeagueSnapshotStore {
         this.notice.set(null);
       } else if (status.state === 'done') {
         this.snapshot.set(status.snapshot);
+        void this.loadTradeBlock(id);
         this.notice.set(null);
       }
       return status;

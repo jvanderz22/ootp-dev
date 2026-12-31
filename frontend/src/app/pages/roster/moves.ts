@@ -1,12 +1,13 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 
 import { ApiService } from '../../core/api';
 import { RosterMove, RosterMoves, RosterPlayer } from '../../core/api.types';
 import { LeagueSnapshotStore } from '../../core/league-snapshot-store';
 import { routeParam } from '../../core/route-param';
 import { Viewport } from '../../core/viewport';
+import { PlayerModalComponent } from '../player-modal';
 
 const SIDES: { side: RosterMove['side']; label: string }[] = [
   { side: 'hitters', label: 'Hitters' },
@@ -23,9 +24,17 @@ const SIDES: { side: RosterMove['side']; label: string }[] = [
  */
 @Component({
   selector: 'app-roster-moves',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, NgTemplateOutlet, PlayerModalComponent],
   template: `
     @if (error()) { <p class="error">{{ error() }}</p> }
+    <app-player-modal #card [leagueId]="leagueId()" />
+
+    <ng-template #outCell let-m>
+      @if (m.out; as o) {
+        <button type="button" class="name" [class.busy]="card.opening() === o.id" (click)="card.open(o)">{{ o.name }}</button>
+      } @else { open spot }
+    </ng-template>
+
     @if (loading() && !data()) { <p class="muted">Finding moves…</p> }
     @if (!loading() && !data() && !error() && !store.refreshing()) {
       <p class="muted">No snapshot yet — refresh from StatsPlus.</p>
@@ -63,13 +72,13 @@ const SIDES: { side: RosterMove['side']; label: string }[] = [
                     <td class="n muted">{{ i + 1 }}</td>
                     <td class="player">
                       <span class="who">
-                        <span class="nm">{{ m.player.name }}</span>
+                        <button type="button" class="name" [class.busy]="card.opening() === m.player.id" (click)="card.open(m.player)">{{ m.player.name }}</button>
                         @if (isMinors(m.player)) { <span class="lev">{{ m.player.level }}</span> }
                         @if (m.needsFortyMan) { <span class="chip" title="Needs a 40-man spot">40-man</span> }
                       </span>
-                      @if (narrow()) { <span class="sub">for {{ outName(m) }}</span> }
+                      @if (narrow()) { <span class="sub">for <ng-container *ngTemplateOutlet="outCell; context: { $implicit: m }" /></span> }
                     </td>
-                    @if (!narrow()) { <td class="out">{{ outName(m) }}</td> }
+                    @if (!narrow()) { <td class="out"><ng-container *ngTemplateOutlet="outCell; context: { $implicit: m }" /></td> }
                     <td class="num net">+{{ m.war | number: '1.1-1' }}</td>
                     @if (!narrow()) { <td class="num muted">{{ m.total | number: '1.1-1' }}</td> }
                   </tr>
@@ -101,7 +110,19 @@ const SIDES: { side: RosterMove['side']; label: string }[] = [
     .player { width: 60%; max-width: 0; }
     .out { width: 40%; max-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-dim); }
     .who { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
-    .nm { overflow: hidden; text-overflow: ellipsis; }
+    .name {
+      max-width: 100%;
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .name:hover:not(:disabled) { background: none; color: var(--accent); text-decoration: underline; }
+    .name.busy { opacity: 0.5; }
     .lev, .chip {
       flex: none;
       padding: 0 5px;
@@ -180,9 +201,5 @@ export class MovesPage {
 
   protected isMinors(p: RosterPlayer): boolean {
     return !!p.level && p.level !== 'MLB';
-  }
-
-  protected outName(m: RosterMove): string {
-    return m.out ? m.out.name : 'open spot';
   }
 }

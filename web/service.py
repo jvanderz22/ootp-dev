@@ -39,6 +39,7 @@ from statsplus_api import (
     StatsPlusError,
     fetch_draft_picks,
     fetch_league_date,
+    fetch_trade_block,
     normalize_league_url,
     refresh_token,
     statsplus_player_url,
@@ -248,6 +249,10 @@ def _player_payload(rank, row, drafted_info, game_player=None, source=None):
         "team": None,
         "level": None,
         "stats_plus_url": None,
+        "service_time": None,
+        "injury_days": None,
+        "on_il": None,
+        "contract": None,
     }
     for field in _FLOAT_FIELDS:
         payload[field] = _to_number(row.get(field))
@@ -1237,7 +1242,7 @@ def solve_league_rosters(league_id: str, view: str = "best", on_progress=None):
 # ------------------------------------------------------------------ season sim
 # plans/season-sim-plan.md. Each club's run profile comes out of the Best 26
 # solve (season-teams.json, written with its Roster pages); the sims run on
-# the Simulate button - this season's games and its schedule grid pulled,
+# the Simulate button - this season's games and its schedule pulled,
 # then 10,000 seasons, a few seconds - and are kept in season.json, stamped
 # like the league solve plus the season code and the playoff format.
 _SEASON_TEAMS_FILE = "season-teams.json"
@@ -1415,14 +1420,14 @@ def _pull_season_games(lg, year, progress) -> None:
 
 
 def _pull_schedule(lg, season, progress) -> None:
-    """The season's schedule grid; the sim falls back to last season's
+    """The season's schedule; the sim falls back to last season's
     schedule without it."""
     from season import schedule as season_schedule
 
     progress("Pulling schedule…")
     try:
         season_schedule.pull(lg, season)
-    except (StatsPlusError, season_schedule.GridError, OSError, ValueError) as exc:
+    except (StatsPlusError, season_schedule.ScheduleError, OSError, ValueError) as exc:
         print(f"[season schedule {lg['id']} {season}] {exc}", flush=True)
 
 
@@ -1654,6 +1659,10 @@ def _snapshot_meta(r, team_names) -> dict:
         "team": team_names.get(team_id) or None,
         "level": r.get("Lev") or None,
         "rule_5_eligible": r.get("rule_5_eligible") == "1",
+        "service_time": league_snapshot.service_time(r.get("mlb_service_years"), r.get("mlb_service_days")),
+        "injury_days": _to_int(r.get("injury_days")),
+        "on_il": r.get("on_il") == "1",
+        "contract": json.loads(r["contract"]) if r.get("contract") else None,
     }
 
 
@@ -1665,6 +1674,8 @@ def _league_row_payload(rank, row, game_player, meta, league_url, source) -> dic
     payload["team"] = meta.get("team")
     payload["level"] = meta.get("level")
     payload["rule_5_eligible"] = meta.get("rule_5_eligible", False)
+    for field in ("service_time", "injury_days", "on_il", "contract"):
+        payload[field] = meta.get(field)
     payload["stats_plus_url"] = statsplus_player_url(league_url, row["id"])
     return payload
 
@@ -1784,6 +1795,48 @@ def league_snapshot_players_page(
 
         rows = model_compare.with_comparison(rows, league_id=league_id, method=method)
     return _filter_sort_page(rows, filter, sort, page, page_size, all_rows)
+
+
+# StatsPlus's trade block changes whenever a GM edits it, not with the game
+# date, so it's kept apart from the snapshot and pulled again once it's this
+# old (the badge on the player tables).
+_TRADE_BLOCK_FILE = "trade-block.json"
+_TRADE_BLOCK_AGE = timedelta(hours=1)
+
+
+def _pull_trade_block(lg, ctx) -> "list | None":
+    """Pull and store the league's trade block. None when StatsPlus can't say."""
+    try:
+        ids = fetch_trade_block(lg["league_url"], leagues.statsplus_auth(lg))
+    except (StatsPlusError, StatsPlusAuthError) as exc:
+        print(f"[trade block {lg['id']}] {exc}", flush=True)
+        return None
+    path = ctx.snapshot_dir / _TRADE_BLOCK_FILE
+    tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
+    tmp.write_text(json.dumps({"fetched_at": _now_iso(), "player_ids": ids}))
+    tmp.replace(path)
+    return ids
+
+
+def league_trade_block(league_id: str) -> list:
+    """Ids of the players on the league's trade block: the stored one while
+    it's fresh, else pulled (the stored one again if that fails)."""
+    lg, ctx = _league_ctx(league_id)
+    if not ctx.data_file.exists():
+        return []
+    stored, age = [], None
+    try:
+        hit = json.loads((ctx.snapshot_dir / _TRADE_BLOCK_FILE).read_text())
+        stored = hit["player_ids"]
+        age = datetime.now(timezone.utc) - datetime.fromisoformat(hit["fetched_at"])
+    except (OSError, ValueError, KeyError):
+        pass
+    if age is not None and age < _TRADE_BLOCK_AGE:
+        return stored
+    if not lg.get("league_url") or not leagues.has_statsplus_auth(lg):
+        return stored
+    pulled = _pull_trade_block(lg, ctx)
+    return stored if pulled is None else pulled
 
 
 def league_snapshot_player(league_id: str, method: str, player_id):
@@ -2402,6 +2455,7 @@ def _refresh_league_snapshot_sync(league_id: str):
         lg, auth=leagues.statsplus_auth(lg), on_phase=_phase
     )
     _evict_league_payload_cache(league_id)
+    _pull_trade_block(lg, ctx)
     total = league_snapshot_payload(league_id).get("player_count") or 0
     # Score both rankings now, inside this background job, so the league overview
     # only ever reads a stored run and never blocks a request on a full model run.

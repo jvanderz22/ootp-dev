@@ -10,6 +10,12 @@
     @if (p.drafted) {
       <p-tag value="Drafted" severity="danger" />
     }
+    @if (injuryTag(p); as inj) {
+      <app-tip class="inj-tag" [text]="inj.tip"><p-tag [value]="inj.label" severity="warn" /></app-tip>
+    }
+    @if (onBlock()) {
+      <p-tag value="Trade block" severity="info" />
+    }
     <span class="dh-facts">{{ facts() }}</span>
     @if (orgLine(); as ol) {
       <span class="muted">{{ ol }}</span>
@@ -163,6 +169,21 @@
             <div class="stat">
               <span>{{ m[0] }}</span
               ><b>{{ m[1] }}</b>
+            </div>
+          }
+          @if (p.serviceTime) {
+            <div class="stat">
+              <span>MLS</span><b>{{ p.serviceTime }}</b>
+            </div>
+          }
+          @if (contractSummary(p); as c) {
+            <div class="stat">
+              <span>Contract</span>
+              @if (c.tip) {
+                <b><app-tip class="contract" [text]="c.tip"><span class="tipped">{{ c.label }}</span></app-tip></b>
+              } @else {
+                <b>{{ c.label }}</b>
+              }
             </div>
           }
           @if (p.demand) {

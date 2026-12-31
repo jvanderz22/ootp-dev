@@ -25,6 +25,7 @@ import {
   LEAGUE_SNAPSHOT,
   LEAGUE_SNAPSHOT_PLAYER,
   LEAGUE_SNAPSHOT_PLAYERS,
+  LEAGUE_TRADE_BLOCK,
   LEAGUE_VIEW_DETAIL,
   LEAGUES,
   PLAYER_BREAKDOWN,
@@ -651,6 +652,22 @@ export class ApiService {
         }),
       );
       return res.data!.leagueSnapshotPlayer;
+    } catch (e) {
+      unwrap(e);
+    }
+  }
+
+  /** Ids of the players on the league's trade block. */
+  async leagueTradeBlock(leagueId: string): Promise<string[]> {
+    try {
+      const res = await firstValueFrom(
+        this.apollo.query<{ leagueTradeBlock: string[] }>({
+          query: LEAGUE_TRADE_BLOCK,
+          variables: { leagueId },
+          fetchPolicy: 'network-only',
+        }),
+      );
+      return res.data!.leagueTradeBlock;
     } catch (e) {
       unwrap(e);
     }

@@ -20338,7 +20338,9 @@
  },
  "snapshot_before": null,
  "statsplus_calls": [
+  "contracts",
   "date",
+  "extensions",
   "players",
   "ratings",
   "teams"

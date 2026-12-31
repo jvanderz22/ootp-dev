@@ -182,6 +182,7 @@
 }
 .stat span { color: var(--text-dim); overflow-wrap: anywhere; }
 .stat b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat .tipped { color: inherit; text-decoration: underline dotted var(--text-dim); text-underline-offset: 3px; }
 
 /* current / potential rating triples */
 .rating-grid {

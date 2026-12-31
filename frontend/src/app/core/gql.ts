@@ -1,6 +1,20 @@
 import { gql } from '@apollo/client';
 
 const PLAYER_FIELDS = gql`
+  fragment ContractTerms on Contract {
+    minor
+    start
+    through
+    salary
+    years
+    total
+    noTrade
+    options {
+      season
+      kind
+      buyout
+    }
+  }
   fragment PlayerFields on RankedPlayer {
     rank
     id
@@ -16,6 +30,15 @@ const PLAYER_FIELDS = gql`
     level
     statsPlusUrl
     rule5Eligible
+    serviceTime
+    injuryDays
+    onIl
+    contract {
+      ...ContractTerms
+      extension {
+        ...ContractTerms
+      }
+    }
     modelScore
     inGameOverall
     inGamePotential
@@ -322,6 +345,12 @@ export const LEAGUE_SNAPSHOT_PLAYERS = gql`
         ...PlayerFields
       }
     }
+  }
+`;
+
+export const LEAGUE_TRADE_BLOCK = gql`
+  query LeagueTradeBlock($leagueId: ID!) {
+    leagueTradeBlock(leagueId: $leagueId)
   }
 `;
 

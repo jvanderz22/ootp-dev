@@ -102,43 +102,46 @@ def test_talent_spread_nets_out_luck():
     assert talent < 0.02 and abs(resid - luck) < 0.02
 
 
-GRID = """<table><tr>
-<td class="gt" align="center">M</td><td class="gt" align="center">D</td>
-<td class="gt" align="center">AAA</td><td class="gt" align="center">BBB</td>
-<td class="gt" align="center">CCC</td><td class="gt" align="center">DDD</td>
-</tr>
-<tr><td class="ge">3</td><td class="ge">30</td>
-<td class="gh"><a href="../teams/team_2.html">BBB</a></td><td class="ga"><a href="../teams/team_1.html">AAA</a></td>
-<td class="go"></td><td class="go"></td></tr>
-<tr><td class="ge">4</td><td class="ge">6</td>
-<td class="ga"><a href="../teams/team_3.html">CCC</a></td><td class="gh"><a href="../teams/team_4.html">DDD</a></td>
-<td class="gh"><a href="../teams/team_1.html">AAA</a></td><td class="ga"><a href="../teams/team_2.html">BBB</a></td></tr>
-<tr><td class="ge">7</td><td class="ge">14</td>
-<td class="gh"><a href="../teams/team_4.html">DDD</a></td><td class="go"></td>
-<td class="go"></td><td class="ga"><a href="../teams/team_1.html">AAA</a></td></tr>
-</table>"""
+def _schedule_csv(rows):
+    head = "game_id,league_id,home_team,away_team,date,game_type,played,innings,runs0,runs1,starter0,starter1\n"
+    return head + "".join(",".join(map(str, r)) + "\n" for r in rows)
 
 
-def test_schedule_grid_reads_home_and_spring_training():
+def test_schedule_keeps_unplayed_games_and_the_season_asked_for(data_dir, monkeypatch):
     from season import schedule as SC
 
-    games = SC.parse(GRID, 2043)
-    got = [(g.date, g.home, g.away, g.game_type) for g in games]
-    # a gh cell: the column's club is home; 3/30 is before the break, so spring
-    assert got == [("2043-03-30", 1, 2, SC.SPRING),
-                   ("2043-04-06", 2, 4, G.REGULAR), ("2043-04-06", 3, 1, G.REGULAR),
-                   ("2043-07-14", 1, 4, G.REGULAR)]
+    lgdata = {"leagues": [{"league_id": 9, "level": 1}],
+              "teams": [{"team_id": i, "league_id": 9, "name": n, "nickname": "", "sub_league_id": 0, "division_id": 0}
+                        for i, n in ((1, "A"), (2, "B"))]}
+    G.write_lgdata("lg", lgdata)
+    rows = [(1, 9, 1, 2, "2043-03-30", 2, 1, 9, 3, 5, 7, 8),      # spring training
+            (2, 9, 2, 1, "2043-04-06", 0, 1, 10, 2, 1, 7, 8)]     # played: the away club won
+    rows += [(n, 9, 1, 2, f"2043-{5 + n // 28:02d}-{n % 28 + 1:02d}", 0, 0, 0, 0, 0, 0, 0) for n in range(3, 110)]
+    asked = {}
 
+    def fetch(url, auth, lid=None):
+        asked["lid"] = lid
+        return _schedule_csv(rows)
 
-def test_regular_season_starts_after_the_spring_break_not_the_all_star_break():
-    from datetime import date
+    monkeypatch.setattr("statsplus_api.fetch_schedule", fetch)
+    league = {"id": "lg", "league_url": "https://statsplus.net/lg/"}
+    SC.pull(league, 2043, auth={})
+    assert asked == {"lid": 9}
+    got = SC.read("lg", 2043)
+    assert len(got) == 109 and got[0].game_type == 2
+    assert (got[1].home, got[1].away, got[1].home_runs, got[1].away_runs) == (2, 1, 1, 2)
 
-    from season import schedule as SC
+    from season import sim
 
-    days = [date(2043, 3, 30), date(2043, 3, 31), date(2043, 4, 6), date(2043, 7, 10), date(2043, 7, 15)]
-    assert SC.regular_start(days) == date(2043, 4, 6)
-    # no spring training on the grid: everything is the regular season
-    assert SC.regular_start([date(2043, 4, 6), date(2043, 4, 7), date(2043, 7, 15)]) == date(2043, 4, 6)
+    sched = sim.schedule("lg", "2043-05-10")
+    assert sched.source == "schedule" and len(sched.remaining) == 101
+    assert all(g.date >= "2043-05-10" and g.game_type == G.REGULAR for g in sched.remaining)
+
+    # the league file is in another season
+    with pytest.raises(SC.ScheduleError):
+        SC.pull(league, 2044, auth={})
+    # the game log still skips what hasn't been played
+    assert len(G.parse(_schedule_csv(rows))) == 2
 
 
 # ------------------------------------------------------------------ injuries
