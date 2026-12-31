@@ -469,6 +469,14 @@ def test_league_snapshot_queries(client):
 
     by_org = players("overall", g="ORG", gid="52")
     assert [r["id"] for r in by_org["rows"]] == ["200"]
+    # the same rows, league-wide rank included, when only the org is built
+    service._league_payload_cache.clear()
+    assert players("overall", g="ORG", gid="52") == by_org
+    assert by_org["rows"][0]["rank"] == by_id["200"]["rank"]
+    assert not service._league_payload_cache
+    assert [k[-1] for k in service._org_payload_cache] == ["52"]
+    assert players("overall", g="ORG", gid="52") == by_org  # off the org cache
+    assert players("overall", g="ORG", gid="nope")["rows"] == []
 
     by_team = players("overall", g="TEAM", gid="46")
     assert [r["id"] for r in by_team["rows"]] == ["100"]

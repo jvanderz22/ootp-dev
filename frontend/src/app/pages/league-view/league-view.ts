@@ -208,7 +208,7 @@ export class LeagueViewPage {
     if (!this.hydrated) this.hydrateFromUrl();
     this.loading.set(true);
     this.error.set(null);
-    void this.loadSystem(id);
+    this.system.set(null);
     try {
       const d = await this.whileScoring(
         id,
@@ -239,6 +239,9 @@ export class LeagueViewPage {
     } finally {
       this.loading.set(false);
     }
+    // after the table: the farm rank needs every org's rows, a slow build on a
+    // cold server that would hold the table up
+    void this.loadSystem(id);
   }
 
   /** Await `request`, and if it's still out after a second (the server is

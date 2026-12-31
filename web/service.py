@@ -864,7 +864,9 @@ def _refresh_drafted_sync(name: str):
 
 _LEAGUE_PAYLOAD_MAX = 2  # (league, method) pairs; keep memory tight on a 512MB box
 _league_payload_cache: "OrderedDict[tuple, dict]" = OrderedDict()
-_league_payload_lock = threading.Lock()
+_ORG_PAYLOAD_MAX = 8  # (league, method, engine, org) lists, ~300 rows each
+_org_payload_cache: "OrderedDict[tuple, dict]" = OrderedDict()
+_league_payload_lock = threading.Lock()  # guards both
 
 
 def _league_ctx(league_id: str):
@@ -1620,11 +1622,12 @@ def _team_display_names(ctx) -> dict:
     }
 
 
-def _snapshot_side_tables(ctx):
+def _snapshot_side_tables(ctx, org=None):
     """`(game_players_by_id, {player_id: {org_id, team_id, org, team, level}})`
-    from the stored snapshot - the scouting grid for the ratings payload plus
-    the roster/org identity shown in the league table and used by the grouping."""
-    raw = list(raw_store.snapshot_rows(ctx.league_id))
+    from the stored snapshot (one org's players with `org`) - the scouting grid
+    for the ratings payload plus the roster/org identity shown in the league
+    table and used by the grouping."""
+    raw = list(raw_store.snapshot_rows(ctx.league_id, org=org))
     game_players = GamePlayers(raw).game_players_by_id
     team_names = _team_display_names(ctx)
     meta = {r["ID"]: _snapshot_meta(r, team_names) for r in raw if r.get("ID")}
@@ -1741,6 +1744,45 @@ def _league_built_rows(league_id: str, method: str) -> list:
     return built
 
 
+def _league_org_rows(league_id: str, method: str, org_id: str) -> list:
+    """One org's rows of the league ranking, league-wide ranks included. Served
+    from the built-rows cache when it is warm; otherwise only the org's own
+    payloads are built (and kept, for the next sort or page), so a cold process
+    doesn't build all ~11k to show ~300. A stale run falls back to the full
+    build (which re-scores it)."""
+    lg, ctx = _league_ctx(league_id)
+    key = (league_id, method, ranking_engine.current())
+    stamp = _league_run_stamp(ctx, method)
+    with _league_payload_lock:
+        hit = _league_payload_cache.get(key)
+    if stamp is None or (hit is not None and hit["stamp"] == stamp):
+        return _grouped(_league_built_rows(league_id, method), "ORG", org_id)
+    org_key = (*key, org_id)
+    with _league_payload_lock:
+        hit = _org_payload_cache.get(org_key)
+        if hit is not None and hit["stamp"] == stamp:
+            _org_payload_cache.move_to_end(org_key)
+            return hit["rows"]
+
+    game_players, meta = _snapshot_side_tables(ctx, org=org_id)
+    league_url = lg.get("league_url")
+    source = _source(None, league_id, method)
+    built = _grouped([
+        _league_row_payload(
+            rank, row, game_players.get(row["id"]), meta[row["id"]], league_url, source,
+        )
+        for rank, row in enumerate(league_snapshot.ranked_rows(ctx, method), 1)
+        if row["id"] in meta
+    ], "ORG", org_id)
+
+    with _league_payload_lock:
+        _org_payload_cache[org_key] = {"stamp": stamp, "rows": built}
+        _org_payload_cache.move_to_end(org_key)
+        while len(_org_payload_cache) > _ORG_PAYLOAD_MAX:
+            _org_payload_cache.popitem(last=False)
+    return built
+
+
 def _grouped(rows, group_by, group_id):
     gb = (group_by or "LEAGUE").upper()
     if gb == "LEAGUE":
@@ -1774,7 +1816,10 @@ def league_snapshot_players_page(
     # entirely - the page shows a "pick one" prompt, not a table.
     if (group_by or "LEAGUE").upper() in ("ORG", "TEAM") and not group_id:
         return {"rows": [], "total_records": 0}
-    rows = _grouped(_league_built_rows(league_id, method), group_by, group_id)
+    if (group_by or "LEAGUE").upper() == "ORG":
+        rows = _league_org_rows(league_id, method, str(group_id))
+    else:
+        rows = _grouped(_league_built_rows(league_id, method), group_by, group_id)
     if compare:
         from web import model_compare
 
@@ -2208,8 +2253,9 @@ def trade_list_players(league_id: str, list_id: str) -> dict:
 
 def _evict_league_payload_cache(league_id: str) -> None:
     with _league_payload_lock:
-        for key in [k for k in _league_payload_cache if k[0] == league_id]:
-            del _league_payload_cache[key]
+        for cache in (_league_payload_cache, _org_payload_cache):
+            for key in [k for k in cache if k[0] == league_id]:
+                del cache[key]
 
 
 # A league refresh (StatsPlus pull + rebuild + both models + the roster solve)
