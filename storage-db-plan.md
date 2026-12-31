@@ -10,7 +10,7 @@ type-pruned score breakdown that the frontend reads directly.
 | --- | --- |
 | Phase 1 - database foundation | Done: 3062da3, on `main`, deployed 2026-10-27 |
 | Phase 2 - model runs + typed breakdown | Done: same commit and deploy |
-| Phase 3 - raw inputs | **Steps 1-4 built and committed 2026-12-30, not deployed.** Step 5: checks 1-3 done, 4-5 (Fly) open. Step 6 open. |
+| Phase 3 - raw inputs | **Steps 1-4 built, committed and deployed 2026-12-30.** Step 5 done. Step 6 open. |
 | Rollout step 4 - delete the imported files | Not done in the local data; Fly not checked. Now part of phase 3, step 6. |
 
 Since phase 2, and relevant to phase 3:
