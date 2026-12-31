@@ -39,6 +39,18 @@ def test_low_potential_stuff_is_cut_from_40_down(stuff, factor):
     assert draft_odds.stuff_factor(stuff) == factor
 
 
+@pytest.mark.parametrize("stuff, control, factor", [
+    (40, 45, 0.7), (40, 50, 0.7), (40, 55, 0.85), (35, 70, 0.7), (30, 80, 0.5),
+    (45, 50, 0.85), (45, 55, 1.0), (50, 20, 1.0), (60, 30, 1.0),
+    (40, 0, 0.85), (40, None, 0.85), (40, "-", 0.85), (20, 40, 0.25), (None, 40, 1.0),
+])
+def test_low_control_deepens_the_stuff_floor_a_step(stuff, control, factor):
+    # a low-Stuff arm without command reads a step down (Stuff 45 floored
+    # too); good Control lifts nothing, Stuff 50+ is never floored, and an
+    # unrated Control leaves the floor alone
+    assert draft_odds.stuff_factor(stuff, control) == factor
+
+
 def test_the_board_reads_the_columns_the_fit_was_fit_on(rows):
     # the runtime's columns are the fit's design matrices, row for row
     odds, view = draft_odds.load(), RatingsView("potential")
@@ -256,15 +268,16 @@ def test_a_stuff_floor_cuts_ready_war_now_and_polish_too(rows):
     assert odds.polish(cols, 22.2, penalty, 0.5) == pytest.approx(0.5 * full)
     assert odds.expected(cols, 22.2, 0.5) == pytest.approx(odds.expected(cols, 22.2) * np.exp(-0.5 * full))
     # the fit reads the same: a hitter's readiness and every unfloored arm untouched
-    d = pd.DataFrame({"group": ["SP", "SP", "SP", "hitter"], "stuff": ["30", "30", "60", "30"],
-                      "readiness": [0.8, -1.0, 0.8, 0.8], "bat": [0.0, 0.0, 0.0, 0.5]})
+    d = pd.DataFrame({"group": ["SP", "SP", "SP", "hitter"], "stuff": ["35", "35", "60", "35"],
+                      "control": ["50", "50", "50", "50"], "readiness": [0.8, -1.0, 0.8, 0.8], "bat": [0.0, 0.0, 0.0, 0.5]})
     assert fit.developed(d).tolist() == pytest.approx([0.4, -1.0, 0.8, 0.5])
 
 
 def test_a_floored_arm_carries_the_cut_into_his_readiness_line():
     row = next(r for r in csv.DictReader(io.StringIO(make_draft_class_csv(n=120, seed=11))) if r["POS"] == "SP")
-    ready = {**row, "Age": "22", "STU P": "30", "MOV P": "70", "CONT P": "60", "STU": "30", "MOV": "55", "CONT": "50"}
-    loose = {**ready, "STU P": "45"}
+    # Stuff 35 read a step down by Control 50: x0.5
+    ready = {**row, "Age": "22", "STU P": "35", "MOV P": "70", "CONT P": "50", "STU": "30", "MOV": "55", "CONT": "50"}
+    loose = {**ready, "STU P": "50"}
     by = {}
     for label, r in (("floored", ready), ("loose", loose)):
         res = get_ranker("draft_class").rank([GamePlayer(dict(r))], batch_size=1)[0]

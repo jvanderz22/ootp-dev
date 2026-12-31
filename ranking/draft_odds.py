@@ -60,6 +60,18 @@ VELOCITY_STEPS = ((100, 1.15), (98, 1.12), (96, 1.10), (94, 1.05))
 # 15 MLB WAR by 26). Velocity overlaps little: four in five Stuff 40-or-less
 # arms get no velocity step, so it already widens the gap only ~5%
 STUFF_STEPS = ((20, 0.25), (25, 0.35), (30, 0.5), (35, 0.7), (40, 0.85))
+# judgment (2026-12-30, you): low potential Control deepens the Stuff floor
+# a step - at Control CONTROL_SPLIT or less it reads his Stuff CONTROL_STEP
+# lower, so Stuff 45 is floored too. On classes 2033-37 (ranked 500 or
+# better), Stuff 45-or-less arms with Control 50-or-less realized 0.98 of
+# their odds on A and ~0.75 on MLB WAR to 26 (B); at Control 55+, 1.41 and
+# ~2.7 (n ~345 / ~175). A low-Stuff arm needs command to get by: yfmlb
+# 2043's Rivers (40/80/45) went 43rd on Movement 80 alone (now ~78). No step
+# up for good Control: at Stuff 30 it took x0.5 to x0.7 and put Mangold
+# (30/70/60) 39th, and 13 past draftees at Stuff 30 or less can't size it.
+# Held out, neutral either way (top 25/50/100 within ~0.03 of no step).
+# Stuff 50 and up is never floored, whatever his Control
+CONTROL_STEP, CONTROL_SPLIT = 5, 50
 # judgment (2026-11-21, you): the share of a hitter's glove (fielding and
 # utility at potential, when worth anything) his odds work from. The bat has
 # the range of outcomes; a glove is static and pays only if the bat gets him
@@ -215,20 +227,29 @@ def velocity_factor(velocity, knuckleball=False) -> float:
     return next((factor for low, factor in VELOCITY_STEPS if bottom >= low), 1.0)
 
 
-def stuff_factor(stuff) -> float:
-    """The cut his potential Stuff takes (STUFF_STEPS); 1 when it's unrated."""
-    try:
-        stuff = int(stuff)
-    except (TypeError, ValueError):
+def stuff_factor(stuff, control=None) -> float:
+    """The cut his potential Stuff takes (STUFF_STEPS), the Stuff read a step
+    lower when his potential Control is CONTROL_SPLIT or less (none when it's
+    unrated); 1 when Stuff is unrated or 50+."""
+    stuff, control = _grade(stuff), _grade(control)
+    if not stuff or stuff >= 50:
         return 1.0
-    if stuff <= 0:
-        return 1.0
+    if control and control <= CONTROL_SPLIT:
+        stuff -= CONTROL_STEP
     return next((factor for high, factor in STUFF_STEPS if stuff <= high), 1.0)
+
+
+def _grade(v) -> int:
+    """A 20-80 rating as an int, 0 when it's missing or unparseable."""
+    try:
+        return max(int(v), 0)
+    except (TypeError, ValueError):
+        return 0
 
 
 def floored(readiness, cut):
     """His WAR now as the odds read it under a Stuff floor `cut`
-    (stuff_factor of his potential Stuff, 2026-12-20): the part above
+    (stuff_factor of his potential Stuff and Control, 2026-12-20): the part above
     replacement takes the same cut as his ceiling, so a low-Stuff arm can't
     earn back through readiness what the floor took off it. A number or an
     array; WAR now below replacement is left as it is."""

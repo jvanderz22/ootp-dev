@@ -677,6 +677,7 @@ def main(argv=None):
         "upside": {"weight": UPSIDE_WEIGHT, "bar": UPSIDE_BAR},
         "judgment": {"kept": list(draft_odds.KEPT), "velocity_steps": [list(x) for x in board_odds.VELOCITY_STEPS],
                      "stuff_steps": [list(x) for x in board_odds.STUFF_STEPS],
+                     "control_step": [board_odds.CONTROL_STEP, board_odds.CONTROL_SPLIT],
                      "replaces": list(board_odds.REPLACES)},
         "regular": draft.regular,
         "check": {"held_out": checks,

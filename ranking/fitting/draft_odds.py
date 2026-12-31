@@ -332,8 +332,8 @@ def glove_bands(d: pd.DataFrame) -> pd.Series:
 
 def stuff_cut(d: pd.DataFrame) -> np.ndarray:
     """Each draftee's Stuff floor (board_odds.stuff_factor of his potential
-    Stuff), 1 for a hitter."""
-    cut = np.array([board_odds.stuff_factor(v) for v in d.stuff], dtype=float)
+    Stuff and Control), 1 for a hitter."""
+    cut = np.array([board_odds.stuff_factor(s, c) for s, c in zip(d.stuff, d.control)], dtype=float)
     return np.where(d.group == "hitter", 1.0, cut)
 
 
@@ -413,7 +413,8 @@ def draftee_table(base: Path, league: str) -> pd.DataFrame:
                 "class": year, "id": int(pid), "name": r["Name"], "pos": r["POS"], "age": age,
                 "draft_age": ages[pid],
                 "we": r["WE"], "int": r["INT"], "prone": r["Prone"],
-                "velo": r.get("VT") or r.get("VELO"), "stuff": r.get("STU P"), "pitches": r.get("PIT"),
+                "velo": r.get("VT") or r.get("VELO"), "stuff": r.get("STU P"),
+                "control": r.get("CONT P"), "pitches": r.get("PIT"),
                 "stamina": r.get("STM"),
                 "war_pot": potential[pid][0], "side": potential[pid][1], "role": potential[pid][2],
                 "readiness": current[pid][0], "bat": bat[pid],
@@ -1023,6 +1024,7 @@ def main(argv=None):
         # ledger lines kept, a pitcher's velocity upside, and what's replaced
         "judgment": {"kept": list(KEPT), "velocity_steps": [list(s) for s in board_odds.VELOCITY_STEPS],
                      "stuff_steps": [list(s) for s in board_odds.STUFF_STEPS],
+                     "control_step": [board_odds.CONTROL_STEP, board_odds.CONTROL_SPLIT],
                      "replaces": list(board_odds.REPLACES), "polish": POLISH,
                      "pitcher_polish": PITCHER_POLISH,
                      "teen_readiness": TEEN_READINESS, "age_22_factor": AGE_22_FACTOR, "fragile": FRAGILE,

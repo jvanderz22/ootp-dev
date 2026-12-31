@@ -191,6 +191,10 @@
     0.85
    ]
   ],
+  "control_step": [
+   5,
+   50
+  ],
   "replaces": [
    "AgeModifier",
    "DraftBatterOverallModifier",
@@ -348,7 +352,7 @@
   }
  },
  "meta": {
-  "created_at": "2026-12-20T20:07:59+00:00",
+  "created_at": "2026-12-31T00:30:21+00:00",
   "league": "yfmlb",
   "exports": [
    2038,
