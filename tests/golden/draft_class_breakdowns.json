@@ -37,7 +37,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.94
+      "value": 0.9
      }
     ],
     "preRank": 121,
@@ -149,7 +149,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.8
+      "value": 0.88
      }
     ],
     "preRank": 160,
@@ -445,7 +445,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.69
+      "value": 0.81
      }
     ],
     "preRank": 142,
@@ -484,7 +484,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.96
+      "value": 0.9
      }
     ],
     "preRank": 52,
@@ -523,7 +523,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.96
+      "value": 0.84
      }
     ],
     "preRank": 59,
@@ -988,7 +988,12 @@
    "pitching": null,
    "playerType": "Hitter",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 42,
     "preScore": 63.26
    }
@@ -1204,7 +1209,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.4
+      "value": 0.44
      }
     ],
     "preRank": 124,
@@ -1243,7 +1248,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.4
+      "value": 0.42
      }
     ],
     "preRank": 145,
@@ -1284,7 +1289,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 74,
     "preScore": 55.97
    }
@@ -1599,7 +1609,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 34,
     "preScore": 66.0
    }
@@ -1777,7 +1792,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.87
+      "value": 0.95
      }
     ],
     "preRank": 152,
@@ -1847,7 +1862,12 @@
    "pitching": null,
    "playerType": "Hitter",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 22,
     "preScore": 68.54
    }
@@ -1991,7 +2011,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.69
+      "value": 0.74
      }
     ],
     "preRank": 155,
@@ -2030,7 +2050,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.96
+      "value": 0.82
      }
     ],
     "preRank": 61,
@@ -2069,7 +2089,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.79
+      "value": 0.57
      }
     ],
     "preRank": 87,
@@ -2105,7 +2125,12 @@
    "pitching": null,
    "playerType": "Hitter",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 1,
     "preScore": 80.18
    }
@@ -2186,7 +2211,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.79
+      "value": 0.78
      }
     ],
     "preRank": 65,
@@ -2230,7 +2255,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.4
+      "value": 0.52
      }
     ],
     "preRank": 95,
@@ -2461,7 +2486,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.94
+      "value": 0.89
      }
     ],
     "preRank": 123,
@@ -2536,7 +2561,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 47,
     "preScore": 60.66
    }
@@ -2682,7 +2712,12 @@
    "pitching": null,
    "playerType": "Hitter",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 76,
     "preScore": 55.57
    }
@@ -2849,7 +2884,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.96
+      "value": 0.95
      }
     ],
     "preRank": 43,
@@ -3198,7 +3233,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.4
+      "value": 0.46
      }
     ],
     "preRank": 113,
@@ -3239,7 +3274,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 0.99
+     }
+    ],
     "preRank": 101,
     "preScore": 52.4
    }
@@ -3343,7 +3383,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.4
+      "value": 0.43
      }
     ],
     "preRank": 132,
@@ -3423,7 +3463,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 0.99
+     }
+    ],
     "preRank": 99,
     "preScore": 52.73
    }
@@ -3501,7 +3546,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 57,
     "preScore": 59.06
    }
@@ -3715,7 +3765,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 79,
     "preScore": 55.24
    }
@@ -3866,7 +3921,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 89,
     "preScore": 53.95
    }
@@ -3908,7 +3968,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.4
+      "value": 0.54
      }
     ],
     "preRank": 92,
@@ -3986,7 +4046,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.79
+      "value": 0.65
      }
     ],
     "preRank": 78,
@@ -4160,7 +4220,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.87
+      "value": 0.96
      }
     ],
     "preRank": 146,
@@ -4354,7 +4414,12 @@
    },
    "playerType": "Two-way",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 0.99
+     }
+    ],
     "preRank": 24,
     "preScore": 68.47
    }
@@ -4430,7 +4495,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.4
+      "value": 0.41
      }
     ],
     "preRank": 148,
@@ -4575,7 +4640,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.69
+      "value": 0.84
      }
     ],
     "preRank": 136,
@@ -4650,7 +4715,12 @@
    "pitching": null,
    "playerType": "Hitter",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 13,
     "preScore": 72.61
    }
@@ -4712,7 +4782,12 @@
    },
    "playerType": "Two-way",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 0.98
+     }
+    ],
     "preRank": 109,
     "preScore": 51.86
    }
@@ -4819,7 +4894,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 66,
     "preScore": 57.27
    }
@@ -4858,7 +4938,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 93,
     "preScore": 53.72
    }
@@ -5025,7 +5110,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.96
+      "value": 0.97
      }
     ],
     "preRank": 39,
@@ -5290,7 +5375,12 @@
    "pitching": null,
    "playerType": "Hitter",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 0.99
+     }
+    ],
     "preRank": 88,
     "preScore": 54.03
    }
@@ -5405,7 +5495,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.69
+      "value": 0.8
      }
     ],
     "preRank": 144,
@@ -5548,7 +5638,12 @@
    "pitching": null,
    "playerType": "Hitter",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 0.99
+     }
+    ],
     "preRank": 29,
     "preScore": 66.65
    }
@@ -5626,7 +5721,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 48,
     "preScore": 60.66
    }
@@ -5730,7 +5830,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.4
+      "value": 0.41
      }
     ],
     "preRank": 150,
@@ -5893,7 +5993,12 @@
    },
    "playerType": "Pitcher",
    "rankAdjust": {
-    "modifiers": [],
+    "modifiers": [
+     {
+      "name": "DraftDemandModifier",
+      "value": 1.0
+     }
+    ],
     "preRank": 9,
     "preScore": 74.41
    }
@@ -5969,7 +6074,7 @@
     "modifiers": [
      {
       "name": "DraftDemandModifier",
-      "value": 0.8
+      "value": 0.95
      }
     ],
     "preRank": 130,
