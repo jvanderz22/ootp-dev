@@ -11,9 +11,11 @@ Everything is StatsPlus's own WAR taken apart, on MLB lines:
 - pitchers: WAR per run saved against the league's ERA (FIP-based, as
   StatsPlus does) and per nine innings, for starters and relievers apart.
 - full-time workloads (decided 2026-11-08): the median PA of hitters with
-  502+, the median IP of relievers with 50+ games, and starters' innings per
-  start by stamina (a line through MLB starters, 15+ starts) times the median
-  starts of starters with 25+.
+  502+, the median IP of relievers with 50+ games (a reliever under
+  RELIEF_FULL_STAMINA gives up innings by the point, fit on the snapshot's
+  relievers over its two seasons), and starters' innings per start by stamina
+  (a line through MLB starters, 15+ starts, level past STARTER_FULL_STAMINA)
+  times the median starts of starters with 25+.
 - leverage: relief seasons' leverage index per batter faced, given out by
   talent as an optimal manager would - the best reliever in the snapshot's
   MLB bullpens (scored as the talent stage scores him, splits and all) gets
@@ -57,7 +59,8 @@ from ranking.fitting.stats import (
 from ranking.hitter_talent import ARTIFACTS_DIR
 from ranking.stages.talent import PitcherTalent
 from ranking.value import (
-    ARTIFACT, CONTROL_FLOOR, FLOOR_RAMP, ValueModel, LEVERAGE_WEIGHT, STARTER_MIN_PITCHES, STARTER_MIN_STAMINA, TWO_WAY_FLOOR, TWO_WAY_FULL, TWO_WAY_SHARE,
+    ARTIFACT, CONTROL_FLOOR, FLOOR_RAMP, ValueModel, LEVERAGE_WEIGHT, RELIEF_FULL_STAMINA, STARTER_FULL_STAMINA,
+    STARTER_LOW_IP, STARTER_LOW_STAMINA, STARTER_MIN_PITCHES, STARTER_MIN_STAMINA, TWO_WAY_FLOOR, TWO_WAY_FULL, TWO_WAY_SHARE,
 )
 from scoring.runtime_components import runtime_components_scope
 
@@ -114,6 +117,15 @@ def pitcher_war(p) -> dict:
     return out
 
 
+def relief_per_stamina(seasons, full) -> float:
+    """Innings a full-time reliever gives up per point of stamina under
+    RELIEF_FULL_STAMINA, from the `full` workload: least squares through it,
+    on relievers who never started."""
+    low = seasons[(seasons.gs == 0) & (seasons.g >= FULL_TIME_RELIEF_GAMES) & (seasons.STM < RELIEF_FULL_STAMINA)]
+    short = RELIEF_FULL_STAMINA - low.STM
+    return max(float((short * (full - low.ip)).sum() / (short ** 2).sum()), 0.0)
+
+
 def workloads(bat, p, snapshot_path) -> dict:
     hitters = bat[bat.level_id == LEVEL_MLB].groupby(["player_id", "year"]).pa.sum()
     seasons = p.groupby(["player_id", "year"]).agg(g=("g", "sum"), gs=("gs", "sum"), ip=("ip", "sum")).reset_index()
@@ -123,10 +135,13 @@ def workloads(bat, p, snapshot_path) -> dict:
     starts = seasons[(seasons.gs >= STAMINA_FIT_STARTS) & (seasons.gs >= 0.8 * seasons.g)].merge(snap, on="player_id")
     starts = starts.dropna(subset=["STM"])
     starts = starts[starts.year >= starts.year.max() - 1]   # the snapshot's stamina, its seasons
-    slope, intercept = np.polyfit(starts.STM, starts.ip / starts.gs, 1, w=starts.gs)
+    slope, intercept = np.polyfit(starts.STM.clip(upper=STARTER_FULL_STAMINA), starts.ip / starts.gs, 1, w=starts.gs)
+    recent = seasons[seasons.year >= starts.year.max() - 1].merge(snap, on="player_id").dropna(subset=["STM"])
+    full = float(relief.ip.median())
     return {
         "hitter_pa": float(hitters[hitters >= QUALIFIED_PA].median()),
-        "reliever_ip": float(relief.ip.median()),
+        "reliever_ip": full,
+        "reliever_ip_per_stamina": round(relief_per_stamina(recent, full), 4),
         "starts": float(seasons[seasons.gs >= FULL_TIME_STARTS].gs.median()),
         "ip_per_start": {"intercept": round(float(intercept), 4), "per_stamina": round(float(slope), 5)},
         "stamina_fit_starters": int(len(starts)),
@@ -275,7 +290,8 @@ def calibration(model, stats_dir, snapshot_path, season, lines, league=None) -> 
     rates = pd.DataFrame([reads[i][1]["rates"] for i in starts.player_id], index=starts.index)[list(STARTER_RATES)]
     rates_at = {e: round(float(np.average(rates[e], weights=starts.gs)), 5) for e in STARTER_RATES}
     w = np.sqrt(starts.gs.to_numpy(float))
-    design = np.column_stack([np.ones(len(starts)), starts.STM, *(rates[e] - rates_at[e] for e in STARTER_RATES)])
+    design = np.column_stack([np.ones(len(starts)), starts.STM.clip(upper=STARTER_FULL_STAMINA),
+                              *(rates[e] - rates_at[e] for e in STARTER_RATES)])
     coef = np.linalg.lstsq(design * w[:, None], (starts.ip / starts.gs).to_numpy(float) * w, rcond=None)[0]
     ip_per_start = {"intercept": round(float(coef[0]), 4), "per_stamina": round(float(coef[1]), 5),
                     "per_rate": {e: round(float(c), 3) for e, c in zip(STARTER_RATES, coef[2:])},
@@ -341,8 +357,9 @@ def main(argv=None):
     print(f"calibration (actual = a + b x predicted; {counts}): {json.dumps(fit)}")
     print(json.dumps({k: v for k, v in artifact.items() if k != "leverage"}, indent=1))
     print("starter IP by stamina, league-typical rates:",
-          {s: round(work["starts"] * (ips["intercept"] + ips["per_stamina"] * s)) for s in (35, 40, 50, 60, 70, 80)},
+          {s: round(ValueModel(artifact).starter_innings(s, STARTER_MIN_PITCHES)) for s in (35, 40, 50, 60, 70, 80)},
           f"per rate {ips['per_rate']} at {ips['rates_at']}")
+    print("reliever IP by stamina:", {s: round(ValueModel(artifact).reliever_innings(s)) for s in (20, 25, 30, 35, 40)})
     print("leverage by reliever runs index:", {round(i): round(l, 2) for i, l in
                                                zip(leverage["runs_index"][::7], leverage["leverage"][::7])})
     artifact["meta"] = {
@@ -355,6 +372,9 @@ def main(argv=None):
         "judgment": {"leverage_weight": LEVERAGE_WEIGHT, "two_way_share": TWO_WAY_SHARE,
                      "two_way_ramp_war": [TWO_WAY_FLOOR, TWO_WAY_FULL],
                      "starter_min_stamina": STARTER_MIN_STAMINA, "starter_min_pitches": STARTER_MIN_PITCHES,
+                     "starter_full_stamina": STARTER_FULL_STAMINA,
+                     "starter_low_stamina": [STARTER_LOW_STAMINA, STARTER_LOW_IP],
+                     "relief_full_stamina": RELIEF_FULL_STAMINA,
                      "control_floor": [CONTROL_FLOOR, FLOOR_RAMP]},
     }
     if args.dry_run:

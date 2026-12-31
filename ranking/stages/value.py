@@ -333,8 +333,9 @@ class Value(BatchStage):
         innings = self.model.starter_innings(stamina, pitches, fitted.sp_rates)
         starting = self.model.starting(era["sp matched"], innings) if innings else None
         sp_normal = self.model.starting(era["sp"], innings) if innings else None
-        normal = self.model.relieving(era["rp"], rp_index)
-        relieving = self.model.relieving(era["rp matched"], rp_matched)
+        relief_innings = self.model.reliever_innings(stamina)
+        normal = self.model.relieving(era["rp"], rp_index, relief_innings)
+        relieving = self.model.relieving(era["rp matched"], rp_matched, relief_innings)
         sp_war = sum(starting.values()) if starting else None
         adjustments = []
         if self.replacement:
@@ -345,7 +346,8 @@ class Value(BatchStage):
             runs = []
             for t in tilts:
                 index = rp_index - t * abs(split["rp"])
-                runs.append(self.model.relieving(float(cal("era", rp_era * index / rp_index, "rp")), index)["runs"])
+                matched = float(cal("era", rp_era * index / rp_index, "rp"))
+                runs.append(self.model.relieving(matched, index, relief_innings)["runs"])
             spots = self.replacement.relief_spots(runs, relieving["innings"], weight)
             pen = self.replacement.best(spots)
             leverage, rp_tilt = self.replacement.leverage(pen), tilts[int(pen[2:]) - 1]
@@ -386,14 +388,14 @@ class Value(BatchStage):
                 _, strong = _hands(self.ratings.throws(player), split["rp"])
                 ledger.add(MODEL, "matchups", matchups, PITCHING, f"+{rp_tilt:.0%} vs {strong}")
             ledger.add(MODEL, "innings", SCALE * relieving["innings"], PITCHING,
-                       f"{self.model.workloads['reliever_ip']:.0f} IP")
+                       f"{relief_innings:.0f} IP", f"stamina {stamina}")
             war = rp_war
         write_runtime_component(player.id, "pitching.value.starter_war", sp_war if starting else 0.0)
         write_runtime_component(player.id, "pitching.value.reliever_war", rp_war)
         # each role's ERA, and against each batting hand: the valued role's is
         # the card's splits row, both roles' the Pitching table's
         state.sp_era, state.rp_era = (era["sp"] if starting else None), era["rp"]
-        state.innings = innings if side.role == "SP" else self.model.workloads["reliever_ip"]
+        state.innings = innings if side.role == "SP" else relief_innings
         if starting:
             write_runtime_component(player.id, "pitching.value.starter_era", era["sp"])
         write_runtime_component(player.id, "pitching.value.reliever_era", era["rp"])

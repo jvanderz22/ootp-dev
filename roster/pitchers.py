@@ -78,16 +78,16 @@ class Pen:
         self.leverage = replacement.bullpen
         rp = model.pitcher["rp"]
         self.league_era, self.weight = model.pitcher["league_era"], rp["statsplus_leverage_weight"]
-        self.per_run = rp["per_run"] * model.workloads["reliever_ip"] / 9
-        self.innings = rp["per_nine"] * model.workloads["reliever_ip"] / 9
+        self.per_run, self.per_nine, self.innings = rp["per_run"], rp["per_nine"], model.reliever_innings
 
     def credit(self, k) -> float:
         return 1 + self.weight * (self.leverage[k - 1] - 1)
 
     def terms(self, p, k) -> tuple:
         """(c, d): his WAR at spot k is c - d x his share of left-handers."""
-        c = self.per_run * (self.league_era - p.era["RHB"]) * self.credit(k) + self.innings
-        d = self.per_run * (p.era["LHB"] - p.era["RHB"]) * self.credit(k)
+        nines = self.innings(p.stamina) / 9
+        c = nines * (self.per_run * (self.league_era - p.era["RHB"]) * self.credit(k) + self.per_nine)
+        d = nines * self.per_run * (p.era["LHB"] - p.era["RHB"]) * self.credit(k)
         # the sign at the group's share decides, which keeps it linear in q
         q = floored(p, c - d * LHB_SHARE[group(k)])
         return c * q, d * q

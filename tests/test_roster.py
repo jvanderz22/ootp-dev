@@ -188,6 +188,12 @@ def test_min_lefties_forces_one(pen):
     assert "bad lefty" in {p.name for _, p, _ in got.bullpen}
 
 
+def test_a_low_stamina_reliever_is_worth_less_of_the_same_era(pen):
+    short, full = pitcher("short", stamina=20), pitcher("full", stamina=40)
+    share = pen.innings(20) / pen.innings(40)
+    assert share < 1 and pen.usual(short) == pytest.approx(share * pen.usual(full))
+
+
 def test_the_control_floor_shrinks_value_only_above_replacement(pen):
     good, bad = pitcher("good", lhb=3.0, rhb=3.0), pitcher("bad", lhb=11.0, rhb=11.0)
     for p in (good, bad):

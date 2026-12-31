@@ -20,14 +20,15 @@
  "workloads": {
   "hitter_pa": 605.0,
   "reliever_ip": 69.33333333333333,
+  "reliever_ip_per_stamina": 0.458,
   "starts": 32.0,
   "ip_per_start": {
-   "intercept": 4.3822,
-   "per_stamina": 0.02788,
+   "intercept": 4.0543,
+   "per_stamina": 0.03478,
    "per_rate": {
-    "k": 0.945,
-    "bb": -11.332,
-    "hr": -24.214
+    "k": 0.881,
+    "bb": -10.747,
+    "hr": -24.996
    },
    "rates_at": {
     "k": 0.20682,
@@ -184,7 +185,7 @@
   }
  },
  "meta": {
-  "created_at": "2026-12-31T01:02:42+00:00",
+  "created_at": "2026-12-31T05:33:03+00:00",
   "league": "wbf",
   "stat_years": [
    2115,
@@ -202,6 +203,12 @@
    ],
    "starter_min_stamina": 35,
    "starter_min_pitches": 3,
+   "starter_full_stamina": 60,
+   "starter_low_stamina": [
+    40,
+    0.03
+   ],
+   "relief_full_stamina": 40,
    "control_floor": [
     30,
     5

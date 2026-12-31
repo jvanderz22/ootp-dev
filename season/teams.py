@@ -100,8 +100,7 @@ class Injury:
 
 
 def _innings(model, stamina) -> float:
-    per = model.workloads["ip_per_start"]
-    return max(1.0, min(FULL_GAME, per["intercept"] + per["per_stamina"] * stamina))
+    return max(1.0, min(FULL_GAME, model.innings_per_start(stamina)))
 
 
 def _hand(throws) -> str:

@@ -35,8 +35,18 @@ def test_display_points_put_replacement_at_50():
 def test_starters_need_stamina_and_pitches_and_go_deeper_with_stamina(model):
     assert model.starter_innings(value.STARTER_MIN_STAMINA - 5, 4) == 0
     assert model.starter_innings(60, value.STARTER_MIN_PITCHES - 1) == 0
-    innings = [model.starter_innings(s, 4) for s in (35, 50, 65, 80)]
+    innings = [model.starter_innings(s, 4) for s in (35, 40, 50, 60)]
     assert innings[0] > 0 and np.all(np.diff(innings) > 0)
+    # steeper at the bottom, level past the top
+    assert innings[1] - innings[0] > (innings[2] - innings[1]) / 2
+    assert model.starter_innings(80, 4) == innings[-1]
+
+
+def test_low_stamina_relievers_throw_fewer_innings(model):
+    innings = [model.reliever_innings(s) for s in (20, 25, 30, 35, 40)]
+    assert innings[0] > 0 and np.all(np.diff(innings) > 0)
+    assert innings[-1] == model.reliever_innings(80) == model.workloads["reliever_ip"]
+    assert model.reliever_innings(0) == innings[0]
 
 
 def test_better_relievers_get_bigger_spots(model):
@@ -45,9 +55,9 @@ def test_better_relievers_get_bigger_spots(model):
 
 
 def test_leverage_scales_runs_saved_either_way(model):
-    good, bad = model.relieving(3.0, 75), model.relieving(5.5, 125)
+    good, bad = model.relieving(3.0, 75, 70), model.relieving(5.5, 125, 70)
     assert good["leverage"] > 0 and bad["leverage"] > 0  # below-average leverage softens his runs lost
-    assert model.relieving(model.pitcher["league_era"], 100)["runs"] == pytest.approx(0)
+    assert model.relieving(model.pitcher["league_era"], 100, 70)["runs"] == pytest.approx(0)
 
 
 def test_ledger_sums_to_the_score_from_replacement_level(ranked):

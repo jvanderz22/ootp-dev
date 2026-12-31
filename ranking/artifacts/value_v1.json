@@ -20,14 +20,15 @@
  "workloads": {
   "hitter_pa": 607.0,
   "reliever_ip": 72.66666666666667,
+  "reliever_ip_per_stamina": 0.9499,
   "starts": 32.0,
   "ip_per_start": {
-   "intercept": 4.3314,
-   "per_stamina": 0.02137,
+   "intercept": 3.9908,
+   "per_stamina": 0.02866,
    "per_rate": {
-    "k": 0.507,
-    "bb": -12.664,
-    "hr": -18.579
+    "k": 0.696,
+    "bb": -12.483,
+    "hr": -19.276
    },
    "rates_at": {
     "k": 0.21973,
@@ -184,7 +185,7 @@
   }
  },
  "meta": {
-  "created_at": "2026-12-31T01:00:01+00:00",
+  "created_at": "2026-12-31T05:33:01+00:00",
   "league": "yfmlb",
   "stat_years": [
    2035,
@@ -202,6 +203,12 @@
    ],
    "starter_min_stamina": 35,
    "starter_min_pitches": 3,
+   "starter_full_stamina": 60,
+   "starter_low_stamina": [
+    40,
+    0.03
+   ],
+   "relief_full_stamina": 40,
    "control_floor": [
     30,
     5

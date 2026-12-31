@@ -12,7 +12,8 @@ taken apart by ranking.fitting.value:
               over starts x innings a start by stamina, at the matchups
               lineups give him (`matchup_tilt`); he needs
               STARTER_MIN_STAMINA and STARTER_MIN_PITCHES
-    reliever  the same over a reliever's innings, his runs saved counted at
+    reliever  the same over a reliever's innings by stamina (a full workload
+              from RELIEF_FULL_STAMINA up), his runs saved counted at
               LEVERAGE_WEIGHT of the leverage his talent earns him (an optimal
               manager gives the best reliever the biggest spots), and at the
               matchups you'd give him (`matchup_tilt`)
@@ -106,6 +107,18 @@ MATCHUP_TILT, FULL_TILT_SPLIT = 0.20, 20.0
 CONTROL_FLOOR, FLOOR_RAMP = 30, 5
 STARTER_MIN_STAMINA = 35   # borderline, at the bottom of the innings curve
 STARTER_MIN_PITCHES = 3
+# measured (2026-12-30, both leagues' last two seasons): a starter's innings a
+# start rise with stamina up to here and are level past it (the slope above 60
+# is 0.029 a point under the slope below, se 0.007)
+STARTER_FULL_STAMINA = 60
+# judgment (2026-12-30): innings a start a borderline starter loses per point
+# of stamina under 40, past the measured line - only the ones their clubs
+# trust to start are in the fit
+STARTER_LOW_STAMINA, STARTER_LOW_IP = 40, 0.03
+# relievers get as many games at any stamina but fewer outs a game under 40;
+# above it the extra innings are long relief, not a bigger role (2026-12-30)
+RELIEF_FULL_STAMINA = 40
+MIN_STAMINA = 20   # the bottom of the ratings scale
 DISPLAY_OFFSET, DISPLAY_SCALE = 50.0, 10.0
 REPLACEMENT_ARTIFACT = "replacement_v1"
 # measured (2026-12-08; your call to apply it): on current ratings, hitters the
@@ -238,17 +251,28 @@ class ValueModel:
             return runs + adjustment
         return fit[0] + fit[1] * (runs + adjustment)
 
+    def innings_per_start(self, stamina, rates=None) -> float:
+        """Innings a start by stamina and his starter `rates` ({"k" | "bb" |
+        "hr": per PA}; league-typical when None)."""
+        per_start = self.workloads["ip_per_start"]
+        ip = per_start["intercept"] + per_start["per_stamina"] * min(stamina, STARTER_FULL_STAMINA)
+        ip -= STARTER_LOW_IP * max(STARTER_LOW_STAMINA - stamina, 0)
+        for event, per in per_start.get("per_rate", {}).items():
+            ip += per * ((rates or per_start["rates_at"])[event] - per_start["rates_at"][event])
+        return ip
+
+    def reliever_innings(self, stamina) -> float:
+        """A full-time reliever's innings, from his stamina."""
+        short = max(RELIEF_FULL_STAMINA - max(stamina, MIN_STAMINA), 0)
+        return self.workloads["reliever_ip"] - self.workloads["reliever_ip_per_stamina"] * short
+
     def starter_innings(self, stamina, pitches, rates=None) -> float:
         """A full-time starter's innings, from his stamina and his starter
         `rates` ({"k" | "bb" | "hr": per PA}; league-typical when None), or 0
         when he can't start."""
         if stamina < STARTER_MIN_STAMINA or pitches < STARTER_MIN_PITCHES:
             return 0.0
-        per_start = self.workloads["ip_per_start"]
-        ip = per_start["intercept"] + per_start["per_stamina"] * stamina
-        for event, per in per_start.get("per_rate", {}).items():
-            ip += per * ((rates or per_start["rates_at"])[event] - per_start["rates_at"][event])
-        return self.workloads["starts"] * ip
+        return self.workloads["starts"] * self.innings_per_start(stamina, rates)
 
     def leverage(self, rp_index):
         m = self.leverage_map
@@ -261,8 +285,8 @@ class ValueModel:
             "innings": p["per_nine"] * innings / 9,
         }
 
-    def relieving(self, era, rp_index) -> dict:
-        p, innings = self.pitcher["rp"], self.workloads["reliever_ip"]
+    def relieving(self, era, rp_index, innings) -> dict:
+        p = self.pitcher["rp"]
         runs = p["per_run"] * (self.pitcher["league_era"] - era) * innings / 9
         return {
             "runs": runs,
