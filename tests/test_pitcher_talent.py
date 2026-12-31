@@ -208,6 +208,24 @@ def test_a_flat_top_is_continued_at_the_slope_below():
     assert extend_tail(rising) == pytest.approx(rising, abs=1e-5)
 
 
+def test_past_its_support_a_table_keeps_half_its_gain():
+    # decided 2026-12-30: a handful of pitchers can't set the top in full,
+    # but an 80 still beats a 70
+    from ranking.fitting.pitcher_talent import support_edge, temper_tail
+
+    ratings = np.array([50] * 50 + [65] * 10 + [70] * 3 + [80])
+    assert support_edge(ratings, np.full(len(ratings), 400)) == 65   # 14 x 400 at 65+, 4 x 400 at 70+
+    assert support_edge(ratings, np.full(len(ratings), 10)) == 20   # too little anywhere: the bottom
+    table = list(np.linspace(0.20, 0.38, 61))
+    tempered = temper_tail(table, 65)
+    assert tempered[:46] == pytest.approx(table[:46], abs=1e-5)
+    logit = lambda p: np.log(p / (1 - p))   # noqa: E731
+    gain = logit(np.array(table[46:])) - logit(table[45])
+    assert logit(np.array(tempered[46:])) - logit(tempered[45]) == pytest.approx(0.5 * gain, abs=1e-3)
+    assert np.all(np.diff(tempered) > 0)
+    assert temper_tail(table, 80) == pytest.approx(table, abs=1e-5)
+
+
 def _pitcher(**over):
     return {"stuff": 50, "control": 50, "hra": 50, "pbabip": 50, "movement": 50, **over}
 

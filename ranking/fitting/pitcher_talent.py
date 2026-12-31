@@ -35,6 +35,16 @@ below, in logit (decided 2026-11-08): the fit had HR per contact flat from HRA
 0.025 against his actual 0.024. Pitchers only - the hitter tables keep rising
 on their own, and continuing theirs overshot.
 
+Past the last rating with SUPPORT_BF batters faced at or above it (all
+levels), a table keeps TAIL_KEEP of any further gain, in logit (decided
+2026-12-30): the trees split on as little as 100 BF, so a handful of
+pitchers set the top. Movement 70+ was 4 seasons (all Stuff 55+), yet it
+took a Stuff 40 / Movement 80 draft arm (yfmlb 2043's Rivers) to a 3.30 ERA;
+MLB Stuff 75-80 struck out .325 against the table's .346 (19 seasons). An 80
+should still beat a 70 - a potential 80 is likelier to land at 70 - so the
+gain is halved, not dropped. By the data the edges sit at Stuff and Control
+75, HRA 70, Movement and PBABIP 65.
+
 PBABIP's effect is kept at PBABIP_KEEP of what the fit finds (decided
 2026-11-08): MLB BABIP spread is about what luck alone gives, so the stats
 can't size it, and you judge it to matter little. The `hit` tables (and the
@@ -100,6 +110,9 @@ FOLDS = 5
 # the share of the fitted PBABIP -> hits-in-play effect that is kept
 PBABIP_KEEP = 1 / 3
 TAIL_LOOKBACK = 15
+# the batters faced at or above a rating for a table to be read in full there,
+# and the share of its gain past that kept
+SUPPORT_BF, TAIL_KEEP = 5000, 0.5
 ROLE_SHIFT_MARGIN = 0.75
 # side -> (Stuff column, pitch grade columns) in an OOTP export
 ROLE_SHIFT_SIDES = {
@@ -190,10 +203,31 @@ def fit_tables(rows, joint=JOINT, scale=None) -> dict:
     for key, rating in (("tables", COMPONENTS["hit"]), ("movement_tables", MOVEMENT_COMPONENTS["hit"])):
         for role in ROLES:
             out[key][role]["hit"] = shrink(out[key][role]["hit"], mlb[rating], mlb.in_play)
-    for key in ("tables", "movement_tables"):
+    for key, components in (("tables", COMPONENTS), ("movement_tables", MOVEMENT_COMPONENTS)):
         for role in ROLES:
-            out[key][role] = {name: extend_tail(t) for name, t in out[key][role].items()}
+            out[key][role] = {
+                name: temper_tail(extend_tail(t), support_edge(rows[components[name]], rows.bf))
+                for name, t in out[key][role].items()
+            }
     return out
+
+
+def support_edge(ratings, weights, support=SUPPORT_BF) -> int:
+    """The highest rating with `support` of `weights` at or above it (LOW
+    when none has)."""
+    r, w = np.asarray(ratings, dtype=float), np.asarray(weights, dtype=float)
+    return next((g for g in range(HIGH, LOW, -1) if w[r >= g].sum() >= support), LOW)
+
+
+def temper_tail(table, edge, keep=TAIL_KEEP) -> list:
+    """`table` keeping `keep` of its logit change past rating `edge`."""
+    t = np.asarray(table, dtype=float).copy()
+    i = edge - LOW
+    if i >= len(t) - 1:
+        return t.round(5).tolist()
+    logit = np.log(t / (1 - t))
+    logit[i + 1:] = logit[i] + keep * (logit[i + 1:] - logit[i])
+    return (1 / (1 + np.exp(-logit))).round(5).tolist()
 
 
 def extend_tail(table, lookback=TAIL_LOOKBACK) -> list:
